@@ -1,86 +1,82 @@
 /* 1. Design tokens */
 :root {
-  /* Swatches: Temper. Charcoal is ground, bone is figure, and the
-     ember accent is the single point of heat on the page. */
-  --charcoal-000: #0f0f12;
-  --charcoal-100: #16161a;
-  --charcoal-200: #1c1c21;
-  --charcoal-300: #22222a;
-  --anthracite-400: #2c2c34;
-  --anthracite-500: #34343d;
-  --anthracite-600: #3d3d48;
+  /* Swatches: the table Muscle Memories is played on. Warm paper is ground,
+     brown-black ink is figure, and an old gold rules the lines between. */
+  --paper-100: #f4f1ea;
+  --paper-200: #e9e3d6;
+  --panel-100: #fbf9f4;
+  --card-100: #fffdf8;
+  --ink-100: #1d1b16;
+  --ink-200: #6a6354;
+  --line-100: #d3cab6;
+  --rule-100: #8a7a55;
+  --card-back: #3a352b;
 
-  --bone-100: #e7e2d8;
-  --bone-200: #c7c2b9;
-  --bone-300: #9e9b95;
-  --bone-400: #7e7c79;
-  --bone-500: #5f5d5c;
+  /* The same table with the lights off */
+  --night-100: #17150f;
+  --night-200: #221f17;
+  --night-300: #2a261d;
+  --night-line: #3d3729;
+  --night-text: #ece6d8;
+  --night-muted: #a39b88;
 
-  /* Bone surfaces, for depth on the light ground */
-  --bone-raised: #f0ece4;
-  --bone-raised-2: #f6f3ed;
-  --bone-sunken: #ded8cc;
-  --bone-structure: #d2ccbe;
-  --bone-hairline: #cfc9bb;
-  --bone-selection: #d8d2c6;
+  /* What a colour says in the game: blue is yours and what you can press,
+     green is ready, orange is the other side, red is a hit. */
+  --blue-500: #2f6a8f;
+  --blue-600: #285b7b;
+  --blue-700: #214c67;
+  --blue-tint: #e3ecf5;
+  --blue-night: #8db7e0;
+  --go-500: #2e7d4f;
+  --warn-500: #a8551b;
+  --hit-500: #b8452a;
 
-  /* Charcoal text tempered down onto bone */
-  --charcoal-secondary: #4e4e56;
-  --charcoal-muted: #6e6b63;
-  --charcoal-disabled: #9c978c;
+  /* The six elements, exactly as the game prints them */
+  --element-fire: #c8402f;
+  --element-earth: #4d8a3a;
+  --element-air: #2f6db5;
+  --element-water: #7d8792;
+  --element-void: #1f1f1f;
+  --element-plasma: #7a4bb3;
 
-  /* Ember — the heat signal. The accent on the light ground, and the only
-     colour permitted to fill. */
-  --ember-500: #e8581e;
-  --ember-600: #c84a18;
-  --ember-700: #b0400f;
-
-  /* Every raised card is one sheet of paper catching the light: a barely
-     turned gradient with a lit top edge and a shaded bottom one. Matte, not
-     glossy — the shine is a hairline, never a highlight. */
-  --paper-surface: linear-gradient(160deg, #f6f3ed, #eee9df);
-  --paper-inset:
-    inset 0 1px rgb(255 255 255 / 90%), inset 0 -1px rgb(22 22 26 / 5%);
-  --paper-lift: 0 8px 24px rgb(22 22 26 / 6%);
-  /* The 1px lit rim every raised card sits inside */
-  --paper-ring: linear-gradient(160deg, #fbf9f5 0%, #e2dcd0 55%, #cfc9bb 100%);
+  --shadow-card: 0 1px 0 rgb(0 0 0 / 7%), 0 10px 24px -10px rgb(40 30 10 / 32%);
+  --shadow-lift: 0 2px 6px rgb(40 30 10 / 18%), 0 8px 24px rgb(40 30 10 / 12%);
   --shadow-inset: inset 0 1px 2px rgb(0 0 0 / 36%);
 
-  /* Bronze — the tempering oxide. Edge-only on the dark ground: keylines,
-     focus rings, heading accents. Never a fill. */
-  --bronze-edge: #8a7a5c;
-
-  /* Typography primitives — both faces monospaced, the process voice */
-  --display-family: var(--font-xanh-mono, ui-monospace, "Courier New", monospace);
-  --body-family: var(--font-nanum, ui-monospace, "SFMono-Regular", Menlo, monospace);
+  /* Typography primitives, in the game's three voices: a serif for names and
+     numbers, a mono for everything said at the table, and the plain sans that
+     is only ever printed on a card. */
+  --display-family: var(--font-instrument-serif, Georgia, serif);
+  --body-family: var(--font-plex-mono, ui-monospace, "SFMono-Regular", Menlo, monospace);
+  --card-family: var(--font-inter, system-ui, sans-serif);
   --primary-family: var(--body-family);
   --primary-regular: 400;
   --primary-medium: 400;
-  --primary-bold: 700;
+  --primary-bold: 600;
 
   /* Leading trim, per face, from real font metrics (@capsizecss/unpack:
      trim-top = cap - (asc + desc) / 2 + gap / 2, over unitsPerEm). */
-  --display-trim-top-value: 0.365em;
-  --display-trim-bottom-value: 0.375em;
-  --primary-trim-top: 0.399em;
-  --primary-trim-bottom: 0.3em;
+  --display-trim-top-value: 0.38em;
+  --display-trim-bottom-value: 0.34em;
+  --primary-trim-top: 0.323em;
+  --primary-trim-bottom: 0.375em;
 
   /* Letter spacing */
-  --letter-spacing-tight: -0.01em;
-  --letter-spacing-heading: -0.005em;
+  --letter-spacing-tight: -0.02em;
+  --letter-spacing-heading: -0.01em;
   --letter-spacing-normal: 0em;
   /* The spaced-caps receipt line (R U L E) */
-  --letter-spacing-label: 0.22em;
-  --letter-spacing-label-sm: 0.16em;
+  --letter-spacing-label: 0.12em;
+  --letter-spacing-label-sm: 0.08em;
 
   /* The fine print step, for stamps and tag lines */
-  --step--2: 0.694rem;
+  --step--2: 0.6875rem;
 
   /* Line height */
-  --line-height-small: 1.08;
-  --line-height-medium: 1.18;
-  --line-height-large: 1.35;
-  --line-height-huge: 1.68;
+  --line-height-small: 1;
+  --line-height-medium: 1.1;
+  --line-height-large: 1.45;
+  --line-height-huge: 1.6;
 
   /* Borders & focus */
   --border-width: 0.0625rem;
@@ -108,7 +104,7 @@
   --radius-small: 0.375rem;
   --radius-main: 0.625rem;
   --radius-round: 100vw;
-  /* Buttons are pill-shaped across the site */
+  /* The main action is a pill; everything beside it is a small tile. */
   --button-radius: var(--radius-round);
 
   /* Fluid scale range */
@@ -121,12 +117,12 @@
   --max-width-full: 100%;
 
   /* Nav */
-  --nav-height: 5rem;
+  --nav-height: 3.75rem;
 
   /* Typography styles */
   --display: clamp(var(--display-min) / 16 * 1rem, ((var(--display-min) - ((var(--display-max) - var(--display-min)) / (var(--viewport-max) - var(--viewport-min)) * var(--viewport-min))) / 16 * 1rem + ((var(--display-max) - var(--display-min)) / (var(--viewport-max) - var(--viewport-min))) * 100vw), var(--display-max) / 16 * 1rem);
-  --display-min: 40;
-  --display-max: 57;
+  --display-min: 48;
+  --display-max: 88;
   --display-line-height: var(--line-height-small);
   --display-letter-spacing: var(--letter-spacing-tight);
   --display-text-transform: none;
@@ -139,8 +135,8 @@
   --display-text-wrap: balance;
 
   --h1: clamp(var(--h1-min) / 16 * 1rem, ((var(--h1-min) - ((var(--h1-max) - var(--h1-min)) / (var(--viewport-max) - var(--viewport-min)) * var(--viewport-min))) / 16 * 1rem + ((var(--h1-max) - var(--h1-min)) / (var(--viewport-max) - var(--viewport-min))) * 100vw), var(--h1-max) / 16 * 1rem);
-  --h1-min: 32;
-  --h1-max: 44;
+  --h1-min: 44;
+  --h1-max: 76;
   --h1-line-height: var(--line-height-small);
   --h1-letter-spacing: var(--letter-spacing-heading);
   --h1-text-transform: none;
@@ -152,9 +148,9 @@
   --h1-trim-bottom: var(--display-trim-bottom-value);
   --h1-text-wrap: balance;
 
-  --h2: clamp(2rem, 3.6vw, 3rem);
-  --h2-min: 27;
-  --h2-max: 33;
+  --h2: clamp(2.5rem, 4.6vw, 4rem);
+  --h2-min: 40;
+  --h2-max: 64;
   --h2-line-height: var(--line-height-small);
   --h2-letter-spacing: var(--letter-spacing-heading);
   --h2-text-transform: none;
@@ -167,8 +163,8 @@
   --h2-text-wrap: balance;
 
   --h3: clamp(var(--h3-min) / 16 * 1rem, ((var(--h3-min) - ((var(--h3-max) - var(--h3-min)) / (var(--viewport-max) - var(--viewport-min)) * var(--viewport-min))) / 16 * 1rem + ((var(--h3-max) - var(--h3-min)) / (var(--viewport-max) - var(--viewport-min))) * 100vw), var(--h3-max) / 16 * 1rem);
-  --h3-min: 23;
-  --h3-max: 28;
+  --h3-min: 28;
+  --h3-max: 36;
   --h3-line-height: var(--line-height-medium);
   --h3-letter-spacing: var(--letter-spacing-heading);
   --h3-text-transform: none;
@@ -181,8 +177,8 @@
   --h3-text-wrap: balance;
 
   --h4: clamp(var(--h4-min) / 16 * 1rem, ((var(--h4-min) - ((var(--h4-max) - var(--h4-min)) / (var(--viewport-max) - var(--viewport-min)) * var(--viewport-min))) / 16 * 1rem + ((var(--h4-max) - var(--h4-min)) / (var(--viewport-max) - var(--viewport-min))) * 100vw), var(--h4-max) / 16 * 1rem);
-  --h4-min: 20;
-  --h4-max: 23;
+  --h4-min: 24;
+  --h4-max: 28;
   --h4-line-height: var(--line-height-medium);
   --h4-letter-spacing: var(--letter-spacing-heading);
   --h4-text-transform: none;
@@ -195,8 +191,8 @@
   --h4-text-wrap: balance;
 
   --h5: clamp(var(--h5-min) / 16 * 1rem, ((var(--h5-min) - ((var(--h5-max) - var(--h5-min)) / (var(--viewport-max) - var(--viewport-min)) * var(--viewport-min))) / 16 * 1rem + ((var(--h5-max) - var(--h5-min)) / (var(--viewport-max) - var(--viewport-min))) * 100vw), var(--h5-max) / 16 * 1rem);
-  --h5-min: 18;
-  --h5-max: 19;
+  --h5-min: 20;
+  --h5-max: 22;
   --h5-line-height: var(--line-height-medium);
   --h5-letter-spacing: var(--letter-spacing-heading);
   --h5-text-transform: none;
@@ -209,8 +205,8 @@
   --h5-text-wrap: balance;
 
   --h6: clamp(var(--h6-min) / 16 * 1rem, ((var(--h6-min) - ((var(--h6-max) - var(--h6-min)) / (var(--viewport-max) - var(--viewport-min)) * var(--viewport-min))) / 16 * 1rem + ((var(--h6-max) - var(--h6-min)) / (var(--viewport-max) - var(--viewport-min))) * 100vw), var(--h6-max) / 16 * 1rem);
-  --h6-min: 16;
-  --h6-max: 17;
+  --h6-min: 18;
+  --h6-max: 19;
   --h6-line-height: var(--line-height-medium);
   --h6-letter-spacing: var(--letter-spacing-heading);
   --h6-text-transform: none;
@@ -223,8 +219,8 @@
   --h6-text-wrap: balance;
 
   --text-large: clamp(var(--text-large-min) / 16 * 1rem, ((var(--text-large-min) - ((var(--text-large-max) - var(--text-large-min)) / (var(--viewport-max) - var(--viewport-min)) * var(--viewport-min))) / 16 * 1rem + ((var(--text-large-max) - var(--text-large-min)) / (var(--viewport-max) - var(--viewport-min))) * 100vw), var(--text-large-max) / 16 * 1rem);
-  --text-large-min: 19.2;
-  --text-large-max: 19.2;
+  --text-large-min: 17;
+  --text-large-max: 18;
   --text-large-line-height: var(--line-height-large);
   --text-large-letter-spacing: var(--letter-spacing-normal);
   --text-large-text-transform: none;
@@ -237,8 +233,8 @@
   --text-large-text-wrap: pretty;
 
   --text-main: clamp(var(--text-main-min) / 16 * 1rem, ((var(--text-main-min) - ((var(--text-main-max) - var(--text-main-min)) / (var(--viewport-max) - var(--viewport-min)) * var(--viewport-min))) / 16 * 1rem + ((var(--text-main-max) - var(--text-main-min)) / (var(--viewport-max) - var(--viewport-min))) * 100vw), var(--text-main-max) / 16 * 1rem);
-  --text-main-min: 16;
-  --text-main-max: 16;
+  --text-main-min: 15;
+  --text-main-max: 15;
   --text-main-line-height: var(--line-height-huge);
   --text-main-letter-spacing: var(--letter-spacing-normal);
   --text-main-text-transform: none;
@@ -251,8 +247,8 @@
   --text-main-text-wrap: pretty;
 
   --text-small: clamp(var(--text-small-min) / 16 * 1rem, ((var(--text-small-min) - ((var(--text-small-max) - var(--text-small-min)) / (var(--viewport-max) - var(--viewport-min)) * var(--viewport-min))) / 16 * 1rem + ((var(--text-small-max) - var(--text-small-min)) / (var(--viewport-max) - var(--viewport-min))) * 100vw), var(--text-small-max) / 16 * 1rem);
-  --text-small-min: 13.3;
-  --text-small-max: 13.3;
+  --text-small-min: 13;
+  --text-small-max: 13;
   --text-small-line-height: var(--line-height-huge);
   --text-small-letter-spacing: var(--letter-spacing-normal);
   --text-small-text-transform: none;
@@ -307,135 +303,133 @@
   --section-space-small-max: 64;
   --section-space-medium: clamp(var(--section-space-medium-min) / 16 * 1rem, ((var(--section-space-medium-min) - ((var(--section-space-medium-max) - var(--section-space-medium-min)) / (var(--viewport-max) - var(--viewport-min)) * var(--viewport-min))) / 16 * 1rem + ((var(--section-space-medium-max) - var(--section-space-medium-min)) / (var(--viewport-max) - var(--viewport-min))) * 100vw), var(--section-space-medium-max) / 16 * 1rem);
   --section-space-medium-min: 72;
-  --section-space-medium-max: 128;
+  --section-space-medium-max: 120;
   --section-space-large: clamp(var(--section-space-large-min) / 16 * 1rem, ((var(--section-space-large-min) - ((var(--section-space-large-max) - var(--section-space-large-min)) / (var(--viewport-max) - var(--viewport-min)) * var(--viewport-min))) / 16 * 1rem + ((var(--section-space-large-max) - var(--section-space-large-min)) / (var(--viewport-max) - var(--viewport-min))) * 100vw), var(--section-space-large-max) / 16 * 1rem);
   --section-space-large-min: 88;
   --section-space-large-max: 160;
   --section-space-nav-overlap: clamp(var(--section-space-nav-overlap-min) / 16 * 1rem, ((var(--section-space-nav-overlap-min) - ((var(--section-space-nav-overlap-max) - var(--section-space-nav-overlap-min)) / (var(--viewport-max) - var(--viewport-min)) * var(--viewport-min))) / 16 * 1rem + ((var(--section-space-nav-overlap-max) - var(--section-space-nav-overlap-min)) / (var(--viewport-max) - var(--viewport-min))) * 100vw), var(--section-space-nav-overlap-max) / 16 * 1rem);
-  --section-space-nav-overlap-min: 160;
-  --section-space-nav-overlap-max: 224;
+  --section-space-nav-overlap-min: 116;
+  --section-space-nav-overlap-max: 160;
 }
 
 /* 2. Color themes
 
-   Light is the page's ground: bone figure-field with charcoal type, and ember
-   as the one point of heat. Dark inverts to charcoal, where the accent falls
-   back to bronze — edge-only there, never a fill. */
+   Light is the game in the day: ink on paper. Dark is its night table. */
 :root,
 .theme-light,
 .theme-dark .theme-invert,
 .theme-brand .theme-invert {
   color-scheme: light;
 
-  --background: var(--bone-100);
-  --background-2: var(--bone-raised);
-  --background-3: var(--bone-raised-2);
+  --background: var(--paper-100);
+  --background-2: var(--panel-100);
+  --background-3: var(--card-100);
   --background-skeleton: color-mix(in lab, currentcolor 10%, transparent);
-  --text: var(--charcoal-100);
-  --text-2: var(--charcoal-secondary);
-  --text-muted: var(--charcoal-muted);
-  --border: var(--bone-hairline);
-  --heading-accent: var(--ember-500);
-  --focus-ring: var(--ember-500);
+  --text: var(--ink-100);
+  --text-2: var(--ink-200);
+  --text-muted: var(--ink-200);
+  --border: var(--line-100);
+  --heading-accent: var(--blue-500);
+  --focus-ring: var(--blue-500);
 
-  --selection-background: var(--bone-selection);
-  --selection-text: var(--charcoal-100);
-  --success: #5e6b3f;
+  --selection-background: var(--blue-tint);
+  --selection-text: var(--ink-100);
+  --success: var(--go-500);
 
-  --button-background: var(--ember-500);
+  --button-background: var(--blue-500);
   --button-border: var(--button-background);
-  --button-text: var(--bone-100);
-  --button-background-hover: var(--ember-600);
+  --button-text: var(--paper-100);
+  --button-background-hover: var(--blue-600);
   --button-border-hover: var(--button-background-hover);
-  --button-text-hover: var(--bone-100);
+  --button-text-hover: var(--paper-100);
 
-  --button-2-background: transparent;
-  --button-2-border: var(--bone-hairline);
+  --button-2-background: var(--panel-100);
+  --button-2-border: var(--line-100);
   --button-2-text: var(--text);
-  --button-2-background-hover: var(--bone-raised);
-  --button-2-border-hover: var(--ember-500);
+  --button-2-background-hover: var(--card-100);
+  --button-2-border-hover: var(--rule-100);
   --button-2-text-hover: var(--text);
 
   --link-text: var(--text);
   --link-border: var(--border);
   --link-text-hover: var(--text);
-  --link-border-hover: var(--ember-500);
+  --link-border-hover: var(--blue-500);
 }
 
 .theme-dark,
 .theme-light .theme-invert {
   color-scheme: dark;
 
-  --background: var(--charcoal-100);
-  --background-2: var(--charcoal-200);
-  --background-3: var(--anthracite-400);
+  --background: var(--night-100);
+  --background-2: var(--night-200);
+  --background-3: var(--night-300);
   --background-skeleton: color-mix(in lab, currentcolor 10%, transparent);
-  --text: var(--bone-100);
-  --text-2: var(--bone-300);
-  --text-muted: var(--bone-400);
-  --border: var(--anthracite-600);
-  --heading-accent: var(--bronze-edge);
-  --focus-ring: var(--bronze-edge);
+  --text: var(--night-text);
+  --text-2: var(--night-muted);
+  --text-muted: var(--night-muted);
+  --border: var(--night-line);
+  --heading-accent: var(--blue-night);
+  --focus-ring: var(--blue-night);
 
-  --selection-background: var(--anthracite-500);
-  --selection-text: var(--bone-100);
-  --success: #7c8a5c;
+  --selection-background: var(--night-line);
+  --selection-text: var(--night-text);
+  --success: #6cc08f;
 
-  --button-background: var(--ember-500);
+  --button-background: var(--blue-500);
   --button-border: var(--button-background);
-  --button-text: var(--bone-100);
-  --button-background-hover: var(--ember-600);
+  --button-text: var(--paper-100);
+  --button-background-hover: var(--blue-600);
   --button-border-hover: var(--button-background-hover);
-  --button-text-hover: var(--bone-100);
+  --button-text-hover: var(--paper-100);
 
   --button-2-background: transparent;
-  --button-2-border: var(--anthracite-600);
+  --button-2-border: var(--night-line);
   --button-2-text: var(--text);
-  --button-2-background-hover: var(--anthracite-400);
-  --button-2-border-hover: var(--ember-500);
-  --button-2-text-hover: var(--text);
+  --button-2-background-hover: var(--night-300);
+  --button-2-border-hover: var(--rule-100);
+  --button-2-text-hover: var(--night-text);
 
   --link-text: var(--text);
   --link-border: var(--border);
   --link-text-hover: var(--text);
-  --link-border-hover: var(--bronze-edge);
+  --link-border-hover: var(--rule-100);
 }
 
-/* The deepest charcoal well. Bronze holds the edges here, as it does on dark. */
+/* The back of a card: dark board with gold on it. */
 .theme-brand {
   color-scheme: dark;
 
-  --background: var(--charcoal-000);
-  --background-2: var(--charcoal-200);
-  --background-3: var(--anthracite-400);
+  --background: var(--card-back);
+  --background-2: var(--night-200);
+  --background-3: var(--night-300);
   --background-skeleton: color-mix(in lab, currentcolor 10%, transparent);
-  --text: var(--bone-100);
-  --text-2: var(--bone-400);
-  --border: var(--anthracite-600);
-  --heading-accent: var(--bronze-edge);
-  --focus-ring: var(--bronze-edge);
+  --text: var(--night-text);
+  --text-2: var(--night-muted);
+  --border: var(--rule-100);
+  --heading-accent: var(--rule-100);
+  --focus-ring: var(--blue-night);
 
-  --selection-background: var(--anthracite-500);
-  --selection-text: var(--bone-100);
+  --selection-background: var(--night-line);
+  --selection-text: var(--night-text);
 
-  --button-background: var(--ember-500);
+  --button-background: var(--blue-500);
   --button-border: var(--button-background);
-  --button-text: var(--bone-100);
-  --button-background-hover: var(--ember-600);
+  --button-text: var(--paper-100);
+  --button-background-hover: var(--blue-600);
   --button-border-hover: var(--button-background-hover);
-  --button-text-hover: var(--bone-100);
+  --button-text-hover: var(--paper-100);
 
   --button-2-background: transparent;
-  --button-2-border: var(--anthracite-600);
+  --button-2-border: var(--rule-100);
   --button-2-text: var(--text);
-  --button-2-background-hover: var(--text);
-  --button-2-border-hover: var(--button-2-background-hover);
-  --button-2-text-hover: var(--charcoal-000);
+  --button-2-background-hover: var(--night-300);
+  --button-2-border-hover: var(--rule-100);
+  --button-2-text-hover: var(--night-text);
 
   --link-text: var(--text);
   --link-border: var(--border);
   --link-text-hover: var(--text);
-  --link-border-hover: var(--bronze-edge);
+  --link-border-hover: var(--rule-100);
 }
 
 :root,
@@ -556,9 +550,9 @@ select:has(option[value=""]:checked) {
   color: color-mix(in lab, currentcolor 60%, transparent);
 }
 
-/* The nav floats over the page, so an anchor has to clear the pill. */
+/* The nav is fixed, so an anchor has to clear the bar. */
 :target {
-  scroll-margin-top: 7.5rem;
+  scroll-margin-top: 5.5rem;
   scroll-margin-bottom: 2rem;
 }
 

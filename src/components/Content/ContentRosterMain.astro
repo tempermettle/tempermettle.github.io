@@ -1,0 +1,461 @@
+---
+import type { ImageMetadata } from "astro";
+import Heading from "@/components/Typography/Heading.astro";
+import Paragraph from "@/components/Typography/Paragraph.astro";
+import Button from "@/components/Button.astro";
+import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
+import { ELEMENTS, HEROES, heroPage, printFile } from "@/data/game.ts";
+
+/**
+ * Character select. With no script every hero is simply listed; with it the
+ * list becomes tabs, arrow keys included.
+ */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+const emblems = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/game/heroes/*.svg",
+  { eager: true },
+);
+const emblem = (id: string) =>
+  emblems[`/src/assets/game/heroes/${id}.svg`].default.src;
+const icons = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/game/elements/*.svg",
+  { eager: true },
+);
+const icon = (id: string) =>
+  icons[`/src/assets/game/elements/${id}.svg`].default.src;
+const elementName = (id: string) =>
+  ELEMENTS.find((element) => element.id === id)?.name;
+---
+
+{
+  render && (
+    <div class="roster-main_wrap">
+      <div class="roster-main_intro" data-reveal="single">
+        <Heading tag="h2">Pick a fighter.</Heading>
+        <Paragraph maxWidth={46}>
+          Each hero has their own engine and their own cards. Watch it run once,
+          then say the names out loud. Every clip is a real duel between two
+          bots.
+        </Paragraph>
+      </div>
+
+      <div class="roster-main_picker" role="tablist" aria-label="Heroes" hidden>
+        {HEROES.map((hero, index) => (
+          <button
+            type="button"
+            role="tab"
+            class="roster-main_tab"
+            id={`tab-${hero.id}`}
+            aria-controls={`hero-${hero.id}`}
+            aria-selected={index === 0 ? "true" : "false"}
+            tabindex={index === 0 ? 0 : -1}
+          >
+            <img src={emblem(hero.id)} alt="" width="400" height="500" />
+            <span class="roster-main_tab-name">{hero.name}</span>
+          </button>
+        ))}
+      </div>
+
+      <div class="roster-main_panels">
+        {HEROES.map((hero) => (
+          <article
+            class="roster-main_panel"
+            id={`hero-${hero.id}`}
+            aria-labelledby={`tab-${hero.id}`}
+          >
+            <figure class="roster-main_figure">
+              <video
+                class="roster-main_video"
+                src={`/media/heroes/${hero.id}.mp4`}
+                poster={`/media/heroes/${hero.id}.jpg`}
+                width="908"
+                height="700"
+                controls
+                muted
+                loop
+                playsinline
+                preload="none"
+                aria-label={hero.clip}
+              />
+              <figcaption class="roster-main_caption">
+                <span>{hero.clip}</span>
+                <button type="button" class="roster-main_toggle" hidden>
+                  Play the clip
+                </button>
+              </figcaption>
+            </figure>
+            <div class="roster-main_body">
+              <div class="roster-main_title">
+                <img
+                  class="roster-main_emblem"
+                  src={emblem(hero.id)}
+                  alt=""
+                  width="400"
+                  height="500"
+                  loading="lazy"
+                />
+                <h3 class="roster-main_name">{hero.name}</h3>
+              </div>
+              <p class="roster-main_text">{hero.text}</p>
+              <dl class="roster-main_stats">
+                <div>
+                  <dt>Style</dt>
+                  <dd>{hero.style}</dd>
+                </div>
+                <div>
+                  <dt>Elements</dt>
+                  <dd>
+                    {hero.elements.map((id) => (
+                      <span class="roster-main_element">
+                        <img src={icon(id)} alt="" width="24" height="24" />
+                        {elementName(id)}
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Difficulty</dt>
+                  <dd>{hero.stars} of 3</dd>
+                </div>
+                <div>
+                  <dt>First plan</dt>
+                  <dd>{hero.line}</dd>
+                </div>
+              </dl>
+              <ButtonWrapper>
+                <Button element="link" href={heroPage(hero.id)}>
+                  How {hero.name.split(" ")[0]} works
+                </Button>
+                <Button
+                  element="link"
+                  href={printFile(hero.id)}
+                  target="_blank"
+                  emphasis="secondary"
+                >
+                  Print {hero.name.split(" ")[0]}'s deck
+                </Button>
+              </ButtonWrapper>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .roster-main_wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+
+      .roster-main_intro {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-5);
+        p {
+          color: var(--text-2);
+        }
+        /* Side by side, so a fighter and their clip share one screen. */
+        @media (width >= 64rem) {
+          flex-direction: row;
+          align-items: end;
+          justify-content: space-between;
+        }
+      }
+
+      .roster-main_picker {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 0.375rem;
+        @media (width >= 48rem) {
+          gap: var(--site-gutter);
+        }
+        &[hidden] {
+          display: none;
+        }
+      }
+      .roster-main_tab {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        text-align: start;
+        cursor: pointer;
+
+        img {
+          display: block;
+          width: 100%;
+          height: auto;
+          border-radius: var(--radius-small);
+          transition: translate var(--dur-base) var(--ease-temper);
+        }
+        &[aria-selected="true"] {
+          .roster-main_tab-name {
+            color: var(--text);
+            border-bottom-color: var(--heading-accent);
+          }
+          img {
+            translate: 0 -0.5rem;
+          }
+        }
+        @media (hover: hover) {
+          &:hover img {
+            translate: 0 -0.5rem;
+          }
+        }
+      }
+      .roster-main_tab-name {
+        align-self: start;
+        padding-bottom: 0.25rem;
+        border-bottom: 0.125rem solid transparent;
+        font-size: var(--text-small);
+        color: var(--text-2);
+        /* Seven names don't fit a phone; the panel says who it is. */
+        @media (width < 64rem) {
+          display: none;
+        }
+      }
+
+      .roster-main_panels {
+        display: grid;
+        gap: var(--site-gutter);
+      }
+      /* As tabs, every panel shares one cell so the page never jumps. */
+      &.is-tabs {
+        .roster-main_panel {
+          grid-area: 1 / 1;
+          visibility: hidden;
+          opacity: 0;
+          transition: opacity var(--dur-base) var(--ease-temper);
+          &[data-active] {
+            visibility: visible;
+            opacity: 1;
+          }
+        }
+      }
+      .roster-main_panel {
+        display: grid;
+        gap: var(--space-5) var(--space-6);
+        align-items: center;
+        align-content: start;
+        padding: 0.625rem;
+        border: 0.1875rem solid var(--rule-100);
+        border-radius: 0.875rem;
+        box-shadow: var(--shadow-card);
+        background-color: var(--background-3);
+        @media (width >= 64rem) {
+          grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        }
+      }
+      .roster-main_figure {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        min-width: 0;
+      }
+      .roster-main_video {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 908 / 700;
+        border: var(--border-width) solid var(--border);
+        border-radius: var(--radius-small);
+      }
+      .roster-main_caption {
+        display: flex;
+        align-items: start;
+        justify-content: space-between;
+        gap: 0 var(--space-5);
+        padding-inline: 0.625rem;
+        font-size: var(--text-small);
+        line-height: 1.5;
+        color: var(--text-2);
+        /* Room for two lines, so the panels line up as you switch. */
+        min-height: 3.25rem;
+        @media (width < 48rem) {
+          flex-direction: column;
+        }
+      }
+      .roster-main_toggle {
+        flex: none;
+        min-height: 2.75rem;
+        margin-top: -0.625rem;
+        color: var(--text);
+        text-decoration: underline;
+        text-decoration-color: var(--heading-accent);
+        text-underline-offset: 0.4em;
+        cursor: pointer;
+        @media (width < 48rem) {
+          margin-top: 0;
+        }
+        &[hidden] {
+          display: none;
+        }
+      }
+      .roster-main_title {
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+      }
+      .roster-main_emblem {
+        flex: none;
+        display: block;
+        width: 5rem;
+        height: auto;
+        border-radius: var(--radius-small);
+        box-shadow: var(--shadow-card);
+      }
+      .roster-main_body {
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        gap: var(--space-5);
+        padding: 0 0.625rem var(--space-4);
+        @media (width >= 64rem) {
+          padding: var(--space-5) var(--space-5) var(--space-5) 0;
+        }
+      }
+      .roster-main_name {
+        font-family: var(--display-family);
+        font-size: clamp(2.75rem, 4.6vw, 4.25rem);
+        line-height: 0.95;
+        letter-spacing: -0.02em;
+      }
+      .roster-main_text {
+        max-width: 42ch;
+        font-size: var(--text-large);
+        line-height: 1.5;
+      }
+      .roster-main_stats {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+
+        > div {
+          display: grid;
+          grid-template-columns: 6.5rem minmax(0, 1fr);
+          gap: 0.75rem;
+          padding-block: 0.75rem;
+          border-top: var(--border-width) solid var(--border);
+          line-height: 1.5;
+        }
+        dt {
+          color: var(--text-2);
+        }
+      }
+      .roster-main_element {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-right: 1.25rem;
+        img {
+          width: 1.375rem;
+          height: 1.375rem;
+        }
+      }
+    }
+  }
+</style>
+
+<script>
+  import { reduced } from "@/scripts/motion.ts";
+
+  const wrap = document.querySelector<HTMLElement>(".roster-main_wrap");
+  const picker = wrap?.querySelector<HTMLElement>(".roster-main_picker");
+  const tabs = [
+    ...(wrap?.querySelectorAll<HTMLButtonElement>(".roster-main_tab") || []),
+  ];
+  const panels = [
+    ...(wrap?.querySelectorAll<HTMLElement>(".roster-main_panel") || []),
+  ];
+
+  if (wrap && picker && tabs.length) {
+    const clips = panels.map((panel) =>
+      panel.querySelector<HTMLVideoElement>(".roster-main_video")!,
+    );
+    const toggles = panels.map((panel) =>
+      panel.querySelector<HTMLButtonElement>(".roster-main_toggle")!,
+    );
+    let current = 0;
+    const inView = new Set<Element>();
+    // Once someone presses pause, neither scrolling nor a new hero restarts it.
+    let held = reduced();
+
+    const roll = () => {
+      clips.forEach((clip, i) => {
+        if (i === current && inView.has(clip) && !held)
+          void clip.play().catch(() => {});
+        else clip.pause();
+      });
+    };
+
+    clips.forEach((clip, i) => {
+      clip.controls = false;
+      toggles[i].hidden = false;
+      const label = () => {
+        toggles[i].textContent = clip.paused
+          ? "Play the clip"
+          : "Pause the clip";
+      };
+      clip.addEventListener("play", label);
+      clip.addEventListener("pause", label);
+      toggles[i].addEventListener("click", () => {
+        held = !clip.paused;
+        if (held) clip.pause();
+        else void clip.play().catch(() => {});
+      });
+    });
+
+    const show = (index: number, focus = false) => {
+      tabs.forEach((tab, i) => {
+        tab.setAttribute("aria-selected", String(i === index));
+        tab.tabIndex = i === index ? 0 : -1;
+        panels[i].toggleAttribute("data-active", i === index);
+      });
+      if (focus) tabs[index].focus();
+      if (index !== current) clips[index].currentTime = 0;
+      current = index;
+      roll();
+    };
+
+    picker.hidden = false;
+    wrap.classList.add("is-tabs");
+    for (const panel of panels) panel.setAttribute("role", "tabpanel");
+    show(0);
+
+    const watcher = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          if (isIntersecting) inView.add(target);
+          else inView.delete(target);
+        }
+        roll();
+      },
+      { threshold: 0.35 },
+    );
+    for (const clip of clips) watcher.observe(clip);
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => show(index));
+      tab.addEventListener("keydown", (event) => {
+        const last = tabs.length - 1;
+        const next = {
+          ArrowRight: index === last ? 0 : index + 1,
+          ArrowLeft: index === 0 ? last : index - 1,
+          Home: 0,
+          End: last,
+        }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        show(next, true);
+      });
+    });
+  }
+</script>

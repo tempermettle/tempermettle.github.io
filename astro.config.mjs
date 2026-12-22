@@ -5,14 +5,21 @@ import { SITE_URL } from "./src/consts.ts";
 import { isNoindexRoute } from "./src/utils/seo.ts";
 
 /**
- * Both faces are monospaced by design — "worked, not slick": the type carries
- * the making-over-meaning ethos. Xanh Mono sets display, Nanum Gothic Coding
- * sets body and the spaced-caps label line.
+ * The same three faces the game is set in: Instrument Serif for names and
+ * numbers, IBM Plex Mono for text, and Inter for whatever is printed on a card.
  */
-const latin =
-  "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD";
-const latinExt =
-  "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF";
+
+/**
+ * @param {string} file
+ * @param {number | string} weight
+ * @param {"normal" | "italic"} style
+ * @returns {{ weight: number | string, style: "normal" | "italic", src: [string] }}
+ */
+const face = (file, weight, style = "normal") => ({
+  weight,
+  style,
+  src: [`./src/assets/fonts/${file}.woff2`],
+});
 
 export default defineConfig({
   site: SITE_URL,
@@ -23,56 +30,32 @@ export default defineConfig({
   ],
   fonts: [
     {
-      name: "Xanh Mono",
-      cssVariable: "--font-xanh-mono",
+      name: "Instrument Serif",
+      cssVariable: "--font-instrument-serif",
       provider: fontProviders.local(),
       options: {
         variants: [
-          {
-            weight: 400,
-            style: "normal",
-            src: ["./src/assets/fonts/xanh-mono-400-latin.woff2"],
-            unicodeRange: [latin],
-          },
-          {
-            weight: 400,
-            style: "normal",
-            src: ["./src/assets/fonts/xanh-mono-400-latin-ext.woff2"],
-            unicodeRange: [latinExt],
-          },
-          {
-            weight: 400,
-            style: "italic",
-            src: ["./src/assets/fonts/xanh-mono-400-italic-latin.woff2"],
-            unicodeRange: [latin],
-          },
-          {
-            weight: 400,
-            style: "italic",
-            src: ["./src/assets/fonts/xanh-mono-400-italic-latin-ext.woff2"],
-            unicodeRange: [latinExt],
-          },
+          face("instrument-serif-latin-400-normal", 400),
+          face("instrument-serif-latin-400-italic", 400, "italic"),
         ],
       },
     },
     {
-      name: "Nanum Gothic Coding",
-      cssVariable: "--font-nanum",
+      name: "IBM Plex Mono",
+      cssVariable: "--font-plex-mono",
       provider: fontProviders.local(),
       options: {
         variants: [
-          {
-            weight: 400,
-            style: "normal",
-            src: ["./src/assets/fonts/nanum-gothic-coding-400.woff2"],
-          },
-          {
-            weight: 700,
-            style: "normal",
-            src: ["./src/assets/fonts/nanum-gothic-coding-700.woff2"],
-          },
+          face("ibm-plex-mono-latin-400-normal", 400),
+          face("ibm-plex-mono-latin-600-normal", 600),
         ],
       },
+    },
+    {
+      name: "Inter",
+      cssVariable: "--font-inter",
+      provider: fontProviders.local(),
+      options: { variants: [face("inter-latin-wght-normal", "100 900")] },
     },
   ],
   vite: { build: { cssTarget: "safari15.4" } },

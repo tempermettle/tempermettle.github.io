@@ -1,0 +1,77 @@
+---
+import Layout from "@/layouts/BaseLayout.astro";
+import Section from "@/components/Wrapper/Section.astro";
+import Availability from "@/components/Item/Availability.astro";
+import Heading from "@/components/Typography/Heading.astro";
+import Paragraph from "@/components/Typography/Paragraph.astro";
+import Button from "@/components/Button.astro";
+import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
+import ContentWrapper from "@/components/Wrapper/ContentWrapper.astro";
+import ContentQuoteMain from "@/components/Content/ContentQuoteMain.astro";
+import ContentServicesMain from "@/components/Content/ContentServicesMain.astro";
+import ContentAboutMain from "@/components/Content/ContentAboutMain.astro";
+import ContentProcessMain from "@/components/Content/ContentProcessMain.astro";
+import ContentPricingMain from "@/components/Content/ContentPricingMain.astro";
+import ContentFaqMain from "@/components/Content/ContentFaqMain.astro";
+import ContentContactMain from "@/components/Content/ContentContactMain.astro";
+import { TESTIMONIAL } from "@/data/home.ts";
+---
+
+<Layout
+  title="Web design for small creative businesses in Alberta"
+  description="Custom websites for small creative businesses in Calgary, Edmonton, and across Alberta. Brand, design, code, and launch handled by one designer, start to finish."
+>
+  {/* Masthead */}
+  <Section paddingTop="navoverlap" paddingBottom="medium">
+    <ContentWrapper data-reveal="single">
+      <Availability />
+      <Heading tag="h1" variant="display" maxWidth={24}>
+        I'm Josh, a web designer who builds places, not pages.
+      </Heading>
+      <Paragraph variant="large" maxWidth={46}>
+        Websites and identity for Alberta's creative businesses.
+      </Paragraph>
+      <ButtonWrapper>
+        <Button element="link" href="#contact" class="lg">Book a call</Button>
+        <Button element="link" href="/#work" emphasis="secondary" class="lg">
+          See the work
+        </Button>
+      </ButtonWrapper>
+    </ContentWrapper>
+  </Section>
+
+  {/* Services */}
+  <Section id="services" paddingTop="none">
+    <ContentServicesMain />
+  </Section>
+
+  {/* Testimonial: shows only once there is a real quote */}
+  <Section render={Boolean(TESTIMONIAL.quote)} paddingTop="none">
+    <ContentQuoteMain />
+  </Section>
+
+  {/* About */}
+  <Section id="about" paddingTop="none">
+    <ContentAboutMain />
+  </Section>
+
+  {/* Process */}
+  <Section id="process" paddingTop="none" gap="7">
+    <ContentProcessMain />
+  </Section>
+
+  {/* Pricing */}
+  <Section id="pricing" paddingTop="none" gap="7">
+    <ContentPricingMain />
+  </Section>
+
+  {/* Questions */}
+  <Section paddingTop="none">
+    <ContentFaqMain />
+  </Section>
+
+  {/* Contact */}
+  <Section id="contact" paddingTop="none" paddingBottom="large">
+    <ContentContactMain />
+  </Section>
+</Layout>

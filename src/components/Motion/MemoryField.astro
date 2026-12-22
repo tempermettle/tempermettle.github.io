@@ -1,0 +1,136 @@
+---
+/**
+ * The ground is ruled with the game's Memory mark, a small gold diamond. Near
+ * a pointer the diamonds grow, turn over and take an element's colour.
+ */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+---
+
+{render && <canvas class="memory-field" aria-hidden="true" />}
+
+<style is:global>
+  @layer components {
+    /**
+     * Sits above the page background and below everything in flow, so a
+     * themed section simply paints over it. Nothing here is interactive.
+     */
+    .memory-field {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+  }
+</style>
+
+<script>
+  import { clamp, lerp, rafLoop, reduced, smoothstep } from "@/scripts/motion.ts";
+
+  const canvas = document.querySelector<HTMLCanvasElement>(".memory-field");
+  const ctx = canvas?.getContext("2d");
+
+  if (canvas && ctx) {
+    const GRID = 44; // spacing between marks
+    const REACH = 170; // how far the pointer's influence carries
+    const TURN = reduced() ? 0 : Math.PI; // how far a mark turns at full reach
+    // One element per mark, scattered but fixed: fire, earth, air, water, void, plasma.
+    const ELEMENTS = ["#c8402f", "#4d8a3a", "#2f6db5", "#7d8792", "#1f1f1f", "#7a4bb3"];
+
+    let width = 0;
+    let height = 0;
+    // Drawn position trails the pointer; the target is where it actually is.
+    let x = -9999;
+    let y = -9999;
+    let targetX = -9999;
+    let targetY = -9999;
+    let strength = 0;
+    let lastTouch = 0;
+    let dirty = true;
+
+    const size = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dirty = true;
+    };
+
+    const move = (px: number, py: number) => {
+      targetX = px;
+      targetY = py;
+      strength = 1;
+      dirty = true;
+    };
+
+    size();
+    window.addEventListener("resize", size);
+    window.addEventListener(
+      "pointermove",
+      (event) => {
+        if (event.pointerType !== "touch") move(event.clientX, event.clientY);
+      },
+      { passive: true },
+    );
+    window.addEventListener(
+      "touchmove",
+      (event) => {
+        const touch = event.touches[0];
+        if (touch) move(touch.clientX, touch.clientY);
+      },
+      { passive: true },
+    );
+    window.addEventListener("touchend", () => {
+      lastTouch = performance.now();
+    });
+    window.addEventListener("pointerleave", () => {
+      targetX = -9999;
+      targetY = -9999;
+    });
+
+    rafLoop(() => {
+      x = lerp(x, targetX, 0.2);
+      y = lerp(y, targetY, 0.2);
+
+      // Fade the effect out once the pointer leaves, or shortly after a tap.
+      const released = lastTouch && performance.now() - lastTouch > 500;
+      if (released || targetX < -1000) strength -= 0.05;
+      strength = clamp(strength);
+
+      // Nothing is moving and nothing is lit: skip the repaint entirely.
+      if (!dirty && strength === 0) return;
+      dirty = strength > 0;
+
+      ctx.clearRect(0, 0, width, height);
+      for (let row = 0; row * GRID < height; row++) {
+        for (let col = 0; col * GRID < width; col++) {
+          const markX = (col + 0.5) * GRID;
+          const markY = (row + 0.5) * GRID;
+          const distance = Math.hypot(markX - x, markY - y);
+          const force =
+            distance < REACH && strength > 0
+              ? smoothstep(1 - distance / REACH) * strength
+              : 0;
+          const side = 2.4 + 7 * force;
+
+          ctx.save();
+          ctx.translate(markX, markY);
+          ctx.rotate(Math.PI / 4 + TURN * force);
+          ctx.globalAlpha = 0.26 + 0.6 * force;
+          ctx.fillStyle =
+            force > 0.04 ? ELEMENTS[(col * 5 + row * 7) % 6] : "#8a7a55";
+          ctx.fillRect(-side / 2, -side / 2, side, side);
+          ctx.restore();
+        }
+      }
+    });
+  }
+</script>

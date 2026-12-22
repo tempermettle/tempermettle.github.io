@@ -6,6 +6,13 @@ import Button from "@/components/Button.astro";
 import Grid from "@/components/Wrapper/Grid.astro";
 import { TIERS } from "@/data/home.ts";
 
+/** What each package holds, drawn as the cards in it. */
+const HOLDS = [
+  { element: "air", cards: 1, mark: false },
+  { element: "fire", cards: 3, mark: false },
+  { element: "plasma", cards: 3, mark: true },
+];
+
 /** The mark the follower badge shows for each package. */
 const GLYPHS = ["page", "pages", "star"];
 
@@ -37,11 +44,28 @@ const { render = true } = Astro.props;
             data-reveal="row"
             data-glyph={GLYPHS[index]}
             data-label={tier.name}
+            style={`--_el: var(--element-${HOLDS[index].element})`}
           >
             <header class="pricing-main_meta">
               <h4 class="pricing-main_name">{tier.name}</h4>
               <span>{tier.weeks}</span>
             </header>
+            <svg class="pricing-main_art" viewBox="0 0 200 110" aria-hidden="true">
+              {Array.from({ length: HOLDS[index].cards }, (_, card) => {
+                const lean = card - (HOLDS[index].cards - 1) / 2;
+                return (
+                  <rect
+                    x="78"
+                    y="22"
+                    width="44"
+                    height="63"
+                    rx="5"
+                    transform={`translate(${lean * 30} ${Math.abs(lean) * 5}) rotate(${lean * 12} 100 54)`}
+                  />
+                );
+              })}
+              {HOLDS[index].mark && <path d="M100 38L112 54L100 70L88 54Z" />}
+            </svg>
             <p class="pricing-main_price">{tier.price}</p>
             <p class="pricing-main_for">{tier.for}</p>
             <div class="pricing-main_cta">
@@ -117,21 +141,19 @@ const { render = true } = Astro.props;
         flex-direction: column;
         gap: var(--space-3);
         height: 100%;
-        padding: 1.75rem;
-        border: var(--border-width) solid transparent;
-        border-top-width: var(--border-thick);
-        border-radius: 0.6875rem;
-        background:
-          var(--paper-surface) padding-box,
-          var(--paper-ring) border-box;
-        box-shadow: var(--paper-inset), var(--paper-lift);
+        padding: 1.25rem;
+        border: 0.125rem solid var(--_el);
+        border-radius: 0.875rem;
+        background-color: #fff;
+        box-shadow: var(--shadow-card);
+        font-family: var(--card-family);
+        color: #1d1d1d;
         transition: opacity var(--hover-duration) var(--hover-ease);
 
-        /* One point of heat: the recommended package carries the ember edge
-           and warms its own shadow. */
+        /* The one to pick glows, as a card you can play does. */
         &.featured {
-          border-top-color: var(--heading-accent);
-          box-shadow: var(--paper-inset), 0 16px 40px rgb(232 88 30 / 18%);
+          border-color: var(--go-500);
+          box-shadow: 0 0 1.5rem color-mix(in srgb, var(--go-500) 45%, transparent);
         }
       }
 
@@ -142,31 +164,44 @@ const { render = true } = Astro.props;
         }
       }
 
-      /* Name and timing share a spaced-caps line above the figure. */
+      /* Laid out like a card face: name, art, what it does, its number. */
       .pricing-main_meta {
         display: flex;
         justify-content: space-between;
-        align-items: baseline;
+        align-items: center;
         gap: 0.5rem;
-        font-family: var(--body-family);
-        font-size: var(--text-small);
-        font-weight: var(--primary-regular);
-        letter-spacing: var(--letter-spacing-label-sm);
-        text-transform: uppercase;
-        color: var(--text-2);
+        padding-bottom: 0.75rem;
+        border-bottom: var(--border-width) solid #ddd;
+        font-size: 0.8125rem;
+        color: #555;
 
         .pricing-main_name {
-          font: inherit;
-          letter-spacing: inherit;
+          font: 700 1.125rem/1.1 var(--card-family);
+          color: #1d1d1d;
         }
       }
-
-      /* The figure is the display voice: the largest thing on the card. */
+      .pricing-main_art {
+        width: 100%;
+        border-radius: 0.375rem;
+        background-color: #f2f0ec;
+        rect {
+          fill: #fff;
+          stroke: var(--_el);
+          stroke-width: 3;
+        }
+        path {
+          fill: var(--_el);
+        }
+      }
       .pricing-main_price {
-        font-family: var(--display-family);
-        font-size: 2.986rem;
-        line-height: 1;
-        letter-spacing: var(--letter-spacing-tight);
+        order: 1;
+        margin-top: auto;
+        padding-top: 0.875rem;
+        border-top: var(--border-width) solid #ddd;
+        font-weight: 800;
+        font-size: 1.375rem;
+        line-height: 1.1;
+        color: #b8391f;
       }
 
       .pricing-main_for {
@@ -175,8 +210,7 @@ const { render = true } = Astro.props;
       }
 
       .pricing-main_cta {
-        margin-top: auto;
-        padding-top: 0.5rem;
+        order: 2;
 
         .button_wrap {
           display: flex;

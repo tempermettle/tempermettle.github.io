@@ -7,7 +7,7 @@ interface Props extends HTMLAttributes<"form"> {
   render?: boolean;
   /** What the form is called, which is what it submits under. */
   name?: string;
-  /** Where it posts. Left unset, it sends nothing and reports success. */
+  /** Where it posts. Left unset, nothing is sent and `errorMessage` shows. */
   action?: string;
   /** Shown in place of the fields once it has sent. */
   successMessage?: string;
@@ -19,7 +19,7 @@ const {
   render = true,
   name,
   action,
-  successMessage = "Thanks — we will be in touch.",
+  successMessage = "Thanks. We will be in touch.",
   errorMessage = "That did not send. Please try again.",
   method = "post",
   class: className,
@@ -75,14 +75,13 @@ const content = await slotContent(Astro.slots);
       if (submit) submit.disabled = true;
 
       try {
-        if (endpoint) {
-          const answer = await fetch(endpoint, {
-            method: fields.method || "post",
-            body: new FormData(fields),
-            headers: { Accept: "application/json" },
-          });
-          if (!answer.ok) throw new Error(String(answer.status));
-        }
+        if (!endpoint) throw new Error("This form has no action to post to.");
+        const answer = await fetch(endpoint, {
+          method: fields.method || "post",
+          body: new FormData(fields),
+          headers: { Accept: "application/json" },
+        });
+        if (!answer.ok) throw new Error(String(answer.status));
         form.dataset.state = "sent";
         fields.reset();
       } catch {

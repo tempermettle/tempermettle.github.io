@@ -1,0 +1,164 @@
+---
+import Heading from "@/components/Typography/Heading.astro";
+import { FIRST } from "@/data/game.ts";
+
+/** Who you are, how you win and why it's fun, then a real duel. */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+---
+
+{
+  render && (
+    <div class="duel-main_wrap">
+      <Heading tag="h2" maxWidth={20} data-reveal="single">
+        Two fighters, one table, last one standing.
+      </Heading>
+      <dl class="duel-main_first">
+        {FIRST.map((item) => (
+          <div data-reveal="row">
+            <dt>{item.q}</dt>
+            <dd>{item.a}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <figure class="duel-main_figure" data-reveal="single">
+        <div class="duel-main_screen">
+          <video
+            class="duel-main_video"
+            src="/media/muscle-memories-duel.mp4"
+            poster="/media/muscle-memories-duel.jpg"
+            width="1440"
+            height="900"
+            controls
+            muted
+            loop
+            playsinline
+            preload="none"
+            aria-label="A duel between Paul Ariety and Drew Blood. Drew lands a 13 ATK sword, spends Memory to attack again, and Paul answers with a perfect guard."
+          />
+        </div>
+        <figcaption class="duel-main_caption">
+          <span>
+            Paul Ariety against Drew Blood in the web app. Both are bots. Yours
+            will be a person.
+          </span>
+          <button type="button" class="duel-main_toggle" hidden>
+            Play the clip
+          </button>
+        </figcaption>
+      </figure>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .duel-main_wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-8);
+
+      .duel-main_first {
+        display: grid;
+        gap: var(--space-6) var(--space-6);
+        @media (width >= 48rem) {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        > div {
+          padding-top: 1.25rem;
+          border-top: 0.1875rem solid var(--rule-100);
+        }
+        dt {
+          margin-bottom: 0.875rem;
+          font-family: var(--display-family);
+          font-size: 2rem;
+          line-height: 1.1;
+        }
+        dd {
+          line-height: 1.6;
+          color: var(--text-2);
+        }
+      }
+
+      .duel-main_figure {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+      }
+      .duel-main_screen {
+        position: relative;
+        padding: 0.5rem;
+        border: var(--border-width) solid var(--rule-100);
+        border-radius: 0.875rem;
+        box-shadow: var(--shadow-lift);
+        background-color: var(--background-2);
+      }
+      .duel-main_video {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 16 / 10;
+        border-radius: var(--radius-small);
+      }
+      .duel-main_toggle {
+        flex: none;
+        min-height: 2.75rem;
+        color: var(--text);
+        text-decoration: underline;
+        text-decoration-color: var(--heading-accent);
+        text-underline-offset: 0.4em;
+        cursor: pointer;
+      }
+      .duel-main_caption {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0 var(--space-5);
+        font-size: var(--text-small);
+        line-height: 1.5;
+        color: var(--text-2);
+      }
+    }
+  }
+</style>
+
+<script>
+  import { reduced } from "@/scripts/motion.ts";
+
+  const video = document.querySelector<HTMLVideoElement>(".duel-main_video");
+  const toggle = document.querySelector<HTMLButtonElement>(".duel-main_toggle");
+
+  if (video && toggle) {
+    // Once someone presses pause, scrolling past never restarts it.
+    let held = reduced();
+    video.controls = false;
+    toggle.hidden = false;
+
+    const label = () => {
+      toggle.textContent = video.paused ? "Play the clip" : "Pause the clip";
+    };
+    video.addEventListener("play", label);
+    video.addEventListener("pause", label);
+
+    toggle.addEventListener("click", () => {
+      held = !video.paused;
+      if (video.paused) void video.play().catch(() => {});
+      else video.pause();
+    });
+
+    new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) video.pause();
+        else if (!held) void video.play().catch(() => {});
+      },
+      { threshold: 0.35 },
+    ).observe(video);
+  }
+</script>

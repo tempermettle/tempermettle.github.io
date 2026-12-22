@@ -95,7 +95,7 @@ const group = uid("faq");
         border-bottom: var(--border-width) solid var(--border);
         transition: border-color var(--dur-quick, 180ms) var(--ease-temper, ease);
       }
-      /* The open question holds the ember edge beneath it. */
+      /* The open question holds the blue edge beneath it. */
       .faq-main_item[data-open] {
         border-bottom-color: var(--heading-accent);
       }
@@ -121,7 +121,7 @@ const group = uid("faq");
       .faq-main_question {
         font-family: var(--display-family);
         font-weight: var(--primary-regular);
-        font-size: 1.44rem;
+        font-size: 1.75rem;
         line-height: 1.2;
         text-wrap: pretty;
       }
@@ -129,7 +129,7 @@ const group = uid("faq");
       /* The toggle mark turns with the stick-slip snap, not a glide. */
       .faq-main_plus {
         font-family: var(--display-family);
-        font-size: 1.44rem;
+        font-size: 1.75rem;
         line-height: 1;
         text-align: right;
         transition: rotate var(--dur-base, 320ms) var(--ease-fault, ease);
@@ -157,11 +157,13 @@ const group = uid("faq");
         grid-template-rows: 1fr;
 
         > p {
+          /* Room for ascenders above the trimmed first line. */
+          padding-top: 0.25rem;
           padding-bottom: 1.5rem;
         }
       }
 
-      /* The invitation keeps pace with the reader, ember edge on top. */
+      /* The invitation keeps pace with the reader, blue edge on top. */
       .faq-main_aside {
         position: sticky;
         top: 6.75rem;
@@ -170,18 +172,15 @@ const group = uid("faq");
         align-items: start;
         gap: 1.25rem;
         padding: 1.75rem;
-        border: var(--border-width) solid transparent;
+        border: var(--border-width) solid var(--border);
         border-top-color: var(--heading-accent);
-        border-radius: 0.6875rem;
-        background:
-          var(--paper-surface) padding-box,
-          var(--paper-ring) border-box;
-        box-shadow: var(--paper-inset), var(--paper-lift);
+        border-radius: var(--radius-main);
+        background-color: var(--background-2);
       }
       .faq-main_aside_title {
         font-family: var(--display-family);
         font-weight: var(--primary-regular);
-        font-size: 1.728rem;
+        font-size: 2rem;
         line-height: 1.15;
       }
       .faq-main_aside_text {

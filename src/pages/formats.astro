@@ -1,0 +1,66 @@
+---
+import Layout from "@/layouts/BaseLayout.astro";
+import Section from "@/components/Wrapper/Section.astro";
+import ContentWrapper from "@/components/Wrapper/ContentWrapper.astro";
+import Heading from "@/components/Typography/Heading.astro";
+import Paragraph from "@/components/Typography/Paragraph.astro";
+import Button from "@/components/Button.astro";
+import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
+import ContentFormatsMain from "@/components/Content/ContentFormatsMain.astro";
+import ContentFormatsHeroes from "@/components/Content/ContentFormatsHeroes.astro";
+import { GAME_URL, PRINT_URL } from "@/data/game.ts";
+---
+
+<Layout
+  title="Memento and Nostalgia, the two Muscle Memories formats"
+  description="Memento is the short game: 20 cards, one of each. Nostalgia is the full one: 60 cards and more Mettle. What changes, and which to play first."
+>
+  {/* Masthead */}
+  <Section paddingTop="navoverlap" paddingBottom="small">
+    <ContentWrapper>
+      <Heading tag="h1" variant="display" maxWidth={18}>
+        One game, two lengths.
+      </Heading>
+      <Paragraph variant="large" maxWidth={50}>
+        Same heroes and same rules. What changes is how many cards you bring and
+        how much punishment you can take. If you're not sure, play Memento.
+      </Paragraph>
+    </ContentWrapper>
+  </Section>
+
+  {/* The formats, compared */}
+  <Section paddingTop="none">
+    <ContentFormatsMain />
+  </Section>
+
+  {/* Hero by hero, and the extras */}
+  <Section paddingTop="none">
+    <ContentFormatsHeroes />
+  </Section>
+
+  {/* Play one */}
+  <Section paddingTop="none" paddingBottom="large">
+    <ContentWrapper data-reveal="single">
+      <Heading tag="h2" maxWidth={20}>Start with twenty cards.</Heading>
+      <Paragraph maxWidth={50}>
+        Every PDF has both formats in it. Print the cards once for Memento. If
+        you want the long game later, print them twice more.
+      </Paragraph>
+      <ButtonWrapper>
+        <Button element="link" href={PRINT_URL} class="lg">
+          Print and play
+        </Button>
+        <Button
+          element="link"
+          href={GAME_URL}
+          target="_blank"
+          rel="noopener"
+          emphasis="secondary"
+          class="lg"
+        >
+          Try both in a browser
+        </Button>
+      </ButtonWrapper>
+    </ContentWrapper>
+  </Section>
+</Layout>

@@ -23,31 +23,29 @@ const { render = true, label = AVAILABILITY, class: className, ...rest } = Astro
 
 <style is:global>
   @layer components {
-    /**
-     * A stitched receipt, not a pill: the patina edge on the left records
-     * that the shop is open, and only the outer corners are eased.
-     */
+    /* The game's own status line: a green dot means a fighter is standing. */
     .availability_wrap {
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
-      padding: 0.5rem 0.75rem;
+      padding: 0.375rem 0.75rem 0.375rem 0.5rem;
       background-color: var(--background-2);
-      border-left: var(--border-thick, 2px) solid var(--success);
-      border-radius: 0 var(--radius-small) var(--radius-small) 0;
-      font-family: var(--body-family);
-      font-size: var(--step--2);
-      letter-spacing: var(--letter-spacing-label-sm);
-      text-transform: uppercase;
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-round);
+      font-size: var(--text-small);
       line-height: 1;
       color: var(--text-2);
-      --_trim-top: 0;
-      --_trim-bottom: 0;
+      &::before,
+      &::after {
+        content: none;
+      }
 
       .availability_dot {
         flex: none;
-        width: 0.3125rem;
-        height: 0.3125rem;
+        width: 0.75rem;
+        height: 0.75rem;
+        border: 0.125rem solid var(--background-2);
+        outline: 0.125rem solid var(--success);
         border-radius: var(--radius-round);
         background-color: var(--success);
       }

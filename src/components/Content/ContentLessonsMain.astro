@@ -1,0 +1,71 @@
+---
+import Heading from "@/components/Typography/Heading.astro";
+import Button from "@/components/Button.astro";
+import { LESSONS } from "@/data/game.ts";
+
+/** What the game taught the studio: the bridge from one to the other. */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+---
+
+{
+  render && (
+    <div class="lessons-main_wrap">
+      <Heading tag="h2" maxWidth={22} data-reveal="single">
+        I build websites the way I build this game.
+      </Heading>
+      <ul class="lessons-main_grid">
+        {LESSONS.map((lesson) => (
+          <li data-reveal="row">
+            <h3>{lesson.title}</h3>
+            <p>{lesson.text}</p>
+          </li>
+        ))}
+      </ul>
+      <div>
+        <Button element="link" href="/studio/" emphasis="secondary">
+          Visit the studio
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .lessons-main_wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-7);
+
+      .lessons-main_grid {
+        display: grid;
+        gap: var(--space-6) var(--space-7);
+        @media (width >= 48rem) {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        li {
+          display: flex;
+          flex-direction: column;
+          gap: 1.25rem;
+          padding-top: var(--space-4);
+          border-top: var(--border-width) solid var(--border);
+        }
+        h3 {
+          font-family: var(--display-family);
+          font-size: 1.75rem;
+          line-height: 1.2;
+        }
+        p {
+          line-height: 1.65;
+          color: var(--text-2);
+        }
+      }
+    }
+  }
+</style>

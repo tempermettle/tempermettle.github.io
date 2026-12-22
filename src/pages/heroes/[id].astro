@@ -1,0 +1,44 @@
+---
+import Layout from "@/layouts/BaseLayout.astro";
+import Section from "@/components/Wrapper/Section.astro";
+import ContentKitIntro from "@/components/Content/ContentKitIntro.astro";
+import ContentKitEngine from "@/components/Content/ContentKitEngine.astro";
+import ContentKitWords from "@/components/Content/ContentKitWords.astro";
+import ContentKitAgainst from "@/components/Content/ContentKitAgainst.astro";
+import { HEROES } from "@/data/game.ts";
+import { KITS } from "@/data/kits.ts";
+
+export function getStaticPaths() {
+  return HEROES.map((hero) => ({
+    params: { id: hero.id },
+    props: { hero, kit: KITS[hero.id] },
+  }));
+}
+
+const { hero, kit } = Astro.props;
+const element = `--_el: var(--element-${hero.elements[0]})`;
+---
+
+<Layout
+  title={`${hero.name}: how the kit works in Muscle Memories`}
+  description={`${hero.text} See ${hero.name}'s engine, hero rules and every keyword in the deck.`}
+>
+  <Section paddingTop="navoverlap" paddingBottom="small" style={element}>
+    <ContentKitIntro hero={hero} />
+  </Section>
+
+  {/* The engine, and one real turn of it */}
+  <Section style={element}>
+    <ContentKitEngine hero={hero} kit={kit} />
+  </Section>
+
+  {/* Hero rules, then card keywords */}
+  <Section paddingTop="none" style={element}>
+    <ContentKitWords hero={hero} kit={kit} />
+  </Section>
+
+  {/* The other chair */}
+  <Section paddingTop="none" paddingBottom="large" style={element}>
+    <ContentKitAgainst hero={hero} kit={kit} />
+  </Section>
+</Layout>

@@ -1,0 +1,182 @@
+---
+import Heading from "@/components/Typography/Heading.astro";
+import Paragraph from "@/components/Typography/Paragraph.astro";
+import Button from "@/components/Button.astro";
+import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
+import Img from "@/components/Media/Img.astro";
+import table from "@/assets/game/table.jpg";
+import { FORMATS_URL } from "@/data/formats.ts";
+import { FACTS, PRINT_URL, TABLE } from "@/data/game.ts";
+
+/** Why the game belongs on a table, beside a game in progress. */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+---
+
+{
+  render && (
+    <div class="table-main_wrap">
+      <div class="table-main_text">
+        <div class="table-main_intro" data-reveal="single">
+          <Heading tag="h2" maxWidth={16}>
+            Best played across a table.
+          </Heading>
+          <Paragraph maxWidth={46}>
+            It was designed for paper and for the person sitting opposite. A
+            screen can teach you the rules. It can't give you their face.
+          </Paragraph>
+        </div>
+        <ul class="table-main_list">
+          {TABLE.map((reason) => (
+            <li>
+              <h3>{reason.title}</h3>
+              <p>{reason.text}</p>
+            </li>
+          ))}
+        </ul>
+        <ButtonWrapper>
+          <Button element="link" href={PRINT_URL} class="lg">
+            Get the decks
+          </Button>
+          <Button
+            element="link"
+            href={FORMATS_URL}
+            emphasis="secondary"
+            class="lg"
+          >
+            Short game or full game?
+          </Button>
+        </ButtonWrapper>
+      </div>
+      <div class="table-main_scene" data-reveal="single">
+        <Img
+          src={table}
+          alt="A game seen from above: Drew Blood attacks with Crimson Cleave while one of Art Tillery's bombs sits on their wall, with beads and a die for counters"
+          variant="constrained"
+          sizes="(width >= 64rem) 40rem, 100vw"
+        />
+      </div>
+      <dl class="table-main_facts">
+        {FACTS.map((fact) => (
+          <div class="table-main_fact" data-reveal="row">
+            <dt>{fact.label}</dt>
+            <dd>{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .table-main_wrap {
+      width: 100%;
+      display: grid;
+      gap: var(--space-7) var(--space-8);
+      align-items: center;
+      @media (width >= 64rem) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+
+      .table-main_text {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-6);
+      }
+      .table-main_intro {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-5);
+        p {
+          color: var(--text-2);
+        }
+      }
+      .table-main_list {
+        display: flex;
+        flex-direction: column;
+        li {
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+          padding-block: var(--space-4);
+          border-top: var(--border-width) solid var(--border);
+        }
+        h3 {
+          font-family: var(--display-family);
+          font-size: 1.75rem;
+          line-height: 1.2;
+        }
+        p {
+          max-width: 52ch;
+          line-height: 1.6;
+          color: var(--text-2);
+        }
+      }
+      .table-main_scene img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: var(--border-width) solid var(--rule-100);
+        border-radius: 0.875rem;
+        box-shadow: var(--shadow-lift);
+      }
+
+      .table-main_facts {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-5) var(--site-gutter);
+        @media (width >= 48rem) {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+      /* Counted the way the game counts you: a number inside a ring. */
+      .table-main_fact {
+        --_ring: var(--go-500);
+        display: flex;
+        flex-direction: row-reverse;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 1rem;
+        &:nth-child(2) {
+          --_ring: var(--warn-500);
+        }
+        &:nth-child(3) {
+          --_ring: var(--blue-500);
+        }
+        &:nth-child(4) {
+          --_ring: var(--rule-100);
+        }
+
+        dd {
+          flex: none;
+          display: grid;
+          place-items: center;
+          width: 4.75rem;
+          height: 4.75rem;
+          border: 0.3125rem solid var(--_ring);
+          border-radius: var(--radius-round);
+          background-color: var(--background-3);
+          font-family: var(--display-family);
+          font-size: 2.25rem;
+          line-height: 1;
+        }
+        dt {
+          max-width: 14ch;
+          font-size: var(--text-small);
+          line-height: 1.5;
+          color: var(--text-2);
+        }
+        @media (width < 48rem) {
+          flex-direction: column-reverse;
+          align-items: start;
+        }
+      }
+    }
+  }
+</style>

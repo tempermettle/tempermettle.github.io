@@ -1,0 +1,139 @@
+---
+import type { ImageMetadata } from "astro";
+import Heading from "@/components/Typography/Heading.astro";
+import Paragraph from "@/components/Typography/Paragraph.astro";
+import Button from "@/components/Button.astro";
+import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
+import { HEROES, heroPage, PRINT_URL } from "@/data/game.ts";
+import type { Kit } from "@/data/kits.ts";
+
+/** The view from the other chair, and a way to every other fighter. */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+  hero: (typeof HEROES)[number];
+  kit: Kit;
+}
+
+const { render = true, hero, kit } = Astro.props;
+const first = hero.name.split(" ")[0];
+const rival = HEROES.find((other) => other.name === hero.rival)!;
+const emblems = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/game/heroes/*.svg",
+  { eager: true },
+);
+---
+
+{
+  render && (
+    <div class="kit-against_wrap">
+      <div class="kit-against_advice" data-reveal="single">
+        <Heading tag="h2">Sitting across from {first}?</Heading>
+        <div class="kit-against_body">
+          <Paragraph maxWidth={58}>{kit.against}</Paragraph>
+          <Paragraph maxWidth={58}>
+            For a first game, {rival.name} is the closest match.
+          </Paragraph>
+          <ButtonWrapper>
+            <Button element="link" href={heroPage(rival.id)}>
+              How {rival.name.split(" ")[0]} works
+            </Button>
+            <Button element="link" href={PRINT_URL} emphasis="secondary">
+              Print two decks
+            </Button>
+          </ButtonWrapper>
+        </div>
+      </div>
+      <nav class="kit-against_others" aria-label="All heroes">
+        <ul>
+          {HEROES.map((other) => (
+            <li>
+              <a
+                href={heroPage(other.id)}
+                aria-current={other.id === hero.id ? "page" : undefined}
+              >
+                <img
+                  src={
+                    emblems[`/src/assets/game/heroes/${other.id}.svg`].default
+                      .src
+                  }
+                  alt=""
+                  width="400"
+                  height="500"
+                  loading="lazy"
+                />
+                <span>{other.name}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .kit-against_wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-8);
+
+      .kit-against_body {
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        gap: var(--space-5);
+      }
+      .kit-against_advice {
+        display: grid;
+        gap: var(--space-5) var(--space-8);
+        align-items: start;
+        @media (width >= 64rem) {
+          grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        }
+        padding: var(--space-7) var(--space-6);
+        border: 0.1875rem solid var(--rule-100);
+        border-radius: 0.875rem;
+        background-color: var(--background-3);
+        box-shadow: var(--shadow-card);
+      }
+      .kit-against_others ul {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: var(--space-4) var(--site-gutter);
+        @media (width >= 48rem) {
+          grid-template-columns: repeat(7, minmax(0, 1fr));
+        }
+      }
+      .kit-against_others a {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+        font-size: var(--text-small);
+        line-height: 1.4;
+        color: var(--text-2);
+        img {
+          display: block;
+          width: 100%;
+          height: auto;
+          border-radius: var(--radius-small);
+          transition: translate var(--dur-base) var(--ease-temper);
+        }
+        &[aria-current] {
+          color: var(--text);
+          img {
+            outline: 0.1875rem solid var(--rule-100);
+            outline-offset: 0.1875rem;
+          }
+        }
+        @media (hover: hover) {
+          &:hover img {
+            translate: 0 -0.5rem;
+          }
+        }
+      }
+    }
+  }
+</style>

@@ -1,0 +1,223 @@
+---
+import type { ImageMetadata } from "astro";
+import { card as find, cardText } from "@/data/cards.ts";
+
+/**
+ * A card from the game, set in type: name, cost, what it does, ATK and DEF.
+ * It fills its container, and its own text scales with it.
+ */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+  /** The card's id in cards.json. */
+  card: string;
+  class?: string;
+}
+
+const { render = true, card: id, class: className } = Astro.props;
+const card = find(id);
+const icons = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/game/elements/*.svg",
+  { eager: true },
+);
+const icon = (element: string) =>
+  icons[`/src/assets/game/elements/${element}.svg`].default.src;
+const cost = [
+  card.recovery ? `${card.recovery} Recovery` : "",
+  card.startup.length ? card.startup.join(", ") : "",
+].filter(Boolean);
+---
+
+{
+  render && (
+    <article
+      class:list={["game-card_wrap", className]}
+      style={`--_el: var(--element-${card.element})`}
+    >
+      <div class="game-card_face">
+        <header class="game-card_head">
+          {card.icons.map((element) => (
+            <img src={icon(element)} alt={element} width="24" height="24" />
+          ))}
+          <h4 class="game-card_name">{card.name}</h4>
+        </header>
+        <p
+          class="game-card_cost"
+          aria-label={
+            cost.length ? `Costs ${cost.join(", ")}` : "Costs nothing"
+          }
+        >
+          {Array.from({ length: card.recovery }, () => (
+            <span class="pip is-memory">R</span>
+          ))}
+          {card.startup.map((element) => (
+            <span class="pip" style={`--_pip: var(--element-${element})`}>
+              {element[0].toUpperCase()}
+            </span>
+          ))}
+          {!cost.length && <span class="pip is-free">0</span>}
+        </p>
+        <div class="game-card_art" aria-hidden="true">
+          {card.icons.map((element) => (
+            <img src={icon(element)} alt="" width="24" height="24" />
+          ))}
+        </div>
+        <div class="game-card_text">
+          {card.text.map((line) => (
+            <p set:html={cardText(line)} />
+          ))}
+          {card.memory && <p set:html={cardText(card.memory)} />}
+          {!card.text.length && !card.memory && <p>No effect.</p>}
+          {card.fuse && (
+            <p>
+              <b>Fuse {card.fuse}</b>
+            </p>
+          )}
+        </div>
+        <footer class="game-card_foot">
+          <span class="game-card_atk">
+            {card.atk !== null && (
+              <>
+                {card.atk}
+                <span class="sr-only"> ATK</span>
+              </>
+            )}
+          </span>
+          <span class="game-card_type">{card.type}</span>
+          <span class="game-card_def">
+            {card.def}
+            <span class="sr-only"> DEF</span>
+          </span>
+        </footer>
+      </div>
+    </article>
+  )
+}
+
+<style is:global>
+  @layer components {
+    /* Costs, on cards and inside rules. */
+    .pip {
+      display: inline-grid;
+      place-items: center;
+      width: 1.5em;
+      height: 1.5em;
+      margin-right: 0.15em;
+      border-radius: 50%;
+      background-color: var(--_pip);
+      color: #fff;
+      font: 700 0.75em/1 var(--card-family);
+      vertical-align: 0.1em;
+      &.is-memory {
+        border-radius: 0.25em;
+        background-color: #6d675a;
+      }
+      &.is-free {
+        border: var(--border-width) solid #bbb;
+        background: none;
+        color: #555;
+      }
+    }
+
+    .game-card_wrap {
+      container-type: inline-size;
+      width: 100%;
+
+      p::before,
+      p::after,
+      h4::before,
+      h4::after {
+        content: none;
+      }
+      .game-card_face {
+        display: flex;
+        flex-direction: column;
+        aspect-ratio: 5 / 7;
+        padding: 5cqw;
+        border: 0.125rem solid var(--_el);
+        border-radius: 5.5cqw;
+        background-color: #fff;
+        box-shadow: var(--shadow-card);
+        font-family: var(--card-family);
+        font-size: 5.6cqw;
+        line-height: 1.35;
+        color: #1d1d1d;
+      }
+      .game-card_head {
+        display: flex;
+        align-items: center;
+        gap: 2cqw;
+        padding-bottom: 3cqw;
+        border-bottom: var(--border-width) solid #ddd;
+        img {
+          flex: none;
+          width: 9cqw;
+          height: 9cqw;
+        }
+      }
+      .game-card_name {
+        font: 700 1.3em/1.1 var(--card-family);
+        letter-spacing: 0;
+      }
+      .game-card_cost {
+        margin: 3cqw 0;
+        font-size: 1.15em;
+        line-height: 1;
+      }
+      .game-card_art {
+        flex: 1 1 0;
+        min-height: 0;
+        display: grid;
+        grid-auto-flow: column;
+        place-content: center;
+        gap: 4cqw;
+        border-radius: 2cqw;
+        background-color: #f2f0ec;
+        overflow: clip;
+        img {
+          width: 17cqw;
+          height: 17cqw;
+          opacity: 0.35;
+        }
+      }
+      .game-card_text {
+        display: flex;
+        flex-direction: column;
+        gap: 2cqw;
+        padding-block: 4cqw;
+        p {
+          font-size: inherit;
+          line-height: inherit;
+        }
+        b {
+          font-weight: 700;
+        }
+      }
+      .game-card_foot {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: end;
+        padding-top: 2cqw;
+        border-top: var(--border-width) solid #ddd;
+        font-weight: 700;
+      }
+      .game-card_atk,
+      .game-card_def {
+        font-size: 2em;
+        line-height: 1;
+      }
+      .game-card_atk {
+        color: var(--hit-500);
+      }
+      .game-card_def {
+        justify-self: end;
+        color: var(--element-air);
+      }
+      .game-card_type {
+        font-size: 0.72em;
+        font-weight: 600;
+        color: #555;
+      }
+    }
+  }
+</style>

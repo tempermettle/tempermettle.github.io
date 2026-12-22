@@ -1,0 +1,193 @@
+---
+import Heading from "@/components/Typography/Heading.astro";
+import Paragraph from "@/components/Typography/Paragraph.astro";
+import GameCard from "@/components/Item/GameCard.astro";
+import { card, cardsWith, heroRule, meaning } from "@/data/cards.ts";
+import type { HEROES } from "@/data/game.ts";
+import type { Kit } from "@/data/kits.ts";
+
+/**
+ * The words that make the kit: the hero's own rules first, then every keyword
+ * in their deck, each beside a card that uses it.
+ */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+  hero: (typeof HEROES)[number];
+  kit: Kit;
+}
+
+const { render = true, hero, kit } = Astro.props;
+const first = hero.name.split(" ")[0];
+const slug = (text: string) => text.toLowerCase().replace(/[^a-z]+/g, "-");
+const others = (word: string, show: string) =>
+  cardsWith(hero.id, word).filter((id) => id !== show);
+---
+
+{
+  render && (
+    <div class="kit-words_wrap">
+      <section class="kit-words_group">
+        <Heading tag="h2" data-reveal="single">
+          {first}'s own words
+        </Heading>
+        <div class="kit-words_rules">
+          {kit.rules.map((entry) => (
+            <article class="kit-words_rule" id={slug(entry.name)}>
+              <h3 class="kit-words_name">{entry.name}</h3>
+              <p class="kit-words_say">{entry.text}</p>
+              <div class="kit-words_print">
+                {entry.rule.map((start) => (
+                  <p set:html={heroRule(hero.id, start)} />
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section class="kit-words_group">
+        <div class="kit-words_intro" data-reveal="single">
+          <Heading tag="h2">Words on the cards</Heading>
+          <Paragraph maxWidth={48}>
+            Every keyword in {first}'s first deck, what it means, and why this
+            hero wants it.
+          </Paragraph>
+        </div>
+        <div class="kit-words_grid">
+          {kit.words.map((entry) => {
+            const rest = others(entry.word, entry.show);
+            return (
+              <article class="kit-words_word" id={slug(entry.word)}>
+                <div class="kit-words_card">
+                  <GameCard card={entry.show} />
+                </div>
+                <div class="kit-words_text">
+                  <h3 class="kit-words_name">{entry.word}</h3>
+                  <p class="kit-words_meaning">{meaning(entry.word)}</p>
+                  <p class="kit-words_say">{entry.text}</p>
+                  {rest.length > 0 && (
+                    <p class="kit-words_also">
+                      Also on {rest.map((id) => card(id).name).join(", ")}.
+                    </p>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .kit-words_wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-9);
+
+      .kit-words_group {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-6);
+      }
+      .kit-words_intro {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        p {
+          color: var(--text-2);
+        }
+      }
+      .kit-words_name {
+        font-family: var(--display-family);
+        font-size: 2rem;
+        line-height: 1.1;
+      }
+      .kit-words_say {
+        line-height: 1.6;
+      }
+
+      /* What it says on the hero card, next to what that means. */
+      .kit-words_rule {
+        display: grid;
+        gap: 1.25rem var(--space-6);
+        align-items: start;
+        padding-block: var(--space-5);
+        border-top: var(--border-width) solid var(--border);
+        scroll-margin-top: 6rem;
+        @media (width >= 64rem) {
+          grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 5fr);
+        }
+      }
+      .kit-words_print {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding: 1rem 1.125rem;
+        border: var(--border-width) solid var(--rule-100);
+        border-radius: var(--radius-main);
+        background-color: var(--background-3);
+        font-family: var(--card-family);
+        font-size: var(--text-small);
+        line-height: 1.6;
+        p {
+          font: inherit;
+          &::before,
+          &::after {
+            content: none;
+          }
+        }
+        b {
+          font-weight: 700;
+        }
+      }
+
+      .kit-words_grid {
+        display: grid;
+        gap: var(--space-6) var(--space-7);
+        @media (width >= 64rem) {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      .kit-words_word {
+        display: grid;
+        grid-template-columns: minmax(8.5rem, 2fr) minmax(0, 3fr);
+        gap: var(--space-4) var(--space-5);
+        align-items: start;
+        scroll-margin-top: 6rem;
+        @media (width < 30rem) {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .kit-words_card {
+        max-width: 15rem;
+      }
+      .kit-words_text {
+        display: flex;
+        flex-direction: column;
+        gap: 1.125rem;
+        padding-top: 0.5rem;
+      }
+      .kit-words_meaning {
+        &::before,
+        &::after {
+          content: none;
+        }
+        padding-left: 0.875rem;
+        border-left: 0.1875rem solid var(--_el);
+        font-size: var(--text-small);
+        line-height: 1.6;
+        color: var(--text-2);
+      }
+      .kit-words_also {
+        font-size: var(--text-small);
+        line-height: 1.6;
+        color: var(--text-2);
+      }
+    }
+  }
+</style>

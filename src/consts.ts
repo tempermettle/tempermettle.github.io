@@ -2,9 +2,9 @@
 export const SITE_NAME = "Temper";
 /** Fallback meta description for pages that don't set their own. */
 export const SITE_DESCRIPTION =
-  "Custom websites for small creative businesses in Calgary, Edmonton, and across Alberta. Brand, design, code, and launch handled by one designer, start to finish.";
+  "The studio of Josh Yu, a designer in Alberta. Home of Muscle Memories, a card game that plays like a fighting game, and of websites for creative businesses.";
 /** Canonical origin. Resolves canonical URLs, social images, and the sitemap. */
-export const SITE_URL = "https://threezsft.github.io";
+export const SITE_URL = "https://tempermettle.github.io";
 /** BCP 47 locale tag used to format dates and numbers. */
 export const SITE_LOCALE = "en-CA";
 /**

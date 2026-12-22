@@ -1,0 +1,276 @@
+---
+import Heading from "@/components/Typography/Heading.astro";
+import type { HEROES } from "@/data/game.ts";
+import type { Kit } from "@/data/kits.ts";
+
+/**
+ * How the kit works: the engine in three moves, then a real turn of it. Each
+ * moment beside the clip jumps the clip to that point.
+ */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+  hero: (typeof HEROES)[number];
+  kit: Kit;
+}
+
+const { render = true, hero, kit } = Astro.props;
+const first = hero.name.split(" ")[0];
+---
+
+{
+  render && (
+    <div class="kit-engine_wrap">
+      <Heading tag="h2" data-reveal="single">
+        How {first} works
+      </Heading>
+      <ol class="kit-engine_loop">
+        {kit.loop.map((move) => (
+          <li data-reveal="row">
+            <h3>{move.title}</h3>
+            <p>{move.text}</p>
+          </li>
+        ))}
+      </ol>
+
+      <div class="kit-engine_turn">
+        <figure class="kit-engine_figure">
+          <video
+            class="kit-engine_video"
+            src={`/media/heroes/${hero.id}.mp4`}
+            poster={`/media/heroes/${hero.id}.jpg`}
+            width="908"
+            height="700"
+            controls
+            muted
+            loop
+            playsinline
+            preload="none"
+            aria-label={hero.clip}
+          />
+          <figcaption class="kit-engine_caption">
+            <span>A real turn, played by two bots in the web app.</span>
+            <button type="button" class="kit-engine_toggle" hidden>
+              Play the clip
+            </button>
+          </figcaption>
+        </figure>
+        <div class="kit-engine_side">
+          <h3 class="kit-engine_title">The same thing, in one turn</h3>
+          <ol class="kit-engine_beats">
+            {kit.beats.map((beat) => (
+              <li>
+                <button type="button" class="kit-engine_beat" data-at={beat.at}>
+                  <span class="kit-engine_beat-name">{beat.title}</span>
+                  <span class="kit-engine_beat-text">{beat.text}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .kit-engine_wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-7);
+
+      .kit-engine_loop {
+        display: grid;
+        gap: var(--site-gutter);
+        @media (width >= 48rem) {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        li {
+          display: flex;
+          flex-direction: column;
+          gap: 1.25rem;
+          padding: var(--space-5);
+          border: var(--border-width) solid var(--border);
+          border-top: 0.25rem solid var(--_el);
+          border-radius: var(--radius-main);
+          background-color: var(--background-2);
+        }
+        h3 {
+          font-family: var(--display-family);
+          font-size: 2rem;
+          line-height: 1.1;
+        }
+        p {
+          line-height: 1.6;
+          color: var(--text-2);
+        }
+      }
+
+      .kit-engine_turn {
+        display: grid;
+        gap: var(--space-5) var(--space-6);
+        align-items: start;
+        padding: 0.625rem;
+        border: 0.1875rem solid var(--rule-100);
+        border-radius: 0.875rem;
+        background-color: var(--background-3);
+        box-shadow: var(--shadow-card);
+        @media (width >= 64rem) {
+          grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        }
+      }
+      .kit-engine_figure {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        min-width: 0;
+      }
+      .kit-engine_video {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 908 / 700;
+        border: var(--border-width) solid var(--border);
+        border-radius: var(--radius-small);
+      }
+      .kit-engine_caption {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0 var(--space-5);
+        min-height: 2.75rem;
+        padding-inline: 0.625rem;
+        font-size: var(--text-small);
+        line-height: 1.5;
+        color: var(--text-2);
+      }
+      .kit-engine_toggle {
+        min-height: 2.75rem;
+        color: var(--text);
+        text-decoration: underline;
+        text-decoration-color: var(--heading-accent);
+        text-underline-offset: 0.4em;
+        cursor: pointer;
+        &[hidden] {
+          display: none;
+        }
+      }
+      .kit-engine_side {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        padding: 0.625rem;
+        @media (width >= 64rem) {
+          padding: var(--space-4) var(--space-4) var(--space-4) 0;
+        }
+      }
+      .kit-engine_title {
+        font-family: var(--display-family);
+        font-size: 1.75rem;
+        line-height: 1.15;
+      }
+      .kit-engine_beats {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+      .kit-engine_beat {
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+        width: 100%;
+        padding: 0.625rem 0.875rem;
+        border-left: 0.1875rem solid var(--border);
+        text-align: start;
+        line-height: 1.5;
+        cursor: pointer;
+        transition: background-color var(--hover-duration) var(--hover-ease);
+        @media (hover: hover) {
+          &:hover {
+            background-color: var(--background-2);
+          }
+        }
+        &[aria-current] {
+          border-left-color: var(--blue-500);
+          background-color: var(--blue-tint);
+        }
+      }
+      .kit-engine_beat-name {
+        font-weight: var(--primary-bold);
+      }
+      .kit-engine_beat-text {
+        font-size: var(--text-small);
+        color: var(--text-2);
+      }
+    }
+  }
+</style>
+
+<script>
+  import { reduced } from "@/scripts/motion.ts";
+
+  const wrap = document.querySelector<HTMLElement>(".kit-engine_wrap");
+  const video = wrap?.querySelector<HTMLVideoElement>(".kit-engine_video");
+  const toggle = wrap?.querySelector<HTMLButtonElement>(".kit-engine_toggle");
+  const beats = [
+    ...(wrap?.querySelectorAll<HTMLButtonElement>(".kit-engine_beat") || []),
+  ];
+
+  if (video && toggle) {
+    // Once someone presses pause, scrolling past never restarts it.
+    let held = reduced();
+    video.controls = false;
+    toggle.hidden = false;
+
+    const label = () => {
+      toggle.textContent = video.paused ? "Play the clip" : "Pause the clip";
+    };
+    video.addEventListener("play", label);
+    video.addEventListener("pause", label);
+    toggle.addEventListener("click", () => {
+      held = !video.paused;
+      if (held) video.pause();
+      else void video.play().catch(() => {});
+    });
+
+    const mark = () => {
+      const now = beats.findLastIndex(
+        (beat) => Number(beat.dataset.at) <= video.currentTime + 0.05,
+      );
+      beats.forEach((beat, i) => {
+        if (i === now) beat.setAttribute("aria-current", "true");
+        else beat.removeAttribute("aria-current");
+      });
+    };
+    video.addEventListener("timeupdate", mark);
+
+    for (const beat of beats) {
+      beat.addEventListener("click", () => {
+        const go = () => {
+          video.currentTime = Number(beat.dataset.at);
+          mark();
+        };
+        // Nothing is loaded until someone asks for it, so seek once it is.
+        if (video.readyState > 0) go();
+        else video.addEventListener("loadedmetadata", go, { once: true });
+        if (reduced()) {
+          if (video.readyState === 0) video.load();
+        } else {
+          held = false;
+          void video.play().catch(() => {});
+        }
+      });
+    }
+
+    new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) video.pause();
+        else if (!held) void video.play().catch(() => {});
+      },
+      { threshold: 0.35 },
+    ).observe(video);
+  }
+</script>

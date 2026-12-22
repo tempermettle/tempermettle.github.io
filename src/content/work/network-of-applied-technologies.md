@@ -7,7 +7,8 @@ role: "Design coordination, design system, Webflow build"
 discipline: ["UX research", "Information architecture", "Design systems", "Webflow development"]
 tools: ["Figma", "Webflow", "Lumos 2.2", "Webflow MCP", "Notion"]
 summary: "A nonprofit site organized around who is reading, not what the organization does. Six personas became four pathways, seventeen routes were prototyped before any production build, and thirteen patterns carried the rest."
-cover: "../../assets/work/nat-cover.jpg"
+cover: "../../assets/work/nat-cover.png"
+element: "air"
 order: 1
 draft: true
 ---

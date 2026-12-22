@@ -1,60 +1,78 @@
 ---
 import Layout from "@/layouts/BaseLayout.astro";
 import Section from "@/components/Wrapper/Section.astro";
-import SectionHeroStack from "@/components/Content/SectionHeroStack.astro";
-import ContentQuoteMain from "@/components/Content/ContentQuoteMain.astro";
-import ContentServicesMain from "@/components/Content/ContentServicesMain.astro";
-import ContentAboutMain from "@/components/Content/ContentAboutMain.astro";
-import ContentProcessMain from "@/components/Content/ContentProcessMain.astro";
-import ContentPricingMain from "@/components/Content/ContentPricingMain.astro";
-import ContentFaqMain from "@/components/Content/ContentFaqMain.astro";
-import ContentContactMain from "@/components/Content/ContentContactMain.astro";
+import SectionHeroGame from "@/components/Content/SectionHeroGame.astro";
+import ContentDuelMain from "@/components/Content/ContentDuelMain.astro";
+import ContentJobsMain from "@/components/Content/ContentJobsMain.astro";
+import ContentPracticeMain from "@/components/Content/ContentPracticeMain.astro";
+import ContentAskMain from "@/components/Content/ContentAskMain.astro";
+import ContentElementsMain from "@/components/Content/ContentElementsMain.astro";
+import ContentRosterMain from "@/components/Content/ContentRosterMain.astro";
+import ContentTableMain from "@/components/Content/ContentTableMain.astro";
+import ContentErasMain from "@/components/Content/ContentErasMain.astro";
+import ContentLessonsMain from "@/components/Content/ContentLessonsMain.astro";
+import ContentWorkMain from "@/components/Content/ContentWorkMain.astro";
+import ContentCloseMain from "@/components/Content/ContentCloseMain.astro";
 ---
 
 <Layout
-  title="Web design for small creative businesses in Alberta"
-  description="Custom websites for small creative businesses in Calgary, Edmonton, and across Alberta. Brand, design, code, and launch handled by one designer, start to finish."
+  title="Muscle Memories, a card game that plays like a fighting game"
+  description="Muscle Memories is a two-player card game that plays like a fighting game. Every card is a move, a resource and a block. Print a deck at home and play it across a table. By Josh Yu."
 >
-  {/* Hero and work: one scroll movement */}
-  <SectionHeroStack />
+  <SectionHeroGame />
 
-  {/* Testimonial: shows only once there is a real quote */}
-  <Section gap="6">
-    <ContentQuoteMain />
+  {/* The page teaches the game in the order you'd teach it at a table. */}
+
+  {/* Who you are, how you win, why it's fun */}
+  <Section id="game" paddingTop="small">
+    <ContentDuelMain />
   </Section>
 
-  {/*
-    Everything below is separated by its bottom padding alone, as the design
-    is: only the two sections above carry any space on top.
-  */}
-
-  {/* Services */}
-  <Section id="services" paddingTop="small">
-    <ContentServicesMain />
+  {/* The one idea to hold on to */}
+  <Section id="how" paddingTop="none">
+    <ContentJobsMain />
   </Section>
 
-  {/* About */}
-  <Section id="about" paddingTop="none">
-    <ContentAboutMain />
+  {/* A practice round, hands face up */}
+  <Section id="practice" paddingTop="none">
+    <ContentPracticeMain />
   </Section>
 
-  {/* Process */}
-  <Section id="process" paddingTop="none" gap="7">
-    <ContentProcessMain />
+  {/* Only now, what makes each fighter different */}
+  <Section id="elements" paddingTop="none">
+    <ContentElementsMain />
   </Section>
-
-  {/* Pricing */}
-  <Section id="pricing" paddingTop="none" gap="7">
-    <ContentPricingMain />
+  <Section id="heroes" paddingTop="none">
+    <ContentRosterMain />
   </Section>
 
   {/* Questions */}
-  <Section paddingTop="none">
-    <ContentFaqMain />
+  <Section id="questions" paddingTop="none">
+    <ContentAskMain />
   </Section>
 
-  {/* Contact */}
-  <Section id="contact" paddingTop="none" paddingBottom="large">
-    <ContentContactMain />
+  {/* Go and play it */}
+  <Section id="table" paddingTop="none">
+    <ContentTableMain />
+  </Section>
+
+  {/* Timeline */}
+  <Section id="timeline" paddingTop="none">
+    <ContentErasMain />
+  </Section>
+
+  {/* From the game to the studio */}
+  <Section paddingTop="none">
+    <ContentLessonsMain />
+  </Section>
+
+  {/* Other work */}
+  <Section id="work" paddingTop="none">
+    <ContentWorkMain />
+  </Section>
+
+  {/* Play */}
+  <Section paddingTop="none" paddingBottom="large">
+    <ContentCloseMain />
   </Section>
 </Layout>

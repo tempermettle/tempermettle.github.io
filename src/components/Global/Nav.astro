@@ -1,8 +1,9 @@
 ---
 import NavLink from "@/components/Global/NavLink.astro";
 import Button from "@/components/Button.astro";
-import { GAME_URL, NAV_LINKS } from "@/data/home.ts";
-import LogoPane from "@/components/Brand/LogoPane.astro";
+import { NAV_LINKS } from "@/data/home.ts";
+import { PRINT_URL } from "@/data/game.ts";
+import LogoPlate from "@/components/Brand/LogoPlate.astro";
 import { SITE_NAME } from "@/consts.ts";
 
 interface Props {
@@ -23,7 +24,7 @@ const { render = true, overlap = false } = Astro.props;
     <header class:list={["nav_wrap", overlap && "overlap"]}>
       <div class="nav_inner">
         <a class="nav_logo" href="/#top" aria-label={SITE_NAME}>
-          <LogoPane />
+          <LogoPlate />
           <span class="nav_wordmark">{SITE_NAME}</span>
         </a>
         <button
@@ -45,16 +46,10 @@ const { render = true, overlap = false } = Astro.props;
             <div class="nav_actions">
               <Button
                 element="link"
-                href={GAME_URL}
-                target="_blank"
-                rel="noopener"
-                emphasis="secondary"
-                class="sm"
+                href={PRINT_URL}
+                class="nav_cta sm"
               >
-                Play Muscle Memories
-              </Button>
-              <Button element="link" href="/#contact" class="nav_cta sm">
-                Book a call
+                Print and play
               </Button>
             </div>
           </div>
@@ -120,14 +115,6 @@ const { render = true, overlap = false } = Astro.props;
 
 <style is:global>
   @layer components {
-    .nav_links {
-      font-family: var(--body-family);
-      font-size: var(--text-small);
-      letter-spacing: var(--letter-spacing-label-sm, 0.16em);
-      text-transform: uppercase;
-      color: var(--text-2);
-    }
-
     .nav_logo,
     .footer_logo {
       display: inline-flex;
@@ -137,57 +124,37 @@ const { render = true, overlap = false } = Astro.props;
 
     .nav_wordmark {
       font-family: var(--display-family);
-      font-size: 1rem;
+      font-size: 1.75rem;
+      line-height: 1;
       letter-spacing: var(--letter-spacing-heading);
     }
 
-    /**
-     * The nav is not a bar: it is a translucent island floating over the page,
-     * so only the pill itself catches the pointer.
-     */
+    /* The game's own bar: paper to the edges, one line beneath it. */
     .nav_wrap {
       position: fixed;
-      top: 1rem;
+      top: 0;
       inset-inline: 0;
       z-index: 1000;
-      display: flex;
-      justify-content: center;
-      padding-inline: var(--site-margin);
       color: var(--text);
-      pointer-events: none;
+      background-color: var(--background);
+      border-bottom: var(--border-width) solid var(--border);
     }
 
     .nav_inner {
-      pointer-events: auto;
-      width: 100%;
-      max-width: var(--max-width-main);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 0 var(--space-5);
-      padding: 0.625rem 0.75rem 0.625rem 1.25rem;
-      border-radius: 1.625rem;
-      background-color: rgb(240 236 228 / 72%);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: var(--border-width) solid var(--border);
-      box-shadow: 0 8px 24px rgb(22 22 26 / 6%);
+      width: var(--site-width);
+      max-width: var(--max-width-main);
+      height: var(--nav-height);
+      margin-inline: auto;
     }
 
     .nav_logo {
-      display: flex;
-      align-items: center;
-      gap: 0.625rem;
-      transition: opacity var(--hover-duration) var(--hover-ease);
-      @media (hover: hover) {
-        &:hover {
-          opacity: 0.6;
-        }
-      }
-      /* The mark sits inside the pill, snug beside the wordmark. */
-      .logo-pane {
-        width: 1.625rem;
-        height: 1.625rem;
+      gap: 0.75rem;
+      .logo-plate {
+        height: 2.25rem;
         pointer-events: none;
       }
     }
@@ -290,7 +257,7 @@ const { render = true, overlap = false } = Astro.props;
     .nav_link {
       display: block;
       padding-block: var(--space-3);
-      color: color-mix(in lab, currentcolor 60%, transparent);
+      color: var(--text);
       text-decoration: none;
       text-underline-offset: 0.4em;
       text-decoration-thickness: var(--border-width);
@@ -330,35 +297,39 @@ const { render = true, overlap = false } = Astro.props;
         border-bottom: 0;
       }
 
-      /* Links and the call button share one row inside the pill. */
+      /* Links and the call button share one row inside the bar. */
       .nav_menu_inner {
         display: flex;
         align-items: center;
-        gap: 1.75rem;
+        gap: 1rem;
         overflow: visible;
         opacity: 1;
       }
 
       .nav_links {
         flex-direction: row;
-        flex-wrap: wrap;
         align-items: center;
+        gap: 0.25rem;
         padding: 0;
-        gap: 1.5rem;
         font-size: var(--text-small);
         & > li + li {
           border-top: 0;
         }
       }
 
+      /* The page you're on is a chip, as it is in the app. */
       .nav_link {
-        color: var(--text-2);
-      }
-
-      .nav_link {
-        padding-block: 0;
+        padding: 0.5rem 0.75rem;
+        border-radius: var(--radius-small);
+        line-height: 1.2;
+        transition: background-color var(--hover-duration) var(--hover-ease);
         &[aria-current="page"] {
-          text-decoration: underline;
+          background-color: var(--blue-tint);
+        }
+        @media (hover: hover) {
+          &:hover {
+            background-color: var(--blue-tint);
+          }
         }
       }
     }

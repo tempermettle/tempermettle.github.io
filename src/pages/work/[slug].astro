@@ -6,7 +6,8 @@ import Heading from "@/components/Typography/Heading.astro";
 import RichText from "@/components/Typography/RichText.astro";
 import Button from "@/components/Button.astro";
 import Img from "@/components/Media/Img.astro";
-import { PROJECTS } from "@/data/home.ts";
+import WorkCard from "@/components/Item/WorkCard.astro";
+import gameCover from "@/assets/work/muscle-memories-cover.png";
 
 export async function getStaticPaths() {
   const entries = await getCollection("work");
@@ -20,10 +21,10 @@ const { entry } = Astro.props;
 const { data } = entry;
 const { Content } = await render(entry);
 
-/* The rest of the shelf, minus whichever project this page is about. */
-const moreProjects = PROJECTS.filter(
-  (project) => !data.client.includes(project.client),
-);
+/* The rest of the shelf: the game first, then the other case studies. */
+const others = (await getCollection("work"))
+  .filter((other) => other.id !== entry.id)
+  .sort((a, b) => a.data.order - b.data.order);
 ---
 
 <Layout
@@ -115,31 +116,29 @@ const moreProjects = PROJECTS.filter(
     <div class="case-more_wrap">
       <Heading tag="h2" data-reveal="single">More projects</Heading>
       <ul class="case-more_grid">
+        <li data-reveal="row">
+          <WorkCard
+            href="/"
+            cover={gameCover}
+            title="A card game that plays like a fighting game"
+            client="Muscle Memories"
+            desc="My own project: seven heroes, 134 cards, and decks you can print and play at home."
+            element="fire"
+            type="Card game"
+            glyph="cards"
+          />
+        </li>
         {
-          moreProjects.map((project) => (
+          others.map((other) => (
             <li data-reveal="row">
-              <a class="case-more_card" href={project.href}>
-                <span class="case-more_visual" aria-hidden="true">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <rect x="3" y="3" width="18" height="18" rx="2" />
-                    <circle cx="9" cy="9" r="2" />
-                    <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
-                  </svg>
-                  <span>{project.client} preview</span>
-                </span>
-                <span class="case-more_row">
-                  <span class="case-more_title">{project.title}</span>
-                  <span class="case-more_view">View project</span>
-                </span>
-                <span class="case-more_desc">{project.desc}</span>
-              </a>
+              <WorkCard
+                href={`/work/${other.id}/`}
+                cover={other.data.cover}
+                title={other.data.headline ?? other.data.title}
+                client={other.data.client}
+                desc={other.data.summary}
+                element={other.data.element}
+              />
             </li>
           ))
         }
@@ -156,7 +155,7 @@ const moreProjects = PROJECTS.filter(
       <Heading tag="h2" maxWidth={22}>
         Like what you see? Open the conversation.
       </Heading>
-      <Button element="link" href="/#contact" class="lg">
+      <Button element="link" href="/studio/#contact" class="lg">
         Book a call
       </Button>
     </div>
@@ -174,6 +173,10 @@ const moreProjects = PROJECTS.filter(
 
       .case-study_crumb {
         display: flex;
+        &::before,
+        &::after {
+          content: none;
+        }
         gap: 0.75rem;
         font-family: var(--body-family);
         font-size: var(--text-small);
@@ -219,12 +222,9 @@ const moreProjects = PROJECTS.filter(
     .case-study_cover {
       width: 100%;
       overflow: clip;
-      border: var(--border-width) solid transparent;
-      border-radius: 0.6875rem;
-      background:
-        var(--paper-surface) padding-box,
-        var(--paper-ring) border-box;
-      box-shadow: var(--paper-inset), var(--paper-lift);
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-main);
+      background-color: var(--background-2);
     }
 
     .case-study_article {
@@ -242,7 +242,7 @@ const moreProjects = PROJECTS.filter(
 
       h2 {
         margin-top: var(--space-7);
-        font-size: 1.728rem;
+        font-size: 2rem;
         line-height: 1.15;
         letter-spacing: var(--letter-spacing-heading);
       }
@@ -273,12 +273,9 @@ const moreProjects = PROJECTS.filter(
 
       li {
         padding: 0.4375rem 0.875rem;
-        border: var(--border-width) solid transparent;
+        border: var(--border-width) solid var(--border);
         border-radius: var(--radius-round);
-        background:
-          var(--paper-surface) padding-box,
-          var(--paper-ring) border-box;
-        box-shadow: var(--paper-inset);
+        background-color: var(--background-2);
       }
     }
 
@@ -352,80 +349,8 @@ const moreProjects = PROJECTS.filter(
     }
     .case-more_grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(16.25rem, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(16.25rem, 1fr));
       gap: var(--site-gutter);
-    }
-    .case-more_card {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      height: 100%;
-      padding: 0.625rem 0.625rem 1.375rem;
-      border: var(--border-width) solid transparent;
-      border-radius: 0.6875rem;
-      background:
-        var(--paper-surface) padding-box,
-        var(--paper-ring) border-box;
-      box-shadow: var(--paper-inset), var(--paper-lift);
-      transition: box-shadow var(--hover-duration) var(--hover-ease);
-      @media (hover: hover) {
-        &:hover {
-          box-shadow: var(--paper-inset), 0 16px 40px rgb(22 22 26 / 12%);
-        }
-      }
-    }
-    .case-more_visual {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      aspect-ratio: 1 / 1;
-      background-color: var(--bone-sunken);
-      border-radius: var(--radius-small);
-      border-bottom: var(--border-width) solid var(--heading-accent);
-      font-size: var(--text-small);
-      letter-spacing: var(--letter-spacing-label-sm);
-      text-transform: uppercase;
-      color: var(--text-2);
-      text-align: center;
-
-      svg {
-        width: 1.25rem;
-        height: 1.25rem;
-        opacity: 0.55;
-      }
-    }
-    .case-more_row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 0.75rem;
-      margin-top: 0.375rem;
-    }
-    .case-more_title {
-      font-family: var(--display-family);
-      font-size: var(--h5);
-      line-height: var(--line-height-medium);
-    }
-    .case-more_view {
-      flex: none;
-      font-size: var(--step--2);
-      letter-spacing: var(--letter-spacing-label-sm);
-      text-transform: uppercase;
-      color: var(--text-2);
-    }
-    .case-more_desc {
-      font-size: var(--text-small);
-      line-height: var(--line-height-large);
-      color: var(--text-2);
-    }
-    .case-more_tags {
-      font-size: var(--step--2);
-      letter-spacing: var(--letter-spacing-label-sm);
-      text-transform: uppercase;
-      line-height: 1.5;
-      color: var(--text-2);
     }
     .case-more_all {
       font-size: var(--text-small);
@@ -456,13 +381,10 @@ const moreProjects = PROJECTS.filter(
       gap: var(--space-5);
       padding: var(--space-9) var(--space-5);
       text-align: center;
-      border: var(--border-width) solid transparent;
+      border: var(--border-width) solid var(--border);
       border-top-color: var(--heading-accent);
-      border-radius: 0.6875rem;
-      background:
-        var(--paper-surface) padding-box,
-        var(--paper-ring) border-box;
-      box-shadow: var(--paper-inset), var(--paper-lift);
+      border-radius: var(--radius-main);
+      background-color: var(--background-2);
     }
   }
 </style>

@@ -1,0 +1,343 @@
+---
+import type { ImageMetadata } from "astro";
+import Heading from "@/components/Typography/Heading.astro";
+import Paragraph from "@/components/Typography/Paragraph.astro";
+import Img from "@/components/Media/Img.astro";
+import { JOBS } from "@/data/game.ts";
+
+/**
+ * The one idea everything else hangs on: a card used three ways on a small
+ * table. All the words stay on the page; choosing one only moves the table.
+ */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+
+const faces = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/game/cards/*.png",
+  { eager: true },
+);
+const face = (id: string) => faces[`/src/assets/game/cards/${id}.png`].default;
+---
+
+{
+  render && (
+    <div class="jobs-main_wrap">
+      <div class="jobs-main_intro" data-reveal="single">
+        <Heading tag="h2" maxWidth={18}>
+          One card, three jobs.
+        </Heading>
+        <Paragraph maxWidth={48}>
+          This is the one idea to hold on to. Your hand is your offence, your
+          defence and your budget at the same time, so every choice costs you
+          the other two.
+        </Paragraph>
+      </div>
+
+      <div class="jobs-main_layout">
+        <ul class="jobs-main_list">
+          {JOBS.map((job, index) => (
+            <li>
+              <button
+                type="button"
+                class="jobs-main_control"
+                data-job={job.id}
+                aria-pressed={index === 0 ? "true" : "false"}
+              >
+                <span class="jobs-main_name">{job.name}</span>
+                <span class="jobs-main_text">{job.text}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <div class="jobs-main_table" data-scene="attack" aria-hidden="true">
+          <span class="jobs-main_zone">Memory</span>
+          <div class="jobs-main_card jobs-main_foe">
+            <Img
+              src={face("heavy-slash")}
+              variant="constrained"
+              sizes="12rem"
+              transparent
+            />
+          </div>
+          <div class="jobs-main_card jobs-main_paid-a">
+            <Img
+              src={face("swoop")}
+              variant="constrained"
+              sizes="12rem"
+              transparent
+            />
+          </div>
+          <div class="jobs-main_card jobs-main_paid-b">
+            <Img
+              src={face("swoop")}
+              variant="constrained"
+              sizes="12rem"
+              transparent
+            />
+          </div>
+          <div class="jobs-main_card jobs-main_hero">
+            <Img
+              src={face("gale-strike")}
+              variant="constrained"
+              sizes="12rem"
+              transparent
+            />
+          </div>
+          <p class="jobs-main_call" data-for="attack">
+            <strong>7</strong> on the way
+          </p>
+          <p class="jobs-main_call" data-for="pay">
+            <strong>3</strong> in Memory. Go again.
+          </p>
+          <p class="jobs-main_call" data-for="block">
+            <strong>8 &minus; 3</strong> 5 gets through
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .jobs-main_wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-8);
+
+      .jobs-main_intro {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-5);
+        p {
+          color: var(--text-2);
+        }
+      }
+
+      .jobs-main_layout {
+        display: grid;
+        gap: var(--space-6);
+        align-items: stretch;
+        @media (width >= 64rem) {
+          grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        }
+      }
+
+      .jobs-main_list {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        @media (width < 64rem) {
+          order: 2;
+        }
+        gap: 0.75rem;
+      }
+      /* Chosen like anything in the game: a tile that turns blue. */
+      .jobs-main_control {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        width: 100%;
+        padding: var(--space-4);
+        border: var(--border-width) solid var(--border);
+        border-radius: var(--radius-main);
+        background-color: var(--background-2);
+        text-align: start;
+        color: var(--text);
+        cursor: pointer;
+        transition:
+          background-color var(--hover-duration) var(--hover-ease),
+          border-color var(--hover-duration) var(--hover-ease);
+
+        &[aria-pressed="true"] {
+          background-color: var(--blue-tint);
+          border-color: var(--blue-500);
+        }
+      }
+      .jobs-main_name {
+        font-family: var(--display-family);
+        font-size: 1.75rem;
+        line-height: 1.2;
+      }
+      .jobs-main_text {
+        max-width: 50ch;
+        font-size: 1rem;
+        line-height: 1.6;
+      }
+
+      /* The table. Every card is always on it; the scene only decides where. */
+      .jobs-main_table {
+        --_w: 26cqw;
+        container-type: inline-size;
+        position: relative;
+        aspect-ratio: 1 / 1;
+        overflow: clip;
+        border: var(--border-width) solid var(--rule-100);
+        border-radius: 0.875rem;
+        background: radial-gradient(
+          ellipse at 50% 50%,
+          var(--paper-200),
+          var(--panel-100) 85%
+        );
+        @media (width >= 30rem) {
+          aspect-ratio: 7 / 5;
+        }
+        @media (width >= 64rem) {
+          aspect-ratio: auto;
+          min-height: 32rem;
+        }
+      }
+      .jobs-main_card {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 26cqw;
+        max-width: 13rem;
+        translate: -50% -50%;
+        transform: translate(var(--x, 0), var(--y, 0)) rotate(var(--r, 0deg))
+          scale(var(--s, 1));
+        opacity: var(--o, 1);
+        filter: drop-shadow(0 0.625rem 1rem rgb(40 30 10 / 14%));
+        transition:
+          transform var(--dur-slow) var(--ease-temper),
+          opacity var(--dur-base) var(--ease-temper);
+        img {
+          display: block;
+          width: 100%;
+          height: auto;
+        }
+      }
+      .jobs-main_zone {
+        position: absolute;
+        left: 5cqw;
+        bottom: 4.5cqw;
+        font-size: var(--text-small);
+        color: var(--text-2);
+      }
+      .jobs-main_call {
+        position: absolute;
+        right: 5cqw;
+        bottom: 4cqw;
+        display: flex;
+        align-items: baseline;
+        gap: 0.75rem;
+        font-size: var(--text-small);
+        color: var(--text-2);
+        opacity: 0;
+        transition: opacity var(--dur-base) var(--ease-temper);
+        &::before,
+        &::after {
+          content: none;
+        }
+        strong {
+          font-family: var(--display-family);
+          font-size: clamp(2.5rem, 11cqw, 5rem);
+          font-weight: 400;
+          line-height: 1;
+          color: var(--hit-500);
+        }
+        &[data-for="pay"] strong {
+          color: var(--rule-100);
+        }
+      }
+
+      .jobs-main_paid-a {
+        --x: -128%;
+        --y: 34%;
+        --s: 0.62;
+        --r: -4deg;
+      }
+      .jobs-main_paid-b {
+        --x: -98%;
+        --y: 38%;
+        --s: 0.62;
+        --r: 3deg;
+      }
+      .jobs-main_foe {
+        --y: -140%;
+        --o: 0;
+      }
+
+      [data-scene="attack"] {
+        .jobs-main_hero {
+          --x: 24%;
+          --y: -12%;
+          --s: 1.18;
+          --r: 5deg;
+        }
+      }
+      [data-scene="pay"] {
+        .jobs-main_hero {
+          --x: 98%;
+          --y: -8%;
+          --r: 3deg;
+        }
+        .jobs-main_paid-a {
+          --x: -98%;
+          --y: -8%;
+          --s: 1;
+          --r: -3deg;
+        }
+        .jobs-main_paid-b {
+          --x: 0%;
+          --y: -11%;
+          --s: 1;
+          --r: 0deg;
+        }
+      }
+      [data-scene="block"] {
+        .jobs-main_foe {
+          --x: 66%;
+          --y: -12%;
+          --s: 1.08;
+          --r: 6deg;
+          --o: 1;
+        }
+        .jobs-main_hero {
+          --x: -58%;
+          --y: -4%;
+          --r: -6deg;
+        }
+        .jobs-main_paid-a,
+        .jobs-main_paid-b,
+        .jobs-main_zone {
+          --o: 0;
+          opacity: 0;
+        }
+      }
+      [data-scene="attack"] [data-for="attack"],
+      [data-scene="pay"] [data-for="pay"],
+      [data-scene="block"] [data-for="block"] {
+        opacity: 1;
+      }
+    }
+  }
+</style>
+
+<script>
+  const table = document.querySelector<HTMLElement>(".jobs-main_table");
+  const controls = [
+    ...document.querySelectorAll<HTMLButtonElement>(".jobs-main_control"),
+  ];
+
+  if (table) {
+    const show = (chosen: HTMLButtonElement) => {
+      table.dataset.scene = chosen.dataset.job;
+      for (const control of controls) {
+        control.setAttribute("aria-pressed", String(control === chosen));
+      }
+    };
+    for (const control of controls) {
+      control.addEventListener("click", () => show(control));
+      control.addEventListener("pointerenter", (event) => {
+        if (event.pointerType === "mouse") show(control);
+      });
+    }
+  }
+</script>

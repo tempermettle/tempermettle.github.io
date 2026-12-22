@@ -29,12 +29,14 @@ const { render = true } = Astro.props;
             Send a link to your work and a line about what you need.
           </p>
           <dl class="contact-main_direct">
-            <div class="contact-main_row">
-              <dt>Direct line</dt>
-              <dd>
-                <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-              </dd>
-            </div>
+            {EMAIL && (
+              <div class="contact-main_row">
+                <dt>Direct line</dt>
+                <dd>
+                  <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+                </dd>
+              </div>
+            )}
             <div class="contact-main_row">
               <dt>Book a call</dt>
               <dd>
@@ -54,6 +56,11 @@ const { render = true } = Astro.props;
         <Form
           name="contact"
           successMessage="Thanks. I'll reply within two business days."
+          errorMessage={
+            EMAIL
+              ? `That didn't send. Email me at ${EMAIL} instead.`
+              : "This form isn't connected yet, so nothing was sent."
+          }
           class="contact-main_form"
         >
           <div class="contact-main_pair">
@@ -120,7 +127,7 @@ const { render = true } = Astro.props;
         gap: var(--space-5);
       }
       .contact-main_accent {
-        color: var(--ember-500);
+        color: var(--hit-500);
         font-style: italic;
       }
 
@@ -196,8 +203,7 @@ const { render = true } = Astro.props;
         }
       }
 
-      /* The form is bare on the ground: keys above, a single rule beneath
-         each answer. No card. */
+      /* Keys above, and answers in the same boxes the app searches from. */
       .contact-main_form {
         display: flex;
         flex-direction: column;
@@ -232,17 +238,18 @@ const { render = true } = Astro.props;
           letter-spacing: normal;
           text-transform: none;
           color: var(--text);
-          padding: 0.5rem 0 0.625rem;
-          border-bottom: var(--border-width) solid var(--border);
-          border-radius: 0;
+          padding: 0.75rem 0.875rem;
+          border: var(--border-width) solid var(--rule-100);
+          border-radius: 0.5rem;
+          background-color: var(--background-3);
           transition: border-color var(--hover-duration) var(--hover-ease);
 
           &::placeholder {
             color: var(--text-muted);
           }
           &:focus-visible {
-            border-bottom-color: var(--focus-ring);
-            outline: none;
+            outline: 0.1875rem solid var(--focus-ring);
+            outline-offset: 0.125rem;
           }
         }
         textarea {

@@ -1,0 +1,169 @@
+---
+import type { ImageMetadata } from "astro";
+import Heading from "@/components/Typography/Heading.astro";
+import Paragraph from "@/components/Typography/Paragraph.astro";
+import Button from "@/components/Button.astro";
+import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
+import { heroData } from "@/data/cards.ts";
+import { ELEMENTS, GAME_URL, printFile, type HEROES } from "@/data/game.ts";
+
+/** Who this hero is, in one screen. */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+  hero: (typeof HEROES)[number];
+}
+
+const { render = true, hero } = Astro.props;
+const { mettle, grasp, wall } = heroData(hero.id);
+const files = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/game/{heroes,elements}/*.svg",
+  { eager: true },
+);
+const first = hero.name.split(" ")[0];
+const stats = [
+  { label: "Style", value: hero.style },
+  { label: "Difficulty", value: `${hero.stars} of 3` },
+  { label: "Mettle", value: mettle },
+  { label: "Hand", value: `${grasp} cards` },
+  { label: "Wall", value: `${wall} slots` },
+];
+---
+
+{
+  render && (
+    <div class="kit-intro_wrap">
+      <img
+        class="kit-intro_emblem"
+        src={files[`/src/assets/game/heroes/${hero.id}.svg`].default.src}
+        alt=""
+        width="400"
+        height="500"
+      />
+      <div class="kit-intro_body">
+        <p class="kit-intro_crumb">
+          <a href="/#heroes">Heroes</a>
+          {hero.elements.map((id) => (
+            <span class="kit-intro_element">
+              <img
+                src={files[`/src/assets/game/elements/${id}.svg`].default.src}
+                alt=""
+                width="24"
+                height="24"
+              />
+              {ELEMENTS.find((element) => element.id === id)?.name}
+            </span>
+          ))}
+        </p>
+        <Heading tag="h1" variant="display">
+          {hero.name}
+        </Heading>
+        <Paragraph variant="large" maxWidth={42}>
+          {hero.text}
+        </Paragraph>
+        <dl class="kit-intro_stats">
+          {stats.map((stat) => (
+            <div>
+              <dt>{stat.label}</dt>
+              <dd>{stat.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <ButtonWrapper>
+          <Button
+            element="link"
+            href={printFile(hero.id)}
+            target="_blank"
+            class="lg"
+          >
+            Print {first}'s deck
+          </Button>
+          <Button
+            element="link"
+            href={GAME_URL}
+            target="_blank"
+            rel="noopener"
+            emphasis="secondary"
+            class="lg"
+          >
+            Try it in a browser
+          </Button>
+        </ButtonWrapper>
+      </div>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .kit-intro_wrap {
+      width: 100%;
+      display: grid;
+      gap: var(--space-6) var(--space-8);
+      align-items: center;
+      @media (width >= 48rem) {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      }
+
+      .kit-intro_emblem {
+        display: block;
+        width: 100%;
+        max-width: 26rem;
+        height: auto;
+        border-radius: 0.875rem;
+        box-shadow: var(--shadow-lift);
+        @media (width < 48rem) {
+          width: 9rem;
+        }
+      }
+      .kit-intro_body {
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        gap: var(--space-5);
+      }
+      .kit-intro_crumb {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1.25rem;
+        font-size: var(--text-small);
+        color: var(--text-2);
+        &::before,
+        &::after {
+          content: none;
+        }
+        a {
+          color: var(--text);
+          text-decoration: underline;
+          text-decoration-color: var(--heading-accent);
+          text-underline-offset: 0.4em;
+        }
+      }
+      .kit-intro_element {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        img {
+          width: 1.25rem;
+          height: 1.25rem;
+        }
+      }
+      .kit-intro_stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-4) var(--space-6);
+        dt {
+          font-size: var(--text-small);
+          line-height: 1.6;
+          color: var(--text-2);
+        }
+        dd {
+          font-family: var(--display-family);
+          font-size: 1.75rem;
+          line-height: 1.1;
+        }
+      }
+    }
+  }
+</style>

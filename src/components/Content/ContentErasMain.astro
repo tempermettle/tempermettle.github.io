@@ -1,0 +1,195 @@
+---
+import Heading from "@/components/Typography/Heading.astro";
+import Paragraph from "@/components/Typography/Paragraph.astro";
+import { ERAS } from "@/data/game.ts";
+
+/**
+ * The project's history, told by what came out of it. Each idea that didn't
+ * last is struck through as its entry comes into view.
+ */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+---
+
+{
+  render && (
+    <div class="eras-main_wrap">
+      <div class="eras-main_intro">
+        <div class="eras-main_pin" data-reveal="single">
+          <Heading tag="h2" maxWidth={14}>
+            Nearly three years in, and most of it got cut.
+          </Heading>
+          <Paragraph maxWidth={38}>
+            The game got better each time something left. The crossed-out ideas
+            were part of it once. None of them are now.
+          </Paragraph>
+        </div>
+      </div>
+
+      <ol class="eras-main_list">
+        {ERAS.map((era) => (
+          <li class="eras-main_item">
+            <p class="eras-main_date">
+              {era.date}
+              <span>{era.version}</span>
+            </p>
+            <div class="eras-main_body">
+              <h3>{era.title}</h3>
+              <p>{era.text}</p>
+              {era.cut.length > 0 && (
+                <p class="eras-main_cuts">
+                  <span class="eras-main_key">Later cut</span>
+                  {era.cut.map((idea) => (
+                    <s>{idea}</s>
+                  ))}
+                </p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .eras-main_wrap {
+      width: 100%;
+      display: grid;
+      gap: var(--space-7);
+      @media (width >= 64rem) {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: var(--space-8);
+      }
+
+      .eras-main_pin {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-5);
+        p {
+          color: var(--text-2);
+        }
+        @media (width >= 64rem) {
+          position: sticky;
+          top: 8rem;
+        }
+      }
+
+      /* The project as the game's play by play: a date ruled in gold, then what
+         happened. Orange means something from it was cut later. */
+      .eras-main_list {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-5);
+      }
+
+      .eras-main_item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+      .eras-main_date {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.25rem 0.75rem;
+        padding-bottom: 0.5rem;
+        border-bottom: var(--border-width) solid var(--rule-100);
+        font-size: var(--step--2);
+        letter-spacing: var(--letter-spacing-label);
+        line-height: 1.5;
+        text-transform: uppercase;
+        &::before,
+        &::after {
+          content: none;
+        }
+        span {
+          color: var(--text-2);
+        }
+      }
+      .eras-main_body {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        padding: 1.25rem;
+        border: var(--border-width) solid var(--border);
+        border-left: 0.25rem solid var(--blue-500);
+        border-radius: var(--radius-main);
+        background-color: var(--background-2);
+        &:has(.eras-main_cuts) {
+          border-left-color: var(--warn-500);
+        }
+
+        h3 {
+          font-family: var(--display-family);
+          font-size: 2rem;
+          line-height: 1.15;
+          letter-spacing: var(--letter-spacing-heading);
+        }
+        > p {
+          max-width: 54ch;
+          line-height: 1.6;
+          color: var(--text-2);
+        }
+      }
+      .eras-main_cuts {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1.25rem;
+        font-size: var(--text-small);
+        &::before,
+        &::after {
+          content: none;
+        }
+
+        .eras-main_key {
+          padding: 0.0625rem 0.4375rem;
+          border: var(--border-width) solid var(--warn-500);
+          border-radius: 0.1875rem;
+          font-size: var(--step--2);
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+          color: var(--warn-500);
+        }
+        s {
+          text-decoration: none;
+          color: var(--text);
+          background: linear-gradient(var(--hit-500), var(--hit-500))
+            no-repeat 0 54% / 100% 0.125rem;
+          transition: background-size var(--dur-slow) var(--ease-fault);
+        }
+      }
+      .eras-main_item[data-waiting] s {
+        background-size: 0 0.125rem;
+      }
+    }
+  }
+</style>
+
+<script>
+  import { reduced } from "@/scripts/motion.ts";
+
+  const list = document.querySelector<HTMLElement>(".eras-main_list");
+  if (list && !reduced()) {
+    const items = [...list.querySelectorAll<HTMLElement>(".eras-main_item")];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.removeAttribute("data-waiting");
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: "0px 0px -35% 0px" },
+    );
+    for (const item of items) {
+      item.setAttribute("data-waiting", "");
+      observer.observe(item);
+    }
+  }
+</script>

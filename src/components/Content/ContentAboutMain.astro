@@ -153,16 +153,13 @@ const { render = true } = Astro.props;
         flex-direction: column;
         gap: 0.75rem;
         padding: 1.5rem 1.75rem;
-        border: var(--border-width) solid transparent;
-        border-radius: 0.6875rem;
-        background:
-          var(--paper-surface) padding-box,
-          var(--paper-ring) border-box;
-        box-shadow: var(--paper-inset), var(--paper-lift);
+        border: var(--border-width) solid var(--border);
+        border-radius: var(--radius-main);
+        background-color: var(--background-2);
       }
       .about-main_title {
         font-family: var(--display-family);
-        font-size: 1.728rem;
+        font-size: 2rem;
         line-height: 1.15;
       }
       .about-main_text {
@@ -176,7 +173,7 @@ const { render = true } = Astro.props;
       .about-main_peek {
         position: absolute;
         height: 1.5rem;
-        border-radius: 0 0 0.6875rem 0.6875rem;
+        border-radius: 0 0 0.6875rem var(--radius-main);
         transition:
           opacity var(--dur-base, 320ms) var(--ease-temper, ease),
           translate var(--dur-base, 320ms) var(--ease-temper, ease);
@@ -192,10 +189,10 @@ const { render = true } = Astro.props;
         right: 0.5rem;
         bottom: -0.5625rem;
         z-index: 1;
-        background: #e2dcd0;
-        box-shadow: 0 8px 20px rgb(22 22 26 / 6%);
+        background: var(--border);
+        box-shadow: 0 8px 20px rgb(40 30 10 / 6%);
         > div {
-          background: #f1ede5;
+          background: var(--background-2);
         }
       }
       .about-main_peek.is-second {
@@ -203,10 +200,10 @@ const { render = true } = Astro.props;
         right: 1.125rem;
         bottom: -1.0625rem;
         z-index: 0;
-        background: #d8d2c6;
-        box-shadow: 0 8px 20px rgb(22 22 26 / 5%);
+        background: var(--border);
+        box-shadow: 0 8px 20px rgb(40 30 10 / 5%);
         > div {
-          background: #ece7de;
+          background: var(--background);
         }
       }
       .about-main_group[data-open] .about-main_peek {
@@ -231,18 +228,16 @@ const { render = true } = Astro.props;
         height: 2.5rem;
         padding: 0 1.125rem 0 1.25rem;
         border-radius: var(--radius-round);
-        background-color: var(--bone-raised-2);
+        background-color: var(--background-2);
         border: var(--border-width) solid var(--border);
-        box-shadow: 0 4px 14px rgb(22 22 26 / 6%);
+        box-shadow: 0 4px 14px rgb(40 30 10 / 6%);
         font-family: var(--body-family);
         font-size: var(--text-small);
-        letter-spacing: var(--letter-spacing-label-sm);
-        text-transform: uppercase;
         color: var(--text);
         transition: border-color var(--dur-quick, 180ms) var(--ease-temper, ease);
         @media (hover: hover) {
           &:hover {
-            border-color: var(--ember-500);
+            border-color: var(--rule-100);
           }
         }
         &:active {

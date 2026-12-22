@@ -1,0 +1,2861 @@
+{
+  "version": "v24-13",
+  "keywords": {
+    "Grab": "deal that much damage to the opposing fighter. It is not an attack: only a Reaction can stop it",
+    "Grip": "if they blocked this attack with a card from hand",
+    "Swap": "trade up to N cards in your hand with the same number in your Memory",
+    "Recall": "take that many cards from your Memory into your hand",
+    "Rattle": "a random card from the opponent's hand goes into an empty slot in their wall",
+    "Flowing": "if you have 3 or more cards in hand",
+    "Arc": "counter a non-attack Action or a Reaction",
+    "Bank": "put the top N cards of your deck into your Memory",
+    "Perfect Guard": "if your total DEF meets the attack's ATK",
+    "Guard Crush": "at most that many cards can block this",
+    "Place": "put that many attacks from hand face up into your wall",
+    "Reload": "take up to that many wall cards, then set up to that many from hand",
+    "Sprung": "if played from your wall",
+    "Barren": "if the opponent has 3 or fewer cards in Memory",
+    "Bedrock": "if you have 3 or more cards in Memory",
+    "Momentum": "if the opponent has less Mettle than you",
+    "Opening": "if one of your attacks has dealt damage this turn",
+    "Follow-up": "if you already attacked this turn",
+    "Burn": "you may destroy a card in your Memory for this effect",
+    "Tethered": "if the opponent is tethered to you",
+    "Poke": "you can Chain Link after this only if it hit",
+    "Skim": "a Chain Link into this costs 1 less",
+    "Undertow": "on hit, your deck's top card goes into your Memory. If fully blocked, the defender does this instead",
+    "Claw": "on hit, Tether, or your next attack this turn has Undertow",
+    "Tatami": "after it resolves, it stays face up in your wall and can block once",
+    "Adapt": "pick when you play it",
+    "Parry": "counter the attack; also pay 2 Memory per Startup of the attack",
+    "Null": "destroy a card in the opponent's Memory",
+    "Prep": "you may put that many cards from hand into your graveyard",
+    "Teleport": "stand, free",
+    "Rise": "hero ability",
+    "Stale": "hero rule: a crumb each End step"
+  },
+  "heroes": {
+    "drew-blood": {
+      "mettle": 20,
+      "grasp": 6,
+      "wall": 3,
+      "rules": [
+        "Blood is the number of cards in your Memory. Your attacks with Recovery get +1 ATK at 2, +2 at 3, +4 at 4 or more.",
+        "Blood Rage (4 or more): lose 2 Mettle at the start of your turn. You can't Shadowstep or play cards without Recovery. End of turn: put up to 2 Memory cards on the bottom of your deck.",
+        "Shadowstep - your turn, after a card without Recovery connects or resolves: put your deck's top card into your Memory to stand.",
+        "Super: Remnant Edge - (attack, Blood Rage only), {R}{R}{R}: 10 ATK, Guard Crush 2. After it resolves, put all but 1 Memory card on the bottom of your deck.",
+        "Memento rule: when your deck runs out, shuffle your graveyard into a new deck. If both are empty, you don't draw."
+      ],
+      "deck": [
+        "spark-strike",
+        "fade-strike",
+        "rushing-fang",
+        "phantom-clone",
+        "vaulting-kick",
+        "ashen-edge",
+        "umbral-rend",
+        "scorch-cut",
+        "long-slash",
+        "heavy-slash",
+        "crimson-cleave",
+        "low-slash",
+        "flash-step",
+        "frenzied-slash",
+        "lingering-cut",
+        "hunger",
+        "fade-out",
+        "nightfall-guard",
+        "hollow-guard",
+        "clotting-guard"
+      ],
+      "nostalgia": {
+        "mettle": 30,
+        "grasp": 6,
+        "wall": 3,
+        "size": 60,
+        "rules": [],
+        "extra": []
+      }
+    },
+    "anne-kerr": {
+      "mettle": 18,
+      "grasp": 6,
+      "wall": 3,
+      "rules": [
+        "Hook Throw - once per turn, your turn, stack empty, {A} or {W}: Tether.",
+        "Tether: put a counter on the opposing hero. They are tethered to you until the start of your next turn. While they are, Chain Links cost 1 less for both of you.",
+        "Super: Sanzu Crossing - (reaction), {R}{R}{R}: deal 1 damage to the opposing fighter 3 times.",
+        "Memento rule: when your deck runs out, shuffle your graveyard into a new deck. If both are empty, you don't draw."
+      ],
+      "deck": [
+        "gust-strike",
+        "ripple-strike",
+        "current-palm",
+        "sleeve-blade",
+        "ankle-cutter",
+        "long-sweep",
+        "door-kick",
+        "full-draw",
+        "iron-fan",
+        "tether-hook",
+        "claw-hook",
+        "tatami-flip",
+        "thorn-catch",
+        "tatami-screen",
+        "sidestep",
+        "hidden-blade",
+        "point-blank",
+        "pull-taut",
+        "slip-wind",
+        "wash-out"
+      ],
+      "nostalgia": {
+        "mettle": 30,
+        "grasp": 6,
+        "wall": 3,
+        "size": 60,
+        "rules": [
+          "Super: Sanzu Crossing - (reaction), {R}{R}{R}: deal 2 damage to the opposing fighter 3 times.",
+          "Super: Hand Cannon - (instant), {R}{R}{R}: deal 3 damage to the opposing fighter."
+        ],
+        "extra": []
+      }
+    },
+    "art-tillery": {
+      "mettle": 21,
+      "grasp": 6,
+      "wall": 4,
+      "rules": [
+        "Short Fuse - once per turn, your turn, {R}: remove a fuse counter from one of your bombs.",
+        "Bombs stick to cards in the opponent's wall and lose a counter at the start of your turn. At 0, they attack the player whose wall they are in. When the opponent's attack hits, they may move one bomb from their wall to yours.",
+        "Super: Firestorm - (your turn), {R}{R}{R}: throw up to 2 bombs from hand without paying costs. Then each of your bombs in the opponent's wall goes off.",
+        "Super: Eye of the Storm - (defence reaction), {R}{R}{R}: the attack gets -4 ATK. Then you may move one of your bombs from your wall to theirs.",
+        "Memento rule: when your deck runs out, shuffle your graveyard into a new deck. If both are empty, you don't draw.",
+        "Throw (an Action): pay the cost, stick the bomb to a card in their wall with its fuse counters. Plant (free): when your attack connects, move one bomb from your wall to theirs. Pass back: when the opponent's attack hits you, they may move one live bomb from their wall to yours. A full block stops it. A bomb never Chain Links. If the card under it leaves, the bomb stays."
+      ],
+      "deck": [
+        "powder-keg",
+        "firecracker",
+        "cluster-bomb",
+        "pinwheel",
+        "smoke-bomb",
+        "sticky-bomb",
+        "flare-strike",
+        "squall-strike",
+        "cinder-toss",
+        "downdraft",
+        "blast-radius",
+        "storm-front",
+        "wind-up",
+        "flash-step",
+        "pilot-light",
+        "resupply",
+        "fan-the-flames",
+        "slip-wind",
+        "backdraft",
+        "updraft"
+      ],
+      "nostalgia": {
+        "mettle": 30,
+        "grasp": 6,
+        "wall": 4,
+        "size": 60,
+        "rules": [],
+        "extra": [
+          "Cherry Bomb",
+          "Flashbang",
+          "Thunderclap"
+        ]
+      }
+    },
+    "arielle-salt": {
+      "mettle": 18,
+      "grasp": 6,
+      "wall": 4,
+      "rules": [
+        "Gas is your wall. Vent N: put N wall cards on the bottom of your deck. Anchor - your turn, Vent 1: stand.",
+        "Blades: start with a blade counter here. With it, your attacks get +1 ATK. Remove it when your attack is fully blocked. Swap Blades - your turn, Vent 1: add it back.",
+        "Action - Refuel: set up to 2 hand cards into your wall and add the blade counter.",
+        "Super: Cyclone Cut - (attack), {R}{R}{R}: 6 ATK, Guard Crush 2. Vent any number: +2 ATK each.",
+        "Super: Gale Force - (instant, your turn), {R}{R}{R}: Anchor costs no gas this turn. Add the blade counter.",
+        "Memento rule: when your deck runs out, shuffle your graveyard into a new deck. If both are empty, you don't draw."
+      ],
+      "deck": [
+        "gale-strike",
+        "swoop",
+        "flyby",
+        "whirl-cut",
+        "freefall",
+        "spiral-rend",
+        "thermal",
+        "lift-off",
+        "slip-wind",
+        "tailspin",
+        "iron-strike",
+        "hilt-bash",
+        "twin-edge",
+        "plunge",
+        "full-weight",
+        "whetstone",
+        "dead-weight",
+        "scabbard-draw",
+        "ground-brace",
+        "anvil-guard"
+      ],
+      "nostalgia": {
+        "mettle": 30,
+        "grasp": 6,
+        "wall": 4,
+        "size": 60,
+        "rules": [],
+        "extra": []
+      }
+    },
+    "brie-auche": {
+      "mettle": 20,
+      "grasp": 5,
+      "wall": 4,
+      "rules": [
+        "Rise - once per turn, your turn, {R}: put a minion from your graveyard into an empty wall slot, standing. It attacks at once for free.",
+        "Leaven: whenever your minion attacks, Bank 1. Stale: in your End step, put a crumb on each of your minions.",
+        "Super: Fresh Batch - (your turn), {R}{R}{R}: Rise 2 more times this turn. Rise costs no Memory this turn.",
+        "Super: Peace Offering - (defence reaction), {R}{R}{R}: destroy one of your minions. The attack gets -X ATK, where X is its printed DEF.",
+        "Memento rule: when your deck runs out, shuffle your graveyard into a new deck. If both are empty, you don't draw.",
+        "Playing a minion from hand is an Action; it enters your wall resting. Minions stand at the start of your turn. On your turn, pay R and rest one: it attacks. DEF is its life; damage stays as crumbs. An attack may target a minion instead of the fighter: it can't be blocked and counts as a hit. Minions can't block."
+      ],
+      "deck": [
+        "mother-dough",
+        "crown-loaf",
+        "hot-cross-bun",
+        "twist-roll",
+        "rye-roll",
+        "hearth-strike",
+        "grain-strike",
+        "knead",
+        "rolling-pin",
+        "twice-baked",
+        "bakers-dozen",
+        "bench-rest",
+        "preheat",
+        "batch-prep",
+        "yeast",
+        "sift",
+        "flash-step",
+        "dead-weight",
+        "oven-mitt",
+        "hard-crust"
+      ],
+      "nostalgia": {
+        "mettle": 30,
+        "grasp": 5,
+        "wall": 4,
+        "size": 60,
+        "rules": [],
+        "extra": []
+      }
+    },
+    "paul-ariety": {
+      "mettle": 18,
+      "grasp": 6,
+      "wall": 3,
+      "rules": [
+        "Magnetize - in your End step, {R}: deal 1 damage to the opposing fighter and put a magnet counter on their hero. Only if they have none. A Reaction can counter this like an Action.",
+        "While they are magnetized, your Grabs deal 6 more damage.",
+        "Remove the counter when your Grab deals damage or is countered, or when their attack hits you.",
+        "Super: Tidal Breaker - (Action), {R}{R}{R}: Grab 6.",
+        "Memento rule: when your deck runs out, shuffle your graveyard into a new deck. If both are empty, you don't draw."
+      ],
+      "deck": [
+        "shock-strike",
+        "static-cling",
+        "polar-palm",
+        "breaker-lariat",
+        "coil-slam",
+        "magnetar-drop",
+        "surge-breaker",
+        "faraday-guard",
+        "charge-field",
+        "charge-cycle",
+        "ripple-strike",
+        "rip-current",
+        "riptide-hold",
+        "breakwater",
+        "whirlpool-throw",
+        "deluge-drop",
+        "low-tide",
+        "tidewall",
+        "drag-under",
+        "slack-water"
+      ],
+      "nostalgia": {
+        "mettle": 30,
+        "grasp": 6,
+        "wall": 3,
+        "size": 60,
+        "rules": [],
+        "extra": []
+      }
+    },
+    "cass-cade": {
+      "mettle": 18,
+      "grasp": 6,
+      "wall": 4,
+      "rules": [
+        "Case Swap - once per turn, your turn: put a card from your wall on the bottom of your deck. If you do, put the top card of your deck face up into your wall.",
+        "Super: Rewrite - (instant), {R}{R}{R}: put any number of cards from your hand face up into empty slots in your wall, then draw that many.",
+        "Super: Test Case - (instant, your turn), {R}{R}{R}: put up to the top 3 cards of your deck face up into empty slots in your wall.",
+        "Memento rule: when your deck runs out, shuffle your graveyard into a new deck. If both are empty, you don't draw."
+      ],
+      "deck": [
+        "null-bolt",
+        "ion-probe",
+        "gravity-well",
+        "charged-orb",
+        "tesla-barrage",
+        "singularity",
+        "shock-strike",
+        "fade-strike",
+        "dark-current",
+        "autoload",
+        "cold-storage",
+        "heavy-payload",
+        "queue-up",
+        "capacitor",
+        "static-field",
+        "bookmark",
+        "hollow-guard",
+        "afterimage",
+        "feedback",
+        "short-circuit"
+      ],
+      "nostalgia": {
+        "mettle": 30,
+        "grasp": 5,
+        "wall": 4,
+        "size": 60,
+        "rules": [],
+        "extra": []
+      }
+    }
+  },
+  "cards": {
+    "spark-strike": {
+      "name": "Spark Strike",
+      "type": "Generic Attack Action",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [
+        "fire",
+        "fire"
+      ],
+      "recovery": 0,
+      "atk": 6,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "When you play this, deal 1 damage to the opposing fighter."
+      ],
+      "memory": null
+    },
+    "fade-strike": {
+      "name": "Fade Strike",
+      "type": "Generic Attack Action",
+      "icons": [
+        "void"
+      ],
+      "element": "void",
+      "startup": [
+        "void",
+        "void"
+      ],
+      "recovery": 0,
+      "atk": 7,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "On hit: Rattle 1."
+      ],
+      "memory": null
+    },
+    "rushing-fang": {
+      "name": "Rushing Fang",
+      "type": "Midrange Attack Action",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [
+        "fire"
+      ],
+      "recovery": 0,
+      "atk": 6,
+      "def": 2,
+      "fuse": null,
+      "text": [
+        "On hit: stand."
+      ],
+      "memory": null
+    },
+    "phantom-clone": {
+      "name": "Phantom Clone",
+      "type": "Midrange Attack Action",
+      "icons": [
+        "void"
+      ],
+      "element": "void",
+      "startup": [
+        "void"
+      ],
+      "recovery": 0,
+      "atk": 4,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "On hit: Null."
+      ],
+      "memory": null
+    },
+    "vaulting-kick": {
+      "name": "Vaulting Kick",
+      "type": "Midrange Attack Action",
+      "icons": [
+        "void"
+      ],
+      "element": "void",
+      "startup": [
+        "void"
+      ],
+      "recovery": 0,
+      "atk": 5,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "If the opponent has 2 or more cards in their wall, this attack gets +2 ATK."
+      ],
+      "memory": null
+    },
+    "ashen-edge": {
+      "name": "Ashen Edge",
+      "type": "Midrange Attack Action",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [
+        "fire",
+        "fire"
+      ],
+      "recovery": 1,
+      "atk": 7,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "On hit: put the top card of your deck into your Memory."
+      ],
+      "memory": null
+    },
+    "umbral-rend": {
+      "name": "Umbral Rend",
+      "type": "Midrange Attack Action",
+      "icons": [
+        "void"
+      ],
+      "element": "void",
+      "startup": [
+        "void",
+        "void"
+      ],
+      "recovery": 2,
+      "atk": 8,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "On hit: put a random card from the opponent's wall on the bottom of their deck."
+      ],
+      "memory": null
+    },
+    "scorch-cut": {
+      "name": "Scorch Cut",
+      "type": "Midrange Attack Action",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [
+        "fire"
+      ],
+      "recovery": 2,
+      "atk": 7,
+      "def": 4,
+      "fuse": null,
+      "text": [],
+      "memory": null
+    },
+    "long-slash": {
+      "name": "Long Slash",
+      "type": "Midrange Attack Action",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [
+        "fire",
+        "fire"
+      ],
+      "recovery": 1,
+      "atk": 6,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Adapt: choose one. This attack gets +2 ATK; or on hit, the next card without Recovery you play this turn costs 1 less Startup."
+      ],
+      "memory": null
+    },
+    "heavy-slash": {
+      "name": "Heavy Slash",
+      "type": "Midrange Attack Action",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [
+        "fire",
+        "fire"
+      ],
+      "recovery": 2,
+      "atk": 8,
+      "def": 4,
+      "fuse": null,
+      "text": [],
+      "memory": "◆ Instant: the next attack you declare this turn gets +2 ATK."
+    },
+    "crimson-cleave": {
+      "name": "Crimson Cleave",
+      "type": "Midrange Attack Action",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [
+        "fire",
+        "fire",
+        "fire"
+      ],
+      "recovery": 2,
+      "atk": 9,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Guard Crush 2."
+      ],
+      "memory": "◆ Reaction (defence): one of your blocking cards gets +2 DEF."
+    },
+    "low-slash": {
+      "name": "Low Slash",
+      "type": "Midrange Attack Action",
+      "icons": [
+        "void"
+      ],
+      "element": "void",
+      "startup": [
+        "void"
+      ],
+      "recovery": 1,
+      "atk": 5,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "On hit: your next Chain Link this turn costs 1 less Memory."
+      ],
+      "memory": null
+    },
+    "flash-step": {
+      "name": "Flash Step",
+      "type": "Generic Reaction",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [
+        "fire"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Counter a non-attack Action. Deal 1 damage to its player's fighter."
+      ],
+      "memory": null
+    },
+    "frenzied-slash": {
+      "name": "Frenzied Slash",
+      "type": "Midrange Attack Action",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [
+        "fire"
+      ],
+      "recovery": 1,
+      "atk": 6,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Follow-up: this attack gets +2 ATK."
+      ],
+      "memory": null
+    },
+    "lingering-cut": {
+      "name": "Lingering Cut",
+      "type": "Midrange Attack Action",
+      "icons": [
+        "void"
+      ],
+      "element": "void",
+      "startup": [
+        "void",
+        "void",
+        "void"
+      ],
+      "recovery": 2,
+      "atk": 7,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Guard Crush 1."
+      ],
+      "memory": "◆ Instant, pitch 1 Void: Null."
+    },
+    "hunger": {
+      "name": "Hunger",
+      "type": "Midrange Instant",
+      "icons": [
+        "void"
+      ],
+      "element": "void",
+      "startup": [
+        "void"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Put up to 2 cards from your hand into your Memory. Draw a card."
+      ],
+      "memory": null
+    },
+    "fade-out": {
+      "name": "Fade Out",
+      "type": "Generic Reaction",
+      "icons": [
+        "void"
+      ],
+      "element": "void",
+      "startup": [
+        "void"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Counter a non-attack Action. Rattle 1."
+      ],
+      "memory": null
+    },
+    "nightfall-guard": {
+      "name": "Nightfall Guard",
+      "type": "Midrange Defence Reaction",
+      "icons": [
+        "void"
+      ],
+      "element": "void",
+      "startup": [
+        "void"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Perfect Guard: deal 2 damage to the attacking fighter."
+      ],
+      "memory": null
+    },
+    "hollow-guard": {
+      "name": "Hollow Guard",
+      "type": "Generic Defence Reaction",
+      "icons": [
+        "void"
+      ],
+      "element": "void",
+      "startup": [
+        "void"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Perfect Guard: Null."
+      ],
+      "memory": null
+    },
+    "clotting-guard": {
+      "name": "Clotting Guard",
+      "type": "Midrange Defence Reaction",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [
+        "fire"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 5,
+      "fuse": null,
+      "text": [
+        "Perfect Guard: put the top card of your deck into your Memory."
+      ],
+      "memory": null
+    },
+    "gust-strike": {
+      "name": "Gust Strike",
+      "type": "Generic Attack Action",
+      "icons": [
+        "air"
+      ],
+      "element": "air",
+      "startup": [
+        "air",
+        "air"
+      ],
+      "recovery": 0,
+      "atk": 6,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "If this attack is blocked by 2 or more cards, it gets +2 ATK."
+      ],
+      "memory": null
+    },
+    "ripple-strike": {
+      "name": "Ripple Strike",
+      "type": "Generic Attack Action",
+      "icons": [
+        "water"
+      ],
+      "element": "water",
+      "startup": [
+        "water",
+        "water"
+      ],
+      "recovery": 0,
+      "atk": 7,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "When you play this, Swap 1."
+      ],
+      "memory": null
+    },
+    "current-palm": {
+      "name": "Current Palm",
+      "type": "Generic Attack Action",
+      "icons": [
+        "water"
+      ],
+      "element": "water",
+      "startup": [
+        "water",
+        "water"
+      ],
+      "recovery": 0,
+      "atk": 7,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "On hit: draw a card."
+      ],
+      "memory": null
+    },
+    "sleeve-blade": {
+      "name": "Sleeve Blade",
+      "type": "Midrange Attack Action",
+      "icons": [
+        "air"
+      ],
+      "element": "air",
+      "startup": [
+        "air"
+      ],
+      "recovery": 0,
+      "atk": 6,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Poke. On hit: the next attack you declare this turn gets +2 ATK."
+      ],
+      "memory": null
+    },
+    "ankle-cutter": {
+      "name": "Ankle Cutter",
+      "type": "Midrange Attack Action",
+      "icons": [
+        "water"
+      ],
+      "element": "water",
+      "startup": [
+        "water",
+        "water"
+      ],
+      "recovery": 1,
+      "atk": 8,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Poke. Tethered: this attack has Guard Crush 2."
+      ],
+      "memory": null
+    },
+    "long-sweep": {
+      "name": "Long Sweep",
+      "type": "Midrange Attack Action",
+      "icons": [
+        "water"
+      ],
+      "element": "water",
+      "startup": [
+        "water",
+        "water"
+      ],
+      "recovery": 1,
+      "atk": 7,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "On hit: the next attack you declare this turn has Guard Crush 1."
+      ],
+      "memory": null
+    },
+    "door-kick": {
+      "name": "Door Kick",
+      "type": "Midrange Attack Action",
+      "icons": [
+        "air"
+      ],
+      "element": "air",
+      "startup": [
+        "air",
+        "air"
+      ],
+      "recovery": 1,
+      "atk": 7,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "This attack can't be countered."
+      ],
+      "memory": null
+    },
+    "full-draw": {
+      "name": "Full Draw",
+      "type": "Midrange Attack Action",
+      "icons": [
+        "air"
+      ],
+      "element": "air",
+      "startup": [
+        "air",
+        "air",
+        "air"
+      ],
+      "recovery": 1,
+      "atk": 8,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Tethered: this attack gets +5 ATK."
+      ],
+      "memory": "◆ Instant, pitch 1 Water: Tether."
+    },
+    "iron-fan": {
+      "name": "Iron Fan",
+      "type": "Midrange Attack Action",
+      "icons": [
+        "air",
+        "water"
+      ],
+      "element": "air",
+      "startup": [
+        "air",
+        "water"
+      ],
+      "recovery": 1,
+      "atk": 7,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Skim. Undertow."
+      ],
+      "memory": null
+    },
+    "tether-hook": {
+      "name": "Tether Hook",
+      "type": "Midrange Attack Action",
+      "icons": [
+        "water"
+      ],
+      "element": "water",
+      "startup": [
+        "water",
+        "water"
+      ],
+      "recovery": 0,
+      "atk": 7,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "On hit: Tether."
+      ],
+      "memory": null
+    },
+    "claw-hook": {
+      "name": "Claw Hook",
+      "type": "Midrange Attack Action",
+      "icons": [
+        "water"
+      ],
+      "element": "water",
+      "startup": [
+        "water",
+        "water"
+      ],
+      "recovery": 1,
+      "atk": 6,
+      "def": 2,
+      "fuse": null,
+      "text": [
+        "Defence Reactions can't be played in response to this attack. Claw."
+      ],
+      "memory": null
+    },
+    "tatami-flip": {
+      "name": "Tatami Flip",
+      "type": "Midrange Attack Action",
+      "icons": [
+        "air"
+      ],
+      "element": "air",
+      "startup": [
+        "air",
+        "air"
+      ],
+      "recovery": 0,
+      "atk": 5,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "On hit: your next Chain Link this turn costs 1 less Memory. Tatami."
+      ],
+      "memory": null
+    },
+    "thorn-catch": {
+      "name": "Thorn Catch",
+      "type": "Midrange Defence Reaction",
+      "icons": [
+        "water"
+      ],
+      "element": "water",
+      "startup": [
+        "water"
+      ],
+      "recovery": 2,
+      "atk": null,
+      "def": 0,
+      "fuse": null,
+      "text": [
+        "Counter the attack unless it has Grab or was played from a wall. Tethered: deal 3 damage to the attacking fighter."
+      ],
+      "memory": null
+    },
+    "tatami-screen": {
+      "name": "Tatami Screen",
+      "type": "Midrange Defence Reaction",
+      "icons": [
+        "air"
+      ],
+      "element": "air",
+      "startup": [
+        "air"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Tatami."
+      ],
+      "memory": null
+    },
+    "sidestep": {
+      "name": "Sidestep",
+      "type": "Midrange Defence Reaction",
+      "icons": [
+        "air"
+      ],
+      "element": "air",
+      "startup": [
+        "air"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Perfect Guard: draw a card."
+      ],
+      "memory": null
+    },
+    "hidden-blade": {
+      "name": "Hidden Blade",
+      "type": "Midrange Defence Reaction",
+      "icons": [
+        "air"
+      ],
+      "element": "air",
+      "startup": [
+        "air"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Sprung: deal 2 damage to the attacking fighter."
+      ],
+      "memory": null
+    },
+    "point-blank": {
+      "name": "Point Blank",
+      "type": "Midrange Instant",
+      "icons": [
+        "water"
+      ],
+      "element": "water",
+      "startup": [],
+      "recovery": 0,
+      "atk": null,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "The next attack you declare this turn gets +2 ATK and Undertow."
+      ],
+      "memory": null
+    },
+    "pull-taut": {
+      "name": "Pull Taut",
+      "type": "Midrange Attack Reaction",
+      "icons": [
+        "water"
+      ],
+      "element": "water",
+      "startup": [
+        "water"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "The attack gets +1 ATK. If it has Undertow, it gets +2 more ATK."
+      ],
+      "memory": null
+    },
+    "slip-wind": {
+      "name": "Slip Wind",
+      "type": "Generic Reaction",
+      "icons": [
+        "air"
+      ],
+      "element": "air",
+      "startup": [
+        "air"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Counter a non-attack Action. Draw a card."
+      ],
+      "memory": null
+    },
+    "wash-out": {
+      "name": "Wash Out",
+      "type": "Generic Reaction",
+      "icons": [
+        "water"
+      ],
+      "element": "water",
+      "startup": [
+        "water"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Counter a non-attack Action. Swap 2."
+      ],
+      "memory": null
+    },
+    "powder-keg": {
+      "name": "Powder Keg",
+      "type": "Zoner Bomb",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [
+        "fire",
+        "fire"
+      ],
+      "recovery": 1,
+      "atk": 11,
+      "def": 4,
+      "fuse": 2,
+      "text": [],
+      "memory": null
+    },
+    "firecracker": {
+      "name": "Firecracker",
+      "type": "Zoner Bomb",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [
+        "fire"
+      ],
+      "recovery": 0,
+      "atk": 5,
+      "def": 3,
+      "fuse": 1,
+      "text": [
+        "On connect: draw a card."
+      ],
+      "memory": null
+    },
+    "cluster-bomb": {
+      "name": "Cluster Bomb",
+      "type": "Zoner Bomb",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [
+        "fire"
+      ],
+      "recovery": 0,
+      "atk": 6,
+      "def": 3,
+      "fuse": 1,
+      "text": [
+        "On hit: each of your other bombs loses a counter."
+      ],
+      "memory": null
+    },
+    "pinwheel": {
+      "name": "Pinwheel",
+      "type": "Zoner Bomb",
+      "icons": [
+        "air"
+      ],
+      "element": "air",
+      "startup": [
+        "air"
+      ],
+      "recovery": 0,
+      "atk": 5,
+      "def": 3,
+      "fuse": 1,
+      "text": [
+        "Guard Crush 1."
+      ],
+      "memory": null
+    },
+    "smoke-bomb": {
+      "name": "Smoke Bomb",
+      "type": "Zoner Bomb",
+      "icons": [
+        "air"
+      ],
+      "element": "air",
+      "startup": [
+        "air"
+      ],
+      "recovery": 0,
+      "atk": 5,
+      "def": 4,
+      "fuse": 1,
+      "text": [
+        "On connect: Rattle 1."
+      ],
+      "memory": null
+    },
+    "sticky-bomb": {
+      "name": "Sticky Bomb",
+      "type": "Zoner Bomb",
+      "icons": [
+        "air"
+      ],
+      "element": "air",
+      "startup": [
+        "air",
+        "air"
+      ],
+      "recovery": 0,
+      "atk": 7,
+      "def": 3,
+      "fuse": 1,
+      "text": [
+        "This can't be passed back."
+      ],
+      "memory": null
+    },
+    "flare-strike": {
+      "name": "Flare Strike",
+      "type": "Generic Attack Action",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [
+        "fire",
+        "fire"
+      ],
+      "recovery": 0,
+      "atk": 6,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "If this is the first attack you declared this turn, it gets +2 ATK."
+      ],
+      "memory": null
+    },
+    "squall-strike": {
+      "name": "Squall Strike",
+      "type": "Generic Attack Action",
+      "icons": [
+        "air"
+      ],
+      "element": "air",
+      "startup": [
+        "air",
+        "air"
+      ],
+      "recovery": 0,
+      "atk": 7,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Defence Reactions played in response to this attack give 2 less DEF."
+      ],
+      "memory": null
+    },
+    "cinder-toss": {
+      "name": "Cinder Toss",
+      "type": "Zoner Attack Action",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [
+        "fire"
+      ],
+      "recovery": 0,
+      "atk": 5,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Burn: this attack gets +2 ATK."
+      ],
+      "memory": null
+    },
+    "downdraft": {
+      "name": "Downdraft",
+      "type": "Zoner Attack Action",
+      "icons": [
+        "air"
+      ],
+      "element": "air",
+      "startup": [
+        "air",
+        "air"
+      ],
+      "recovery": 1,
+      "atk": 5,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Guard Crush 1. On hit: Teleport."
+      ],
+      "memory": null
+    },
+    "blast-radius": {
+      "name": "Blast Radius",
+      "type": "Zoner Attack Action",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [
+        "fire",
+        "fire"
+      ],
+      "recovery": 1,
+      "atk": 7,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "If one of your bombs went off this turn, this attack gets +2 ATK."
+      ],
+      "memory": null
+    },
+    "storm-front": {
+      "name": "Storm Front",
+      "type": "Zoner Attack Action",
+      "icons": [
+        "air"
+      ],
+      "element": "air",
+      "startup": [
+        "air",
+        "air",
+        "air"
+      ],
+      "recovery": 2,
+      "atk": 8,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Guard Crush 2. On hit: each of your bombs loses a counter."
+      ],
+      "memory": "◆ Instant, pitch 1 Air: Rattle 1."
+    },
+    "wind-up": {
+      "name": "Wind Up",
+      "type": "Zoner Action",
+      "icons": [
+        "air"
+      ],
+      "element": "air",
+      "startup": [],
+      "recovery": 0,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Draw a card. Throw a bomb from your hand or wall without paying its costs."
+      ],
+      "memory": null
+    },
+    "pilot-light": {
+      "name": "Pilot Light",
+      "type": "Zoner Instant",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [],
+      "recovery": 0,
+      "atk": null,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Draw a card."
+      ],
+      "memory": "◆ Static: Short Fuse costs no Memory."
+    },
+    "resupply": {
+      "name": "Resupply",
+      "type": "Zoner Instant",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [
+        "fire"
+      ],
+      "recovery": 1,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Draw a card, plus 1 for each of your bombs in the opponent's wall (up to 2 more)."
+      ],
+      "memory": null
+    },
+    "fan-the-flames": {
+      "name": "Fan the Flames",
+      "type": "Zoner Attack Reaction",
+      "icons": [
+        "air"
+      ],
+      "element": "air",
+      "startup": [
+        "air"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "The attack gets +2 ATK. If a bomb is attacking, it gets +2 more ATK."
+      ],
+      "memory": null
+    },
+    "backdraft": {
+      "name": "Backdraft",
+      "type": "Zoner Defence Reaction",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [
+        "fire"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 5,
+      "fuse": null,
+      "text": [
+        "Perfect Guard: plant a bomb."
+      ],
+      "memory": null
+    },
+    "updraft": {
+      "name": "Updraft",
+      "type": "Zoner Defence Reaction",
+      "icons": [
+        "air"
+      ],
+      "element": "air",
+      "startup": [
+        "air"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 5,
+      "fuse": null,
+      "text": [
+        "Perfect Guard: one of your bombs loses a counter."
+      ],
+      "memory": null
+    },
+    "gale-strike": {
+      "name": "Gale Strike",
+      "type": "Generic Attack Action",
+      "icons": [
+        "air"
+      ],
+      "element": "air",
+      "startup": [
+        "air",
+        "air"
+      ],
+      "recovery": 0,
+      "atk": 7,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Opening: this attack gets +3 ATK."
+      ],
+      "memory": null
+    },
+    "swoop": {
+      "name": "Swoop",
+      "type": "Rushdown Attack Action",
+      "icons": [
+        "air"
+      ],
+      "element": "air",
+      "startup": [
+        "air"
+      ],
+      "recovery": 0,
+      "atk": 5,
+      "def": 2,
+      "fuse": null,
+      "text": [
+        "On hit: the next attack you declare this turn gets +2 ATK."
+      ],
+      "memory": null
+    },
+    "flyby": {
+      "name": "Flyby",
+      "type": "Rushdown Attack Action",
+      "icons": [
+        "air"
+      ],
+      "element": "air",
+      "startup": [
+        "air",
+        "air"
+      ],
+      "recovery": 1,
+      "atk": 7,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "On connect: you may put a card from your hand face down into your wall."
+      ],
+      "memory": null
+    },
+    "whirl-cut": {
+      "name": "Whirl Cut",
+      "type": "Rushdown Attack Action",
+      "icons": [
+        "air"
+      ],
+      "element": "air",
+      "startup": [
+        "air",
+        "air"
+      ],
+      "recovery": 1,
+      "atk": 7,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "If you declared 2 or more other attacks this turn, this attack gets +4 ATK."
+      ],
+      "memory": null
+    },
+    "freefall": {
+      "name": "Freefall",
+      "type": "Rushdown Attack Action",
+      "icons": [
+        "air"
+      ],
+      "element": "air",
+      "startup": [
+        "air",
+        "air"
+      ],
+      "recovery": 1,
+      "atk": 6,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "If your wall is empty, this attack gets +3 ATK."
+      ],
+      "memory": null
+    },
+    "spiral-rend": {
+      "name": "Spiral Rend",
+      "type": "Rushdown Attack Action",
+      "icons": [
+        "air",
+        "earth"
+      ],
+      "element": "air",
+      "startup": [
+        "air",
+        "air",
+        "air"
+      ],
+      "recovery": 2,
+      "atk": 8,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Guard Crush 2."
+      ],
+      "memory": "◆ Reaction (attack), pitch 1 Air: the attack gets +2 ATK."
+    },
+    "thermal": {
+      "name": "Thermal",
+      "type": "Rushdown Attack Reaction",
+      "icons": [
+        "air"
+      ],
+      "element": "air",
+      "startup": [
+        "air"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "The attack gets +2 ATK and Guard Crush 2."
+      ],
+      "memory": null
+    },
+    "lift-off": {
+      "name": "Lift Off",
+      "type": "Rushdown Instant",
+      "icons": [
+        "air"
+      ],
+      "element": "air",
+      "startup": [],
+      "recovery": 0,
+      "atk": null,
+      "def": 2,
+      "fuse": null,
+      "text": [
+        "Draw a card. The next attack you declare this turn costs 1 less Startup."
+      ],
+      "memory": null
+    },
+    "tailspin": {
+      "name": "Tailspin",
+      "type": "Rushdown Defence Reaction",
+      "icons": [
+        "air"
+      ],
+      "element": "air",
+      "startup": [
+        "air"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Perfect Guard: the first attack you declare next turn gets +2 ATK."
+      ],
+      "memory": null
+    },
+    "iron-strike": {
+      "name": "Iron Strike",
+      "type": "Generic Attack Action",
+      "icons": [
+        "earth"
+      ],
+      "element": "earth",
+      "startup": [
+        "earth",
+        "earth"
+      ],
+      "recovery": 0,
+      "atk": 7,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "After this attack resolves, put it into your Memory instead of your graveyard."
+      ],
+      "memory": null
+    },
+    "hilt-bash": {
+      "name": "Hilt Bash",
+      "type": "Rushdown Attack Action",
+      "icons": [
+        "earth"
+      ],
+      "element": "earth",
+      "startup": [
+        "earth"
+      ],
+      "recovery": 0,
+      "atk": 5,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "On connect: look at the top card of your deck. You may put it on the bottom."
+      ],
+      "memory": null
+    },
+    "twin-edge": {
+      "name": "Twin Edge",
+      "type": "Rushdown Attack Action",
+      "icons": [
+        "earth"
+      ],
+      "element": "earth",
+      "startup": [
+        "earth",
+        "earth"
+      ],
+      "recovery": 0,
+      "atk": 7,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "If this attack is fully blocked, deal 1 damage to the defending fighter."
+      ],
+      "memory": null
+    },
+    "plunge": {
+      "name": "Plunge",
+      "type": "Rushdown Attack Action",
+      "icons": [
+        "earth"
+      ],
+      "element": "earth",
+      "startup": [
+        "earth",
+        "earth"
+      ],
+      "recovery": 1,
+      "atk": 6,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Guard Crush 1. On hit: Rattle 1."
+      ],
+      "memory": null
+    },
+    "full-weight": {
+      "name": "Full Weight",
+      "type": "Rushdown Attack Action",
+      "icons": [
+        "earth"
+      ],
+      "element": "earth",
+      "startup": [
+        "earth",
+        "earth",
+        "earth"
+      ],
+      "recovery": 1,
+      "atk": 8,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "If you have 3 or more cards in your wall, this attack gets +2 ATK."
+      ],
+      "memory": null
+    },
+    "whetstone": {
+      "name": "Whetstone",
+      "type": "Rushdown Instant",
+      "icons": [
+        "earth"
+      ],
+      "element": "earth",
+      "startup": [],
+      "recovery": 0,
+      "atk": null,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "The next attack you declare this turn gets +2 ATK. If it is fully blocked, draw a card."
+      ],
+      "memory": null
+    },
+    "dead-weight": {
+      "name": "Dead Weight",
+      "type": "Generic Reaction",
+      "icons": [
+        "earth"
+      ],
+      "element": "earth",
+      "startup": [
+        "earth"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Counter a non-attack Action. Put up to 2 cards from your graveyard on the bottom of your deck."
+      ],
+      "memory": null
+    },
+    "scabbard-draw": {
+      "name": "Scabbard Draw",
+      "type": "Rushdown Instant",
+      "icons": [
+        "earth"
+      ],
+      "element": "earth",
+      "startup": [
+        "earth"
+      ],
+      "recovery": 1,
+      "atk": null,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Draw 2 cards, then put a card from your hand face down into your wall."
+      ],
+      "memory": null
+    },
+    "ground-brace": {
+      "name": "Ground Brace",
+      "type": "Rushdown Defence Reaction",
+      "icons": [
+        "earth"
+      ],
+      "element": "earth",
+      "startup": [
+        "earth"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Perfect Guard: put a card from your hand face down into your wall."
+      ],
+      "memory": null
+    },
+    "anvil-guard": {
+      "name": "Anvil Guard",
+      "type": "Rushdown Defence Reaction",
+      "icons": [
+        "earth"
+      ],
+      "element": "earth",
+      "startup": [
+        "earth"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 6,
+      "fuse": null,
+      "text": [],
+      "memory": null
+    },
+    "mother-dough": {
+      "name": "Mother Dough",
+      "type": "Midrange Minion",
+      "icons": [
+        "earth"
+      ],
+      "element": "earth",
+      "startup": [
+        "earth",
+        "earth"
+      ],
+      "recovery": 0,
+      "atk": 3,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "While this is in your wall, Rise costs no Memory."
+      ],
+      "memory": null
+    },
+    "crown-loaf": {
+      "name": "Crown Loaf",
+      "type": "Midrange Minion",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [
+        "fire",
+        "fire"
+      ],
+      "recovery": 1,
+      "atk": 3,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Your other minions get +1 ATK."
+      ],
+      "memory": null
+    },
+    "hot-cross-bun": {
+      "name": "Hot Cross Bun",
+      "type": "Midrange Minion",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [
+        "fire",
+        "fire"
+      ],
+      "recovery": 1,
+      "atk": 3,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Its attacks have Guard Crush 1."
+      ],
+      "memory": null
+    },
+    "twist-roll": {
+      "name": "Twist Roll",
+      "type": "Midrange Minion",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [
+        "fire"
+      ],
+      "recovery": 0,
+      "atk": 3,
+      "def": 2,
+      "fuse": null,
+      "text": [
+        "On hit: Prep 1."
+      ],
+      "memory": null
+    },
+    "rye-roll": {
+      "name": "Rye Roll",
+      "type": "Midrange Minion",
+      "icons": [
+        "earth"
+      ],
+      "element": "earth",
+      "startup": [
+        "earth"
+      ],
+      "recovery": 0,
+      "atk": 2,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "When this attacks, gain 1 Mettle."
+      ],
+      "memory": null
+    },
+    "hearth-strike": {
+      "name": "Hearth Strike",
+      "type": "Generic Attack Action",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [
+        "fire",
+        "fire"
+      ],
+      "recovery": 0,
+      "atk": 6,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Momentum: this attack gets +2 ATK."
+      ],
+      "memory": null
+    },
+    "grain-strike": {
+      "name": "Grain Strike",
+      "type": "Generic Attack Action",
+      "icons": [
+        "earth"
+      ],
+      "element": "earth",
+      "startup": [
+        "earth",
+        "earth"
+      ],
+      "recovery": 0,
+      "atk": 7,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "When you play this, put up to 2 cards from your graveyard on the bottom of your deck."
+      ],
+      "memory": null
+    },
+    "knead": {
+      "name": "Knead",
+      "type": "Midrange Attack Action",
+      "icons": [
+        "earth"
+      ],
+      "element": "earth",
+      "startup": [
+        "earth"
+      ],
+      "recovery": 0,
+      "atk": 4,
+      "def": 2,
+      "fuse": null,
+      "text": [
+        "When you play this, Prep 1. On hit: Teleport."
+      ],
+      "memory": null
+    },
+    "rolling-pin": {
+      "name": "Rolling Pin",
+      "type": "Midrange Attack Action",
+      "icons": [
+        "earth"
+      ],
+      "element": "earth",
+      "startup": [
+        "earth",
+        "earth"
+      ],
+      "recovery": 1,
+      "atk": 6,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "This attack gets +1 ATK for each of your minions (max +3)."
+      ],
+      "memory": null
+    },
+    "twice-baked": {
+      "name": "Twice-Baked",
+      "type": "Midrange Attack Action",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [
+        "fire"
+      ],
+      "recovery": 0,
+      "atk": 5,
+      "def": 2,
+      "fuse": null,
+      "text": [
+        "On hit: stand each of your minions."
+      ],
+      "memory": null
+    },
+    "bakers-dozen": {
+      "name": "Baker's Dozen",
+      "type": "Midrange Attack Action",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [
+        "fire",
+        "fire",
+        "fire"
+      ],
+      "recovery": 2,
+      "atk": 8,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Guard Crush 2. On hit: you may Rise one more time this turn."
+      ],
+      "memory": null
+    },
+    "bench-rest": {
+      "name": "Bench Rest",
+      "type": "Midrange Instant",
+      "icons": [
+        "earth"
+      ],
+      "element": "earth",
+      "startup": [],
+      "recovery": 0,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Put a minion from your hand into an empty wall slot, rested."
+      ],
+      "memory": null
+    },
+    "preheat": {
+      "name": "Preheat",
+      "type": "Midrange Instant",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [],
+      "recovery": 0,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "This turn, you may Rise one more time."
+      ],
+      "memory": null
+    },
+    "batch-prep": {
+      "name": "Batch Prep",
+      "type": "Midrange Action",
+      "icons": [
+        "earth"
+      ],
+      "element": "earth",
+      "startup": [],
+      "recovery": 0,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Look at the top 3 cards of your deck. Put any of them into your graveyard and the rest back in any order."
+      ],
+      "memory": null
+    },
+    "yeast": {
+      "name": "Yeast",
+      "type": "Midrange Instant",
+      "icons": [
+        "earth"
+      ],
+      "element": "earth",
+      "startup": [],
+      "recovery": 0,
+      "atk": null,
+      "def": 2,
+      "fuse": null,
+      "text": [
+        "Bank 1."
+      ],
+      "memory": "◆ Static: in your End step, one minion of your choice doesn't go Stale."
+    },
+    "sift": {
+      "name": "Sift",
+      "type": "Midrange Instant",
+      "icons": [
+        "earth"
+      ],
+      "element": "earth",
+      "startup": [],
+      "recovery": 0,
+      "atk": null,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Prep 1, then draw a card."
+      ],
+      "memory": null
+    },
+    "oven-mitt": {
+      "name": "Oven Mitt",
+      "type": "Midrange Defence Reaction",
+      "icons": [
+        "fire"
+      ],
+      "element": "fire",
+      "startup": [
+        "fire"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 5,
+      "fuse": null,
+      "text": [
+        "Perfect Guard: Prep 1."
+      ],
+      "memory": null
+    },
+    "hard-crust": {
+      "name": "Hard Crust",
+      "type": "Midrange Defence Reaction",
+      "icons": [
+        "earth"
+      ],
+      "element": "earth",
+      "startup": [
+        "earth"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Perfect Guard: put a minion card from your graveyard into your hand."
+      ],
+      "memory": null
+    },
+    "shock-strike": {
+      "name": "Shock Strike",
+      "type": "Generic Attack Action",
+      "icons": [
+        "plasma"
+      ],
+      "element": "plasma",
+      "startup": [
+        "plasma",
+        "plasma"
+      ],
+      "recovery": 0,
+      "atk": 7,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Reactions the opponent plays in response to this attack cost 1 more Startup."
+      ],
+      "memory": null
+    },
+    "static-cling": {
+      "name": "Static Cling",
+      "type": "Grappler Attack Action",
+      "icons": [
+        "plasma"
+      ],
+      "element": "plasma",
+      "startup": [
+        "plasma"
+      ],
+      "recovery": 0,
+      "atk": 5,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "On hit: the next Grab you play this turn costs 1 less Startup (minimum 1)."
+      ],
+      "memory": null
+    },
+    "polar-palm": {
+      "name": "Polar Palm",
+      "type": "Grappler Attack Action",
+      "icons": [
+        "plasma"
+      ],
+      "element": "plasma",
+      "startup": [
+        "plasma",
+        "plasma"
+      ],
+      "recovery": 1,
+      "atk": 6,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Guard Crush 1. On connect: look at the opponent's hand."
+      ],
+      "memory": null
+    },
+    "breaker-lariat": {
+      "name": "Breaker Lariat",
+      "type": "Grappler Attack Action",
+      "icons": [
+        "plasma"
+      ],
+      "element": "plasma",
+      "startup": [
+        "plasma",
+        "plasma"
+      ],
+      "recovery": 1,
+      "atk": 8,
+      "def": 3,
+      "fuse": null,
+      "text": [],
+      "memory": "◆ Reaction, pitch 1 Plasma: Arc."
+    },
+    "coil-slam": {
+      "name": "Coil Slam",
+      "type": "Grappler Action",
+      "icons": [
+        "plasma"
+      ],
+      "element": "plasma",
+      "startup": [
+        "plasma",
+        "plasma"
+      ],
+      "recovery": 1,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Grab 3. If this deals damage, Bank 1."
+      ],
+      "memory": null
+    },
+    "magnetar-drop": {
+      "name": "Magnetar Drop",
+      "type": "Grappler Action",
+      "icons": [
+        "plasma"
+      ],
+      "element": "plasma",
+      "startup": [
+        "plasma",
+        "plasma",
+        "plasma"
+      ],
+      "recovery": 2,
+      "atk": null,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Grab 6."
+      ],
+      "memory": null
+    },
+    "surge-breaker": {
+      "name": "Surge Breaker",
+      "type": "Grappler Reaction",
+      "icons": [
+        "plasma",
+        "water"
+      ],
+      "element": "plasma",
+      "startup": [
+        "plasma"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Arc. Swap 1."
+      ],
+      "memory": null
+    },
+    "faraday-guard": {
+      "name": "Faraday Guard",
+      "type": "Grappler Defence Reaction",
+      "icons": [
+        "plasma"
+      ],
+      "element": "plasma",
+      "startup": [
+        "plasma"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 5,
+      "fuse": null,
+      "text": [
+        "Perfect Guard: the attacking fighter can't stand this turn."
+      ],
+      "memory": null
+    },
+    "charge-field": {
+      "name": "Charge Field",
+      "type": "Grappler Instant",
+      "icons": [
+        "plasma"
+      ],
+      "element": "plasma",
+      "startup": [],
+      "recovery": 0,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "The next Grab you play this turn deals 2 more damage."
+      ],
+      "memory": null
+    },
+    "charge-cycle": {
+      "name": "Charge Cycle",
+      "type": "Grappler Instant",
+      "icons": [
+        "plasma"
+      ],
+      "element": "plasma",
+      "startup": [],
+      "recovery": 0,
+      "atk": null,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Draw a card, then Bank 1."
+      ],
+      "memory": null
+    },
+    "rip-current": {
+      "name": "Rip Current",
+      "type": "Grappler Attack Action",
+      "icons": [
+        "water"
+      ],
+      "element": "water",
+      "startup": [
+        "water"
+      ],
+      "recovery": 0,
+      "atk": 5,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Flowing: this attack gets +2 ATK."
+      ],
+      "memory": null
+    },
+    "riptide-hold": {
+      "name": "Riptide Hold",
+      "type": "Grappler Attack Action",
+      "icons": [
+        "water"
+      ],
+      "element": "water",
+      "startup": [
+        "water",
+        "water"
+      ],
+      "recovery": 0,
+      "atk": 7,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Grip: Recall 1."
+      ],
+      "memory": null
+    },
+    "breakwater": {
+      "name": "Breakwater",
+      "type": "Grappler Attack Action",
+      "icons": [
+        "water"
+      ],
+      "element": "water",
+      "startup": [
+        "water",
+        "water"
+      ],
+      "recovery": 1,
+      "atk": 8,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "If this attack is fully blocked, Bank 1."
+      ],
+      "memory": null
+    },
+    "whirlpool-throw": {
+      "name": "Whirlpool Throw",
+      "type": "Grappler Action",
+      "icons": [
+        "water"
+      ],
+      "element": "water",
+      "startup": [
+        "water",
+        "water"
+      ],
+      "recovery": 1,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Grab 3. If this deals damage, draw a card."
+      ],
+      "memory": null
+    },
+    "deluge-drop": {
+      "name": "Deluge Drop",
+      "type": "Grappler Action",
+      "icons": [
+        "water"
+      ],
+      "element": "water",
+      "startup": [
+        "water",
+        "water",
+        "water"
+      ],
+      "recovery": 2,
+      "atk": null,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Grab 6."
+      ],
+      "memory": "◆ Instant, pitch 1 Water: draw a card."
+    },
+    "low-tide": {
+      "name": "Low Tide",
+      "type": "Grappler Defence Reaction",
+      "icons": [
+        "water"
+      ],
+      "element": "water",
+      "startup": [
+        "water"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 5,
+      "fuse": null,
+      "text": [
+        "Perfect Guard: Swap 1."
+      ],
+      "memory": null
+    },
+    "tidewall": {
+      "name": "Tidewall",
+      "type": "Grappler Defence Reaction",
+      "icons": [
+        "water"
+      ],
+      "element": "water",
+      "startup": [
+        "water"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 5,
+      "fuse": null,
+      "text": [
+        "Flowing: this card gets +2 DEF."
+      ],
+      "memory": null
+    },
+    "drag-under": {
+      "name": "Drag Under",
+      "type": "Grappler Attack Reaction",
+      "icons": [
+        "water"
+      ],
+      "element": "water",
+      "startup": [
+        "water"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "The attack gets +2 ATK. Grip: Recall 1."
+      ],
+      "memory": null
+    },
+    "slack-water": {
+      "name": "Slack Water",
+      "type": "Grappler Instant",
+      "icons": [
+        "water"
+      ],
+      "element": "water",
+      "startup": [],
+      "recovery": 0,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Swap 2."
+      ],
+      "memory": null
+    },
+    "null-bolt": {
+      "name": "Null Bolt",
+      "type": "Zoner Attack Action",
+      "icons": [
+        "void"
+      ],
+      "element": "void",
+      "startup": [
+        "void",
+        "void"
+      ],
+      "recovery": 1,
+      "atk": 6,
+      "def": 1,
+      "fuse": null,
+      "text": [
+        "Sprung: this costs 1 less Startup, and Null. On connect: Place 1. On hit: Teleport."
+      ],
+      "memory": null
+    },
+    "ion-probe": {
+      "name": "Ion Probe",
+      "type": "Zoner Attack Action",
+      "icons": [
+        "plasma"
+      ],
+      "element": "plasma",
+      "startup": [
+        "plasma",
+        "plasma"
+      ],
+      "recovery": 0,
+      "atk": 6,
+      "def": 1,
+      "fuse": null,
+      "text": [
+        "Sprung: this costs 1 less Startup. On connect: Place 1. On hit: draw a card, then Teleport."
+      ],
+      "memory": null
+    },
+    "gravity-well": {
+      "name": "Gravity Well",
+      "type": "Zoner Attack Action",
+      "icons": [
+        "void"
+      ],
+      "element": "void",
+      "startup": [
+        "void",
+        "void"
+      ],
+      "recovery": 0,
+      "atk": 6,
+      "def": 1,
+      "fuse": null,
+      "text": [
+        "Sprung: this costs 1 less Startup, and Rattle 1. On connect: Place 1. On hit: Teleport."
+      ],
+      "memory": null
+    },
+    "charged-orb": {
+      "name": "Charged Orb",
+      "type": "Zoner Attack Action",
+      "icons": [
+        "plasma"
+      ],
+      "element": "plasma",
+      "startup": [
+        "plasma",
+        "plasma"
+      ],
+      "recovery": 0,
+      "atk": 6,
+      "def": 1,
+      "fuse": null,
+      "text": [
+        "Sprung: this costs 1 less Startup, and this attack gets +2 ATK. On connect: Place 1. On hit: Teleport."
+      ],
+      "memory": null
+    },
+    "tesla-barrage": {
+      "name": "Tesla Barrage",
+      "type": "Zoner Attack Action",
+      "icons": [
+        "plasma"
+      ],
+      "element": "plasma",
+      "startup": [
+        "plasma",
+        "plasma",
+        "plasma"
+      ],
+      "recovery": 1,
+      "atk": 7,
+      "def": 1,
+      "fuse": null,
+      "text": [
+        "Sprung: this costs 1 less Startup. On connect: Place 1. On hit: draw 2 cards, then Teleport."
+      ],
+      "memory": null
+    },
+    "singularity": {
+      "name": "Singularity",
+      "type": "Zoner Attack Action",
+      "icons": [
+        "void"
+      ],
+      "element": "void",
+      "startup": [
+        "void",
+        "void",
+        "void"
+      ],
+      "recovery": 2,
+      "atk": 8,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Sprung: this costs 1 less Startup. On connect: Place 1. On hit: Teleport."
+      ],
+      "memory": "◆ Reaction (defence), pitch 1 Void: Null."
+    },
+    "dark-current": {
+      "name": "Dark Current",
+      "type": "Generic Attack Action",
+      "icons": [
+        "void",
+        "plasma"
+      ],
+      "element": "void",
+      "startup": [
+        "void",
+        "plasma"
+      ],
+      "recovery": 1,
+      "atk": 6,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Barren: this attack gets +2 ATK. On hit: Null."
+      ],
+      "memory": null
+    },
+    "autoload": {
+      "name": "Autoload",
+      "type": "Zoner Instant",
+      "icons": [
+        "plasma"
+      ],
+      "element": "plasma",
+      "startup": [
+        "plasma"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 2,
+      "fuse": null,
+      "text": [
+        "Draw a card."
+      ],
+      "memory": "◆ Static: whenever you play a card from your wall, draw a card."
+    },
+    "cold-storage": {
+      "name": "Cold Storage",
+      "type": "Zoner Instant",
+      "icons": [
+        "void"
+      ],
+      "element": "void",
+      "startup": [],
+      "recovery": 0,
+      "atk": null,
+      "def": 2,
+      "fuse": null,
+      "text": [
+        "Put a card from your hand into your Memory."
+      ],
+      "memory": "◆ Static: your Chain Links cost no Memory."
+    },
+    "heavy-payload": {
+      "name": "Heavy Payload",
+      "type": "Zoner Instant",
+      "icons": [
+        "void"
+      ],
+      "element": "void",
+      "startup": [],
+      "recovery": 0,
+      "atk": null,
+      "def": 2,
+      "fuse": null,
+      "text": [
+        "The next attack you declare this turn gets +2 ATK."
+      ],
+      "memory": "◆ Static: attacks you play from your wall get +2 ATK."
+    },
+    "queue-up": {
+      "name": "Queue Up",
+      "type": "Zoner Instant",
+      "icons": [
+        "plasma"
+      ],
+      "element": "plasma",
+      "startup": [
+        "plasma"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 2,
+      "fuse": null,
+      "text": [
+        "Draw a card, then Place 2."
+      ],
+      "memory": "◆ Static: whenever you Chain Link, Place 1."
+    },
+    "capacitor": {
+      "name": "Capacitor",
+      "type": "Zoner Defence Reaction",
+      "icons": [
+        "plasma"
+      ],
+      "element": "plasma",
+      "startup": [
+        "plasma"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Reload 1. Sprung: draw a card."
+      ],
+      "memory": "◆ Static: whenever you play a card from your wall, deal 1 damage to the opposing fighter."
+    },
+    "static-field": {
+      "name": "Static Field",
+      "type": "Zoner Defence Reaction",
+      "icons": [
+        "plasma"
+      ],
+      "element": "plasma",
+      "startup": [],
+      "recovery": 0,
+      "atk": null,
+      "def": 2,
+      "fuse": null,
+      "text": [
+        "Reload 2. Sprung: the attacking fighter can't stand this turn."
+      ],
+      "memory": "◆ Static: attacks you play from your wall have Guard Crush 2."
+    },
+    "bookmark": {
+      "name": "Bookmark",
+      "type": "Zoner Instant",
+      "icons": [
+        "plasma"
+      ],
+      "element": "plasma",
+      "startup": [
+        "plasma",
+        "plasma"
+      ],
+      "recovery": 2,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [
+        "Play this only on your turn. Draw cards until you have as many cards in hand as your Grasp."
+      ],
+      "memory": null
+    },
+    "afterimage": {
+      "name": "Afterimage",
+      "type": "Generic Defence Reaction",
+      "icons": [
+        "void"
+      ],
+      "element": "void",
+      "startup": [
+        "void"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 4,
+      "fuse": null,
+      "text": [],
+      "memory": "◆ Reaction (defence): Parry."
+    },
+    "feedback": {
+      "name": "Feedback",
+      "type": "Zoner Defence Reaction",
+      "icons": [
+        "plasma"
+      ],
+      "element": "plasma",
+      "startup": [
+        "plasma"
+      ],
+      "recovery": 0,
+      "atk": null,
+      "def": 5,
+      "fuse": null,
+      "text": [
+        "Sprung: deal 1 damage to the attacking fighter."
+      ],
+      "memory": null
+    },
+    "short-circuit": {
+      "name": "Short Circuit",
+      "type": "Generic Reaction",
+      "icons": [
+        "plasma",
+        "void"
+      ],
+      "element": "plasma",
+      "startup": [],
+      "recovery": 0,
+      "atk": null,
+      "def": 3,
+      "fuse": null,
+      "text": [
+        "Arc."
+      ],
+      "memory": "◆ Reaction, pitch 1 Plasma: Arc."
+    }
+  }
+}

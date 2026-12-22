@@ -1,0 +1,131 @@
+---
+import Heading from "@/components/Typography/Heading.astro";
+import Paragraph from "@/components/Typography/Paragraph.astro";
+import { ASKED, TEACHING } from "@/data/game.ts";
+
+/** What people ask before a first game, and help for whoever runs it. */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+---
+
+{
+  render && (
+    <div class="ask-main_wrap">
+      <div class="ask-main_column">
+        <div class="ask-main_intro" data-reveal="single">
+          <Heading tag="h2">Stop me if you're lost.</Heading>
+          <Paragraph maxWidth={46}>
+            If something didn't make sense, that's my explanation, not you.
+            Here's what I'd ask first.
+          </Paragraph>
+        </div>
+        <div class="ask-main_list">
+          {ASKED.map((item) => (
+            <details class="ask-main_item" name="ask">
+              <summary class="ask-main_question">{item.q}</summary>
+              <p class="ask-main_answer">{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+      <aside class="ask-main_teach">
+        <h3 class="ask-main_teach-title">Teaching a friend?</h3>
+        <ul>
+          {TEACHING.map((tip) => (
+            <li>{tip}</li>
+          ))}
+        </ul>
+      </aside>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .ask-main_wrap {
+      width: 100%;
+      display: grid;
+      gap: var(--space-7) var(--space-8);
+      align-items: start;
+      @media (width >= 64rem) {
+        grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      }
+
+      .ask-main_column,
+      .ask-main_intro {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-5);
+      }
+      .ask-main_intro p {
+        color: var(--text-2);
+      }
+      .ask-main_item {
+        border-bottom: var(--border-width) solid var(--border);
+        &[open] {
+          border-bottom-color: var(--heading-accent);
+          .ask-main_question::after {
+            rotate: 45deg;
+          }
+        }
+      }
+      .ask-main_question {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1rem;
+        padding-block: 1.125rem;
+        font-family: var(--display-family);
+        font-size: 1.75rem;
+        line-height: 1.2;
+        list-style: none;
+        cursor: pointer;
+        &::-webkit-details-marker {
+          display: none;
+        }
+        &::after {
+          content: "+" / "";
+          flex: none;
+          line-height: 1;
+          transition: rotate var(--dur-base) var(--ease-temper);
+        }
+      }
+      .ask-main_answer {
+        max-width: 60ch;
+        padding-bottom: 1.5rem;
+        line-height: 1.6;
+        color: var(--text-2);
+      }
+
+      .ask-main_teach {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        padding: var(--space-5);
+        border: 0.1875rem solid var(--rule-100);
+        border-radius: 0.875rem;
+        background-color: var(--background-3);
+        box-shadow: var(--shadow-card);
+        ul {
+          display: flex;
+          flex-direction: column;
+        }
+        li {
+          padding-block: 0.875rem;
+          border-top: var(--border-width) solid var(--border);
+          line-height: 1.6;
+          color: var(--text-2);
+        }
+      }
+      .ask-main_teach-title {
+        font-family: var(--display-family);
+        font-size: 2rem;
+        line-height: 1.1;
+      }
+    }
+  }
+</style>

@@ -1,5 +1,6 @@
 /**
- * Copy for the home page.
+ * Copy for the studio page, and the links shared by every page. The home
+ * page's own copy is in game.ts.
  *
  * `[FILL: …]` markers stand in for values that aren't settled yet (prices,
  * timelines, dates). They are meant to stay visible on the page until they
@@ -12,23 +13,27 @@ export const AVAILABILITY = "Taking projects for [FILL: month]";
 /** Where an external booking link would point, once there is one. */
 export const BOOKING_URL = "[FILL booking link]";
 
-/** The studio's email, shown in the footer. */
-export const EMAIL = "hello@temper.com";
-
-/** The playable Muscle Memories web app, linked from the nav. */
-export const GAME_URL = "https://tempermettle.github.io/muscle-memories-web/";
+/**
+ * The studio's email. While it's empty the footer leaves it out, and the
+ * contact form says it isn't connected instead of pretending to send.
+ */
+export const EMAIL = "";
 
 export const NAV_LINKS = [
-  { label: "Work", href: "/#work" },
-  { label: "Services", href: "/#services" },
-  { label: "About", href: "/#about" },
-  { label: "Pricing", href: "/#pricing" },
+  { label: "How it plays", href: "/#game" },
+  { label: "Heroes", href: "/#heroes" },
+  { label: "Formats", href: "/formats/" },
+  { label: "Timeline", href: "/#timeline" },
+  { label: "Other work", href: "/#work" },
+  { label: "Studio", href: "/studio/" },
 ] as const;
 
+/** Profiles. One without a real address yet is left off the page. */
 export const SOCIAL_LINKS = [
-  { label: "Instagram", href: "#" },
-  { label: "LinkedIn", href: "#" },
-] as const;
+  { label: "GitHub", href: "https://github.com/tempermettle" },
+  { label: "Instagram", href: "" },
+  { label: "LinkedIn", href: "" },
+].filter((link) => link.href);
 
 /**
  * The one testimonial slot. The section renders only when `quote` holds a
@@ -40,46 +45,6 @@ export const TESTIMONIAL = {
   business: "[FILL: business]",
   city: "[FILL: city]",
 };
-
-/** Selected work. Every card links to the NAT case study for now. */
-export const PROJECTS = [
-  {
-    href: "/work/network-of-applied-technologies/",
-    title: "NAT · Network of Applied Technologies",
-    client: "Network of Applied Technologies",
-    desc: "A multi-route prototype and component library for a community-first tech organization, with the decisions written down, including the ones that didn't hold.",
-  },
-  {
-    href: "/work/network-of-applied-technologies/",
-    title: "Electronic North",
-    client: "Electronic North",
-    desc: "Identity and website for an electronic music project. Type, palette, and a site that gets people to the next show.",
-  },
-  {
-    href: "/work/network-of-applied-technologies/",
-    title: "Evaluation Capacity Network",
-    client: "Evaluation Capacity Network",
-    desc: "Brand and website for a research network. Clear structure for a lot of material, built so the team could keep it current.",
-  },
-  {
-    href: "/work/network-of-applied-technologies/",
-    title: "Muscle Memories",
-    client: "Muscle Memories",
-    desc: "A card game I design in my own time. Seventeen rules revisions and counting. Here as evidence of how I test and cut.",
-  },
-  {
-    href: "/work/network-of-applied-technologies/",
-    title: "World Anvil MCP",
-    client: "World Anvil MCP",
-    desc: "An experiment connecting a worldbuilding tool to an AI assistant. Built to learn the shape of the problem.",
-  },
-  {
-    href: "/work/network-of-applied-technologies/",
-    title: "Strudel MCP",
-    client: "Strudel MCP",
-    desc: "A second experiment, this time with live-coded music. Same reason.",
-  },
-] as const;
 
 /** Four problems, and the fix for each. */
 export const PROBLEMS = [

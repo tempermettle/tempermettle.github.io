@@ -1,0 +1,57 @@
+---
+import Layout from "@/layouts/BaseLayout.astro";
+import Section from "@/components/Wrapper/Section.astro";
+import ContentWrapper from "@/components/Wrapper/ContentWrapper.astro";
+import Heading from "@/components/Typography/Heading.astro";
+import Paragraph from "@/components/Typography/Paragraph.astro";
+import Button from "@/components/Button.astro";
+import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
+import ContentPrintMain from "@/components/Content/ContentPrintMain.astro";
+import { GAME_URL } from "@/data/game.ts";
+---
+
+<Layout
+  title="Print and play Muscle Memories"
+  description="Seven Muscle Memories decks to print at home. Pick two heroes, cut the cards, and play across a table."
+>
+  {/* Masthead */}
+  <Section paddingTop="navoverlap" paddingBottom="small">
+    <ContentWrapper>
+      <Heading tag="h1" variant="display" maxWidth={20}>
+        Print two decks. Sit down. Fight.
+      </Heading>
+      <Paragraph variant="large" maxWidth={48}>
+        Each hero is one free PDF with their cards, the rules on a page, and
+        how they like to play.
+      </Paragraph>
+    </ContentWrapper>
+  </Section>
+
+  {/* The decks, and what to do with them */}
+  <Section paddingTop="none">
+    <ContentPrintMain />
+  </Section>
+
+  {/* Nobody around */}
+  <Section paddingTop="none" paddingBottom="large">
+    <ContentWrapper data-reveal="single">
+      <Heading tag="h2" maxWidth={22}>Nobody around tonight?</Heading>
+      <Paragraph maxWidth={48}>
+        Learn the rules in the browser and practise on the bots. Same heroes,
+        same cards, so you'll be ready when someone sits down.
+      </Paragraph>
+      <ButtonWrapper>
+        <Button
+          element="link"
+          href={GAME_URL}
+          target="_blank"
+          rel="noopener"
+          emphasis="secondary"
+          class="lg"
+        >
+          Play in a browser
+        </Button>
+      </ButtonWrapper>
+    </ContentWrapper>
+  </Section>
+</Layout>

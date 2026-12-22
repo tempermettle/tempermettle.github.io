@@ -1,6 +1,6 @@
 ---
 import { EMAIL, NAV_LINKS, SOCIAL_LINKS } from "@/data/home.ts";
-import LogoPane from "@/components/Brand/LogoPane.astro";
+import LogoPlate from "@/components/Brand/LogoPlate.astro";
 import { SITE_NAME } from "@/consts.ts";
 
 interface Props {
@@ -17,7 +17,7 @@ const { render = true } = Astro.props;
         <div class="footer_top">
           <div class="footer_brand">
             <a class="footer_logo" href="/" aria-label={SITE_NAME}>
-              <LogoPane />
+              <LogoPlate />
               <span class="footer_wordmark">{SITE_NAME}</span>
             </a>
             <p class="footer_line">Temper · Alberta</p>
@@ -32,11 +32,13 @@ const { render = true } = Astro.props;
                   </a>
                 </li>
               ))}
-              <li>
-                <a class="footer_link" href={`mailto:${EMAIL}`}>
-                  {EMAIL}
-                </a>
-              </li>
+              {EMAIL && (
+                <li>
+                  <a class="footer_link" href={`mailto:${EMAIL}`}>
+                    {EMAIL}
+                  </a>
+                </li>
+              )}
               {SOCIAL_LINKS.map((link) => (
                 <li>
                   <a class="footer_link" href={link.href}>
@@ -75,11 +77,12 @@ const { render = true } = Astro.props;
     .footer_brand {
       display: flex;
       flex-direction: column;
-      gap: var(--space-1);
+      gap: var(--space-2);
     }
     .footer_wordmark {
       font-family: var(--display-family);
-      font-size: 1rem;
+      font-size: 2.25rem;
+      line-height: 1;
       letter-spacing: var(--letter-spacing-heading);
     }
     .footer_line {
@@ -90,8 +93,7 @@ const { render = true } = Astro.props;
     .footer_wrap {
       display: flex;
       justify-content: center;
-      /* Deep water under the last line, the way the design leaves the page. */
-      padding-block: 2rem calc(2rem + clamp(6rem, 16vh, 10rem) / 2);
+      padding-block: var(--space-7) var(--space-6);
       padding-inline: var(--site-margin);
       color: var(--text);
       border-top: var(--border-width) solid var(--border);
@@ -115,10 +117,8 @@ const { render = true } = Astro.props;
 
     .footer_logo {
       transition: opacity var(--hover-duration) var(--hover-ease);
-      /* Present, but contained: the window stays clear of the lines below. */
-      .logo-pane {
-        width: 2.75rem;
-        height: 2.75rem;
+      .logo-plate {
+        height: 3.75rem;
         pointer-events: none;
       }
       @media (hover: hover) {
@@ -135,8 +135,6 @@ const { render = true } = Astro.props;
       gap: 1.5rem;
       font-size: var(--text-small);
       font-weight: var(--primary-regular);
-      letter-spacing: var(--letter-spacing-label-sm);
-      text-transform: uppercase;
     }
 
     .footer_link {
@@ -157,9 +155,6 @@ const { render = true } = Astro.props;
 
     .footer_copyright {
       color: var(--text-2);
-      letter-spacing: var(--letter-spacing-label-sm);
-      text-transform: uppercase;
-      text-align: right;
     }
   }
 </style>

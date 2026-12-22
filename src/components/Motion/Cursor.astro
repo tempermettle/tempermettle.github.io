@@ -55,8 +55,8 @@ const GLYPHS = {
       width: 0.75rem;
       height: 0.75rem;
       border-radius: var(--radius-round);
-      background-color: var(--bone-100);
-      /* Difference keeps the dot legible on bone and on charcoal alike. */
+      background-color: var(--paper-100);
+      /* Difference keeps the dot legible on paper and on ink alike. */
       mix-blend-mode: difference;
       pointer-events: none;
       z-index: 2000;
@@ -77,8 +77,8 @@ const GLYPHS = {
       width: 4.5rem;
       height: 4.5rem;
       border-radius: var(--radius-round);
-      background-color: var(--ember-500);
-      color: var(--bone-100);
+      background-color: var(--blue-500);
+      color: var(--paper-100);
       text-align: center;
       pointer-events: none;
       z-index: 1500;
@@ -217,7 +217,7 @@ const GLYPHS = {
       // Over a control the dot opens into a ring rather than covering it.
       dot.style.backgroundColor = hollow && !down ? "transparent" : "";
       dot.style.border =
-        hollow && !down ? "1px solid var(--bone-100)" : "0";
+        hollow && !down ? "1px solid var(--paper-100)" : "0";
       // The badge says what the dot would otherwise be sitting on top of.
       dot.style.opacity = detail ? "0" : "1";
 

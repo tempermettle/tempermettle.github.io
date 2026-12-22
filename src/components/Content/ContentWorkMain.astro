@@ -1,0 +1,65 @@
+---
+import { getCollection } from "astro:content";
+import Heading from "@/components/Typography/Heading.astro";
+import WorkCard from "@/components/Item/WorkCard.astro";
+
+/** The client work, straight from the case studies themselves. */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+const entries = (await getCollection("work")).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const GLYPHS = ["nodes", "wave", "frame"];
+---
+
+{
+  render && (
+    <div class="work-main_wrap">
+      <Heading tag="h2" maxWidth={24} data-reveal="single">
+        Every business has a front <em>window</em>. Yours just happens to open
+        in a browser.
+      </Heading>
+      <ul class="work-main_grid">
+        {entries.map((entry, index) => (
+          <li data-reveal="row">
+            <WorkCard
+              href={`/work/${entry.id}/`}
+              cover={entry.data.cover}
+              title={entry.data.headline ?? entry.data.title}
+              client={entry.data.client}
+              desc={entry.data.summary}
+              element={entry.data.element}
+              glyph={GLYPHS[index]}
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .work-main_wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-7);
+
+      .work-main_grid {
+        display: grid;
+        gap: var(--site-gutter);
+        @media (width >= 48rem) {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        @media (width >= 64rem) {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+    }
+  }
+</style>

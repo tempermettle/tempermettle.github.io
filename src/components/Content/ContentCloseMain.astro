@@ -1,0 +1,118 @@
+---
+import Heading from "@/components/Typography/Heading.astro";
+import Paragraph from "@/components/Typography/Paragraph.astro";
+import Button from "@/components/Button.astro";
+import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
+import { GAME_URL, PRINT_URL } from "@/data/game.ts";
+
+/**
+ * The last word on the home page, said the way the game says it: the banner
+ * that crosses the table when it's your go.
+ */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+---
+
+{
+  render && (
+    <div class="close-main_wrap">
+      <Heading tag="h2" variant="inherit" class="close-main_title">
+        <span>Your turn</span>
+      </Heading>
+      <Paragraph variant="large" maxWidth={40}>
+        Print two decks and find someone to sit across from. On your own
+        tonight? The browser version has lessons and three bots.
+      </Paragraph>
+      <ButtonWrapper>
+        <Button element="link" href={PRINT_URL} class="lg">
+          Print and play
+        </Button>
+        <Button
+          element="link"
+          href={GAME_URL}
+          target="_blank"
+          rel="noopener"
+          emphasis="secondary"
+          class="lg"
+        >
+          Play in a browser
+        </Button>
+      </ButtonWrapper>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .close-main_wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-6);
+      text-align: center;
+
+      .close-main_title {
+        width: 100vw;
+        margin-inline: calc(50% - 50vw);
+        padding-block: clamp(1.75rem, 4vw, 3.5rem);
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--blue-500) 18%,
+          var(--blue-500) 82%,
+          transparent
+        );
+        font-size: clamp(4rem, 12vw, 10rem);
+        line-height: 0.95;
+        letter-spacing: -0.02em;
+        color: var(--paper-100);
+        &::before,
+        &::after {
+          content: none;
+        }
+        span {
+          display: block;
+        }
+      }
+      p {
+        color: var(--text-2);
+        line-height: var(--line-height-large);
+      }
+      .button-wrapper {
+        justify-content: center;
+      }
+
+      &[data-waiting] .close-main_title {
+        opacity: 0;
+        transform: scaleX(0.6);
+      }
+      .close-main_title {
+        transition:
+          transform 520ms cubic-bezier(0.2, 0.7, 0.2, 1),
+          opacity 320ms ease;
+      }
+    }
+  }
+</style>
+
+<script>
+  import { reduced } from "@/scripts/motion.ts";
+
+  const wrap = document.querySelector<HTMLElement>(".close-main_wrap");
+  if (wrap && !reduced()) {
+    wrap.setAttribute("data-waiting", "");
+    new IntersectionObserver(
+      ([entry], observer) => {
+        if (!entry.isIntersecting) return;
+        wrap.removeAttribute("data-waiting");
+        observer.disconnect();
+      },
+      { threshold: 0.3 },
+    ).observe(wrap);
+  }
+</script>

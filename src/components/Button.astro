@@ -172,7 +172,7 @@ const named = {
 
 <style is:global>
   @layer components {
-    /* Buttons speak in the spaced-caps label voice, at three struck sizes. */
+    /* The game's own buttons: a blue pill to act, a paper tile beside it. */
     .button_wrap {
       display: inline-flex;
       justify-content: center;
@@ -186,10 +186,10 @@ const named = {
       border-radius: var(--button-radius);
       font-family: var(--body-family);
       font-size: var(--text-small);
-      font-weight: var(--primary-regular);
-      letter-spacing: var(--letter-spacing-label-sm);
-      text-transform: uppercase;
+      font-weight: var(--primary-bold);
+      letter-spacing: 0.02em;
       line-height: 1;
+      box-shadow: var(--shadow-lift);
       white-space: nowrap;
       text-decoration: none;
       text-align: center;
@@ -211,13 +211,13 @@ const named = {
         box-shadow: var(--shadow-inset);
       }
       &:not(.secondary):not(.link):active:not(:disabled) {
-        background-color: var(--ember-700);
+        background-color: var(--blue-700);
       }
-      /* The hero pair stands taller; the nav's sits inside the pill. */
+      /* The hero pair stands taller; the nav's sits inside the bar. */
       &.lg {
         height: 3rem;
-        padding: 0 2rem;
-        font-size: 1rem;
+        padding: 0 1.75rem;
+        font-size: 0.9375rem;
       }
       &.sm {
         height: 2rem;
@@ -231,6 +231,11 @@ const named = {
         --button-background-hover: var(--button-2-background-hover);
         --button-text-hover: var(--button-2-text-hover);
         --button-border-hover: var(--button-2-border-hover);
+
+        padding-inline: 1.125rem;
+        border-radius: var(--radius-small);
+        box-shadow: none;
+        font-weight: var(--primary-regular);
       }
       &.link {
         --button-background: transparent;
@@ -245,6 +250,7 @@ const named = {
         border: 0;
         border-bottom: var(--border-width) solid var(--button-border);
         border-radius: 0;
+        box-shadow: none;
         background-image: linear-gradient(
           var(--link-border-hover),
           var(--link-border-hover)

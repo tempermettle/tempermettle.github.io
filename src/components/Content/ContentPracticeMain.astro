@@ -1,0 +1,467 @@
+---
+import Heading from "@/components/Typography/Heading.astro";
+import Paragraph from "@/components/Typography/Paragraph.astro";
+import MiniCard from "@/components/Item/MiniCard.astro";
+import { heroPage } from "@/data/game.ts";
+import { ROUND } from "@/data/practice.ts";
+
+/**
+ * A practice round, played with both hands showing. The words are a plain list
+ * without script; with it they come one at a time and the cards move to match.
+ */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+const start = ROUND[0];
+const zones = ROUND.map((beat) => ({
+  id: beat.id,
+  you: beat.you.mettle,
+  them: beat.them.mettle,
+  call: beat.call ?? "",
+  zones: {
+    "their-hand": beat.them.hand,
+    attack: beat.attack ? [beat.attack] : [],
+    blocks: beat.blocks ?? [],
+    memory: beat.you.memory,
+    wall: beat.you.wall ?? [],
+    "your-hand": beat.you.hand,
+  },
+}));
+const all = [
+  ...new Set(zones.flatMap((beat) => Object.values(beat.zones).flat())),
+];
+const waiting = all.filter(
+  (id) => !start.you.hand.includes(id) && !start.them.hand.includes(id),
+);
+---
+
+{
+  render && (
+    <div class="practice-main_wrap">
+      <div class="practice-main_intro" data-reveal="single">
+        <Heading tag="h2" maxWidth={18}>
+          Let's play one round.
+        </Heading>
+        <Paragraph maxWidth={48}>
+          Both hands face up, and it doesn't count. You'll take a turn with the
+          plain rules first, then switch a hero's powers on.
+        </Paragraph>
+      </div>
+
+      <div class="practice-main_layout" data-rounds={JSON.stringify(zones)}>
+        <div class="practice-main_table" aria-hidden="true">
+          <div class="practice-main_row">
+            <p class="practice-main_label">
+              <span>Them</span>
+              <span class="practice-main_mettle" data-side="them">
+                {start.them.mettle}
+              </span>
+            </p>
+            <div class="practice-main_zone" data-zone="their-hand">
+              {start.them.hand.map((id) => (
+                <MiniCard card={id} />
+              ))}
+            </div>
+          </div>
+          <div class="practice-main_middle">
+            <div class="practice-main_zone" data-zone="attack" />
+            <p class="practice-main_call" />
+            <div class="practice-main_zone" data-zone="blocks" />
+          </div>
+          <div class="practice-main_kept">
+            <p class="practice-main_label">Your Memory</p>
+            <p class="practice-main_label">Your wall</p>
+            <div class="practice-main_zone" data-zone="memory" />
+            <div class="practice-main_zone" data-zone="wall" />
+          </div>
+          <div class="practice-main_row">
+            <p class="practice-main_label">
+              <span>You</span>
+              <span class="practice-main_mettle" data-side="you">
+                {start.you.mettle}
+              </span>
+            </p>
+            <div class="practice-main_zone" data-zone="your-hand">
+              {start.you.hand.map((id) => (
+                <MiniCard card={id} />
+              ))}
+            </div>
+          </div>
+          <div data-zone="away" hidden>
+            {waiting.map((id) => (
+              <MiniCard card={id} />
+            ))}
+          </div>
+        </div>
+
+        <ol class="practice-main_beats">
+          {ROUND.map((beat) => (
+            <li class="practice-main_beat" data-beat={beat.id}>
+              <h3 class="practice-main_title" tabindex="-1">
+                {beat.title}
+              </h3>
+              <p>{beat.text}</p>
+              <div class="practice-main_go" hidden>
+                {beat.id === "finish" && (
+                  <a
+                    class="practice-main_button"
+                    href={heroPage("arielle-salt")}
+                  >
+                    How Arielle works
+                  </a>
+                )}
+                {beat.go.map((option) => (
+                  <button
+                    type="button"
+                    class:list={[
+                      "practice-main_button",
+                      option.quiet && "is-quiet",
+                    ]}
+                    data-to={option.to}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .practice-main_wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-7);
+
+      .practice-main_intro {
+        display: grid;
+        gap: var(--space-5) var(--space-8);
+        align-items: end;
+        @media (width >= 64rem) {
+          grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        }
+        p {
+          color: var(--text-2);
+        }
+      }
+      .practice-main_layout {
+        display: grid;
+        gap: var(--space-5) var(--space-6);
+        align-items: center;
+        padding: 0.625rem;
+        border: 0.1875rem solid var(--rule-100);
+        border-radius: 0.875rem;
+        background-color: var(--background-3);
+        box-shadow: var(--shadow-card);
+        @media (width >= 64rem) {
+          grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+        }
+      }
+
+      .practice-main_table {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding: 0.75rem;
+        border: var(--border-width) solid var(--border);
+        border-radius: var(--radius-main);
+        background: radial-gradient(
+          ellipse at 50% 50%,
+          var(--paper-200),
+          var(--panel-100) 85%
+        );
+        @media (width >= 48rem) {
+          padding: 1.25rem;
+        }
+      }
+      .practice-main_row {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .practice-main_label {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        font-size: var(--text-small);
+        line-height: 1.4;
+        color: var(--text-2);
+        &::before,
+        &::after {
+          content: none;
+        }
+      }
+      .practice-main_mettle {
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        border: 0.1875rem solid var(--go-500);
+        border-radius: var(--radius-round);
+        background-color: var(--background-3);
+        font-family: var(--display-family);
+        font-size: 1.5rem;
+        line-height: 1;
+        color: var(--text);
+        transition:
+          border-color var(--dur-base) var(--ease-temper),
+          color var(--dur-base) var(--ease-temper);
+        &.is-hit {
+          border-color: var(--hit-500);
+          color: var(--hit-500);
+        }
+      }
+      .practice-main_zone {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-auto-rows: 4.75rem;
+        gap: 0.375rem;
+        @media (width >= 48rem) {
+          grid-template-columns: repeat(6, minmax(0, 1fr));
+          grid-auto-rows: 6rem;
+          gap: 0.5rem;
+        }
+        &[data-zone$="hand"] {
+          min-height: 9.875rem;
+          @media (width >= 48rem) {
+            min-height: 6rem;
+          }
+        }
+      }
+      .practice-main_kept {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        gap: 0.5rem 0.75rem;
+        /* Too narrow for the element's mark. The pips still show it. */
+        @media (width < 48rem) {
+          .mini-card_wrap img {
+            display: none;
+          }
+        }
+        .practice-main_zone {
+          min-height: 4.75rem;
+          outline: var(--border-width) dashed var(--rule-100);
+          border-radius: var(--radius-small);
+          @media (width >= 48rem) {
+            min-height: 6rem;
+          }
+          &[data-zone="memory"] {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+          }
+          &[data-zone="wall"] {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
+        }
+      }
+      .practice-main_middle {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 2fr);
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 5.25rem;
+        padding-block: 0.25rem;
+        border-block: var(--border-width) solid var(--border);
+        @media (width >= 48rem) {
+          min-height: 7rem;
+        }
+        .practice-main_zone {
+          grid-template-columns: minmax(0, 1fr);
+          &[data-zone="blocks"] {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
+        }
+      }
+      .practice-main_call {
+        text-align: center;
+        font-family: var(--display-family);
+        font-size: 1.25rem;
+        line-height: 1.15;
+        color: var(--hit-500);
+        @media (width >= 48rem) {
+          font-size: 1.75rem;
+        }
+        &::before,
+        &::after {
+          content: none;
+        }
+      }
+
+      .practice-main_beats {
+        display: grid;
+        gap: var(--space-5);
+        padding: 0.625rem;
+        @media (width >= 64rem) {
+          padding: var(--space-4) var(--space-4) var(--space-4) 0;
+        }
+        /* One at a time, in the same spot, so the table never jumps. */
+        &.is-live {
+          gap: 0;
+          > li {
+            grid-area: 1 / 1;
+          }
+          > li:not(.is-now) {
+            visibility: hidden;
+          }
+          /* Reduced motion gives everything a sliver of a transition, and a
+             title that is still fading in can't take focus. */
+          > li,
+          .practice-main_title {
+            transition-property: none;
+          }
+        }
+      }
+      .practice-main_beat {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        p {
+          line-height: 1.6;
+          color: var(--text-2);
+        }
+      }
+      .practice-main_title {
+        font-family: var(--display-family);
+        font-size: 2rem;
+        line-height: 1.1;
+        outline: none;
+      }
+      .practice-main_go {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.625rem;
+        padding-top: 0.5rem;
+        &[hidden] {
+          display: none;
+        }
+      }
+      .practice-main_button {
+        min-height: 2.75rem;
+        padding: 0.625rem 1.125rem;
+        border: var(--border-width) solid var(--blue-500);
+        border-radius: var(--radius-round);
+        background-color: var(--blue-500);
+        color: var(--paper-100);
+        line-height: 1.4;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color var(--hover-duration) var(--hover-ease);
+        &.is-quiet {
+          border-radius: var(--radius-small);
+          background-color: transparent;
+          color: var(--text);
+        }
+        @media (hover: hover) {
+          &:hover {
+            background-color: var(--blue-600);
+          }
+          &.is-quiet:hover {
+            background-color: var(--blue-tint);
+          }
+        }
+      }
+    }
+  }
+</style>
+
+<script>
+  import { reduced } from "@/scripts/motion.ts";
+
+  interface Round {
+    id: string;
+    you: number;
+    them: number;
+    call: string;
+    zones: Record<string, string[]>;
+  }
+
+  const layout = document.querySelector<HTMLElement>(".practice-main_layout");
+
+  if (layout) {
+    const rounds: Round[] = JSON.parse(layout.dataset.rounds || "[]");
+    const list = layout.querySelector<HTMLElement>(".practice-main_beats")!;
+    const call = layout.querySelector<HTMLElement>(".practice-main_call")!;
+    const zone = (id: string) =>
+      layout.querySelector<HTMLElement>(`[data-zone="${id}"]`)!;
+    const cards = new Map(
+      [...layout.querySelectorAll<HTMLElement>("[data-card]")].map((el) => [
+        el.dataset.card!,
+        el,
+      ]),
+    );
+
+    const show = (id: string, focus = true) => {
+      const round = rounds.find((entry) => entry.id === id);
+      if (!round) return;
+      const before = new Map(
+        [...cards].map(([key, el]) => [key, el.getBoundingClientRect()]),
+      );
+      const placed = new Set<string>();
+      for (const [name, ids] of Object.entries(round.zones)) {
+        for (const key of ids) {
+          zone(name).append(cards.get(key)!);
+          placed.add(key);
+        }
+      }
+      for (const [key, el] of cards) {
+        if (!placed.has(key)) zone("away").append(el);
+      }
+
+      call.textContent = round.call;
+      for (const side of ["you", "them"] as const) {
+        const ring = layout.querySelector<HTMLElement>(
+          `[data-side="${side}"]`,
+        )!;
+        ring.classList.toggle("is-hit", Number(ring.textContent) > round[side]);
+        ring.textContent = String(round[side]);
+      }
+      for (const item of list.children) {
+        item.classList.toggle(
+          "is-now",
+          (item as HTMLElement).dataset.beat === id,
+        );
+      }
+      if (focus) {
+        list
+          .querySelector<HTMLElement>(".is-now .practice-main_title")
+          ?.focus({ preventScroll: true });
+      }
+
+      if (reduced()) return;
+      for (const key of placed) {
+        const el = cards.get(key)!;
+        const from = before.get(key)!;
+        const to = el.getBoundingClientRect();
+        const start = from.width
+          ? {
+              transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)`,
+            }
+          : { transform: "translateY(1.5rem)", opacity: 0 };
+        el.animate([start, { transform: "none", opacity: 1 }], {
+          duration: 420,
+          easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        });
+      }
+    };
+
+    list.classList.add("is-live");
+    for (const row of list.querySelectorAll<HTMLElement>(".practice-main_go")) {
+      row.hidden = false;
+    }
+    list.addEventListener("click", (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLElement>(
+        "[data-to]",
+      );
+      if (button) show(button.dataset.to!);
+    });
+    show("start", false);
+  }
+</script>

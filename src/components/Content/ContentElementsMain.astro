@@ -1,0 +1,94 @@
+---
+import type { ImageMetadata } from "astro";
+import Heading from "@/components/Typography/Heading.astro";
+import { ELEMENTS } from "@/data/game.ts";
+
+/** Six elements, each one a different way to win. */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+const icons = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/game/elements/*.svg",
+  { eager: true },
+);
+---
+
+{
+  render && (
+    <div class="elements-main_wrap">
+      <Heading tag="h2" maxWidth={18} data-reveal="single">
+        Six elements, six ways to win.
+      </Heading>
+      <ul class="elements-main_grid">
+        {ELEMENTS.map((element) => (
+          <li
+            class="elements-main_item"
+            style={`--_el: var(--element-${element.id})`}
+            data-reveal="row"
+          >
+            <img
+              src={icons[`/src/assets/game/elements/${element.id}.svg`].default.src}
+              alt=""
+              width="48"
+              height="48"
+              loading="lazy"
+            />
+            <h3>{element.name}</h3>
+            <p>{element.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .elements-main_wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-7);
+
+      .elements-main_grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--site-gutter);
+        @media (width >= 48rem) {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        @media (width >= 64rem) {
+          grid-template-columns: repeat(6, minmax(0, 1fr));
+        }
+      }
+      .elements-main_item {
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        gap: 1.125rem;
+        padding: 1.125rem;
+        border: 0.125rem solid var(--_el);
+        border-radius: var(--radius-main);
+        background-color: #fff;
+        box-shadow: var(--shadow-card);
+
+        img {
+          width: 3rem;
+          height: 3rem;
+        }
+        h3 {
+          font-family: var(--display-family);
+          font-size: 2rem;
+          line-height: 1;
+        }
+        p {
+          line-height: 1.5;
+          color: var(--text-2);
+        }
+      }
+    }
+  }
+</style>

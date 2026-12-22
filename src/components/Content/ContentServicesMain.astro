@@ -4,6 +4,10 @@ import Heading from "@/components/Typography/Heading.astro";
 import Paragraph from "@/components/Typography/Paragraph.astro";
 import { PROBLEMS } from "@/data/home.ts";
 import { uid } from "@/utils/uid.ts";
+import flat from "@/assets/studio/service-flat.svg";
+import home from "@/assets/studio/service-home.svg";
+import template from "@/assets/studio/service-template.svg";
+import time from "@/assets/studio/service-time.svg";
 
 interface Props {
   /** Set to `false` to skip rendering this component and its children. */
@@ -14,6 +18,9 @@ interface Props {
 
 const { render = true, autoplay = true } = Astro.props;
 const group = uid("services");
+
+/** One emblem per problem, in the same order. */
+const EMBLEMS = [flat, home, template, time];
 ---
 
 {
@@ -60,7 +67,7 @@ const group = uid("services");
        <div class="services-main_panels" aria-hidden="true">
          {PROBLEMS.map((_, index) => (
            <div class="services-main_panel-visual" data-index={index}>
-             <span>Service {index + 1} image</span>
+             <img src={EMBLEMS[index].src} alt="" width="400" height="500" />
            </div>
          ))}
        </div>
@@ -110,22 +117,19 @@ const group = uid("services");
          right so the swap reads as a slide rather than a cut. */
       .services-main_panels {
         position: relative;
-        min-height: 18rem;
+        min-height: 24rem;
         border-radius: var(--radius-main);
         overflow: clip;
       }
       .services-main_panel-visual {
         position: absolute;
         inset: 0;
-        display: grid;
-        place-items: center;
-        background-color: var(--bone-sunken);
-        border: var(--border-width) solid var(--border);
-        border-radius: var(--radius-main);
-        font-size: var(--text-small);
-        letter-spacing: var(--letter-spacing-label);
-        text-transform: uppercase;
-        color: var(--text-2);
+        img {
+          display: block;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
         opacity: 0;
         translate: 3% 0;
         transition:
@@ -161,7 +165,7 @@ const group = uid("services");
         width: 100%;
         padding-block: var(--space-4);
         font-family: var(--display-family);
-        font-size: 1.44rem;
+        font-size: 1.75rem;
         line-height: 1.2;
         text-align: start;
       }
@@ -220,6 +224,10 @@ const group = uid("services");
         .services-main_panel {
           grid-template-rows: 1fr;
           padding-bottom: var(--space-4);
+          /* Room for ascenders above the trimmed first line. */
+          > * {
+            padding-top: 0.25rem;
+          }
         }
       }
 

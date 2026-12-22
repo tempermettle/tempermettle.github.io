@@ -4,9 +4,8 @@ import BaseHead from "@/components/Utility/BaseHead.astro";
 import SkipLink from "@/components/Global/SkipLink.astro";
 import Nav from "@/components/Global/Nav.astro";
 import Footer from "@/components/Global/Footer.astro";
-import DotField from "@/components/Motion/DotField.astro";
+import MemoryField from "@/components/Motion/MemoryField.astro";
 import Cursor from "@/components/Motion/Cursor.astro";
-import EdgeBlur from "@/components/Motion/EdgeBlur.astro";
 import type { SeoProps } from "@/types.ts";
 
 type Props = SeoProps & {
@@ -31,9 +30,8 @@ const { theme = "inherit", overlap = false, ...seo } = Astro.props;
   </head>
   <body>
     <SkipLink />
-    <DotField />
+    <MemoryField />
     <Cursor />
-    <EdgeBlur />
     <Nav overlap={overlap} />
     <main id="main" tabindex="-1">
       <slot />

@@ -1,0 +1,264 @@
+---
+import type { ImageMetadata } from "astro";
+import Heading from "@/components/Typography/Heading.astro";
+import Paragraph from "@/components/Typography/Paragraph.astro";
+import Button from "@/components/Button.astro";
+import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
+import Img from "@/components/Media/Img.astro";
+import { GAME_URL, HAND, PRINT_URL } from "@/data/game.ts";
+
+/**
+ * The opening: the game's name across the whole measure, and a real hand of
+ * its cards that hangs over the edge into the section below.
+ *
+ * The fan is plain CSS, so the hand is there with no script. Script only
+ * opens it a little wider as the page scrolls.
+ */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+
+const faces = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/game/cards/*.png",
+  { eager: true },
+);
+const middle = (HAND.length - 1) / 2;
+---
+
+{
+  render && (
+    <section class="hero-game_wrap">
+      <div class="hero-game_inner">
+        <Heading tag="h1" variant="inherit" class="hero-game_name">
+          Muscle Memories
+        </Heading>
+        <div class="hero-game_row">
+          <Paragraph variant="large" maxWidth={40} class="hero-game_lead">
+            A card game that plays like a fighting game, made for two people and
+            a table. By Josh Yu. Go on, pick a card up.
+          </Paragraph>
+          <ButtonWrapper>
+            <Button element="link" href={PRINT_URL} class="lg">
+              Print and play
+            </Button>
+            <Button
+              element="link"
+              href={GAME_URL}
+              target="_blank"
+              rel="noopener"
+              emphasis="secondary"
+              class="lg"
+            >
+              Try it in a browser
+            </Button>
+          </ButtonWrapper>
+        </div>
+      </div>
+      <ul class="hero-game_hand" aria-label="Seven cards from the game">
+        {HAND.map((item, index) => (
+          <li
+            class="hero-game_slot"
+            style={`--i: ${index - middle}; --d: ${Math.abs(index - middle)}; --n: ${index}`}
+          >
+            <button type="button" class="hero-game_pick" aria-pressed="false">
+              <Img
+                src={faces[`/src/assets/game/cards/${item.card}.png`].default}
+                alt={item.alt}
+                variant="constrained"
+                sizes="(width >= 48rem) 15rem, 30vw"
+                loading="eager"
+                transparent
+                class="hero-game_card"
+              />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .hero-game_wrap {
+      --open: 0;
+      --_card: clamp(8.25rem, min(17vw, 26svh), 14.5rem);
+      /* How far the hand hangs into the section below, fully fanned. */
+      --_over: calc(var(--_card) * 1.05);
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 100svh;
+      margin-bottom: var(--_over);
+      padding-top: clamp(5.75rem, 12svh, 7.5rem);
+      overflow-x: clip;
+
+      /* One pool of light under the hand, across both sections. */
+      &::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 30% 0 calc(var(--_over) * -1.4);
+        background: radial-gradient(
+          closest-side,
+          var(--paper-200),
+          transparent
+        );
+        pointer-events: none;
+      }
+
+      .hero-game_inner {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-6);
+        width: var(--site-width);
+        max-width: var(--max-width-main);
+        margin-inline: auto;
+      }
+
+      /* One line that fills the measure, two on a phone. */
+      .hero-game_name {
+        font-family: var(--display-family);
+        font-size: clamp(4.5rem, 24vw, 8rem);
+        font-weight: 400;
+        line-height: 0.88;
+        letter-spacing: -0.02em;
+        &::before,
+        &::after {
+          content: none;
+        }
+        @media (width >= 48rem) {
+          font-size: min(16.4vw, 13.9rem);
+          white-space: nowrap;
+          margin-left: -0.03em;
+        }
+      }
+
+      .hero-game_row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-5);
+      }
+      .hero-game_lead {
+        color: var(--text-2);
+        line-height: var(--line-height-large);
+      }
+
+      /* Held from below, the way you hold it. */
+      .hero-game_hand {
+        position: relative;
+        flex: 1;
+        width: 100%;
+        min-height: calc(var(--_card) * 1.05);
+        margin-top: var(--space-6);
+      }
+
+      .hero-game_slot {
+        --_spread: calc(0.6 + var(--open) * 0.16);
+        position: absolute;
+        left: 50%;
+        bottom: calc(var(--_card) * -0.45);
+        width: var(--_card);
+        margin-left: calc(var(--_card) / -2);
+        transform-origin: 50% 160%;
+        transform: translateX(calc(var(--i) * var(--_card) * var(--_spread)))
+          translateY(calc(var(--d) * var(--d) * var(--_card) * 0.035))
+          rotate(calc(var(--i) * (4.5deg + var(--open) * 1.5deg)));
+        @media (prefers-reduced-motion: no-preference) {
+          animation: hero-game-deal 900ms var(--ease-temper) backwards;
+          animation-delay: calc(120ms + var(--n) * 70ms);
+        }
+      }
+
+      .hero-game_pick {
+        display: block;
+        width: 100%;
+        border-radius: 0.75rem;
+        cursor: pointer;
+      }
+      /* Picked up: straight, close and in front of the rest. */
+      .hero-game_slot:has([aria-pressed="true"]) {
+        z-index: 2;
+        .hero-game_card {
+          translate: calc(var(--i) * -14%) -30%;
+          rotate: calc(var(--i) * (-4.5deg - var(--open) * 1.5deg));
+          scale: 1.4;
+        }
+      }
+      .hero-game_card {
+        display: block;
+        width: 100%;
+        height: auto;
+        filter: drop-shadow(0 0.75rem 1.25rem rgb(40 30 10 / 16%));
+        transition:
+          translate var(--dur-base) var(--ease-temper),
+          rotate var(--dur-base) var(--ease-temper),
+          scale var(--dur-base) var(--ease-temper);
+      }
+      @media (hover: hover) {
+        .hero-game_slot:hover:not(:has([aria-pressed="true"])) .hero-game_card {
+          translate: 0 -14%;
+        }
+      }
+      @media (width < 48rem) {
+        .hero-game_slot {
+          --_spread: 0.34;
+        }
+      }
+    }
+
+    @keyframes hero-game-deal {
+      from {
+        opacity: 0;
+        transform: translateY(70%) rotate(0deg);
+      }
+    }
+  }
+</style>
+
+<script>
+  import { clamp, reduced } from "@/scripts/motion.ts";
+
+  const wrap = document.querySelector<HTMLElement>(".hero-game_wrap");
+  const picks = [
+    ...document.querySelectorAll<HTMLButtonElement>(".hero-game_pick"),
+  ];
+  const hold = (held?: HTMLButtonElement) => {
+    for (const pick of picks) {
+      pick.setAttribute("aria-pressed", String(pick === held));
+    }
+  };
+  for (const pick of picks) {
+    pick.addEventListener("click", (event) => {
+      event.stopPropagation();
+      hold(pick.getAttribute("aria-pressed") === "true" ? undefined : pick);
+    });
+  }
+  document.addEventListener("click", () => hold());
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") hold();
+  });
+
+  if (wrap && !reduced()) {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const open = clamp(-wrap.getBoundingClientRect().top / wrap.offsetHeight);
+      wrap.style.setProperty("--open", open.toFixed(3));
+    };
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!frame) frame = requestAnimationFrame(update);
+      },
+      { passive: true },
+    );
+    update();
+  }
+</script>
