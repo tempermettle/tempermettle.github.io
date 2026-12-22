@@ -1,5 +1,7 @@
 /** Site name. Appended to every page title and used as `og:site_name`. */
 export const SITE_NAME = "Temper";
+/** The full name, as the logo spells it out. */
+export const LOGO_NAME = "Temper Mettle";
 /** Fallback meta description for pages that don't set their own. */
 export const SITE_DESCRIPTION =
   "The studio of Josh Yu, a designer in Alberta. Home of Muscle Memories, a card game that plays like a fighting game, and of websites for creative businesses.";

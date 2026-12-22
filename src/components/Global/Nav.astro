@@ -4,7 +4,7 @@ import Button from "@/components/Button.astro";
 import { NAV_LINKS } from "@/data/home.ts";
 import { PRINT_URL } from "@/data/game.ts";
 import LogoPlate from "@/components/Brand/LogoPlate.astro";
-import { SITE_NAME } from "@/consts.ts";
+import { LOGO_NAME } from "@/consts.ts";
 
 interface Props {
   /** Set to `false` to skip rendering this component and its children. */
@@ -19,13 +19,14 @@ interface Props {
 
 const { render = true, overlap = false } = Astro.props;
 ---
+
 {
   render && (
     <header class:list={["nav_wrap", overlap && "overlap"]}>
       <div class="nav_inner">
-        <a class="nav_logo" href="/#top" aria-label={SITE_NAME}>
+        <a class="nav_logo" href="/#top" aria-label={LOGO_NAME}>
           <LogoPlate />
-          <span class="nav_wordmark">{SITE_NAME}</span>
+          <span class="nav_wordmark">{LOGO_NAME}</span>
         </a>
         <button
           class="nav_toggle"
@@ -44,11 +45,7 @@ const { render = true, overlap = false } = Astro.props;
               ))}
             </ul>
             <div class="nav_actions">
-              <Button
-                element="link"
-                href={PRINT_URL}
-                class="nav_cta sm"
-              >
+              <Button element="link" href={PRINT_URL} class="nav_cta sm">
                 Print and play
               </Button>
             </div>

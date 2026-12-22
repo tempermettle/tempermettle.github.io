@@ -1,7 +1,7 @@
 ---
 import { EMAIL, NAV_LINKS, SOCIAL_LINKS } from "@/data/home.ts";
 import LogoPlate from "@/components/Brand/LogoPlate.astro";
-import { SITE_NAME } from "@/consts.ts";
+import { LOGO_NAME, SITE_NAME } from "@/consts.ts";
 
 interface Props {
   /** Set to `false` to skip rendering this component and its children. */
@@ -10,15 +10,16 @@ interface Props {
 
 const { render = true } = Astro.props;
 ---
+
 {
   render && (
     <footer class="footer_wrap">
       <div class="footer_inner">
         <div class="footer_top">
           <div class="footer_brand">
-            <a class="footer_logo" href="/" aria-label={SITE_NAME}>
+            <a class="footer_logo" href="/" aria-label={LOGO_NAME}>
               <LogoPlate />
-              <span class="footer_wordmark">{SITE_NAME}</span>
+              <span class="footer_wordmark">{LOGO_NAME}</span>
             </a>
             <p class="footer_line">Temper · Alberta</p>
             <p class="footer_line">Built with care.</p>
@@ -50,7 +51,10 @@ const { render = true } = Astro.props;
           </nav>
         </div>
         <div class="footer_bottom">
-          <p class="footer_copyright text-style-small">© <span id="year">{new Date().getFullYear()}</span>&#160; {SITE_NAME}</p>
+          <p class="footer_copyright text-style-small">
+            © <span id="year">{new Date().getFullYear()}</span>&#160;{" "}
+            {SITE_NAME}
+          </p>
         </div>
       </div>
     </footer>

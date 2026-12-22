@@ -3,11 +3,11 @@ import type { HTMLAttributes } from "astro/types";
 import { uid } from "@/utils/uid.ts";
 
 /**
- * The mark: a card cut from steel plate. Its shine is two hard edges, like
- * everything else cut for the game, and the heat comes up from one corner.
+ * The mark: Temper Mettle's initials on a card cut from steel plate, with no
+ * color in it.
  *
- * It sits still until a pointer comes near, then tips toward it and the shine
- * slides across. public/favicon.svg is the same drawing.
+ * It sits flat and unlit until a pointer comes near, then tips toward it and
+ * catches the light. public/favicon.svg is the same drawing at rest.
  */
 interface Props extends HTMLAttributes<"svg"> {
   /** Set to `false` to skip rendering this component and its children. */
@@ -32,10 +32,19 @@ const id = uid("plate");
         </clipPath>
       </defs>
       <g clip-path={`url(#${id})`}>
-        <rect width="50" height="70" fill="#c3c9ce" />
-        <path class="logo-plate_shine" d="M-5 30L30 -5H44L-5 44Z" fill="#fff" />
-        <path d="M-5 78V62L55 30V78Z" fill="#c8402f" />
-        <path d="M118 0Q103 0 103 11Q103 22 116 23L161 30Q181 33 188 40.5Q195 48 195 69L195 669Q195 683 189 689Q183 695 164 695Q127 695 91 663Q55 631 44 560L39 527Q37 514 25 514Q10 514 12 531L21 712Q23 735 39 735Q46 735 52 731.5Q58 728 72.5 724Q87 720 119 720L342 720Q374 720 388.5 724Q403 728 409.5 731.5Q416 735 422 735Q438 735 440 712L449 531Q451 514 436 514Q424 514 422 527L417 560Q407 631 371 663Q335 695 297 695Q278 695 272 689Q266 683 266 669L266 69Q266 48 273.5 40.5Q281 33 300 30L345 23Q358 22 358 11Q358 0 343 0Z" transform="translate(13.082993197278913 54) scale(0.05170068027210884 -0.05170068027210884)" fill="#1d1b16" stroke="#1d1b16" stroke-width="34" stroke-linejoin="round"/>
+        <rect width="50" height="70" fill="#cdccc8" />
+        <path
+          class="logo-plate_shine"
+          d="M-80 105L30 -5H44L-80 119Z"
+          fill="#fff"
+        />
+        <path
+          d="M10.14 54Q9.63 54 9.63 53.43Q9.63 52.86 10.07 52.81L11.62 52.45Q12.3 52.29 12.54 51.91Q12.78 51.52 12.78 50.43L12.78 19.41Q12.78 18.69 12.58 18.38Q12.37 18.07 11.72 18.07Q10.45 18.07 9.22 19.72Q7.98 21.38 7.61 25.05L7.43 26.75Q7.37 27.43 6.95 27.43Q6.44 27.43 6.51 26.55L6.82 17.19Q6.89 16 7.43 16Q7.67 16 7.88 16.18Q8.09 16.36 8.58 16.57Q9.08 16.78 10.18 16.78L17.82 16.78Q18.92 16.78 19.42 16.57Q19.91 16.36 20.14 16.18Q20.36 16 20.57 16Q21.11 16 21.18 17.19L21.49 26.55Q21.56 27.43 21.05 27.43Q20.63 27.43 20.57 26.75L20.39 25.05Q20.05 21.38 18.82 19.72Q17.58 18.07 16.28 18.07Q15.63 18.07 15.42 18.38Q15.22 18.69 15.22 19.41L15.22 50.43Q15.22 51.52 15.47 51.91Q15.73 52.29 16.38 52.45L17.93 52.81Q18.37 52.86 18.37 53.43Q18.37 54 17.86 54ZM31.1 53.47Q30.96 53.47 30.77 53.31Q30.59 53.16 30.51 52.63L24.94 20.27Q24.91 19.91 24.72 19.93Q24.54 19.96 24.54 20.33L23.8 49.46Q23.76 50.94 24.13 51.7Q24.5 52.47 25.42 52.68L25.9 52.79Q26.38 52.84 26.38 53.42Q26.38 54 25.83 54L20.55 54Q20 54 20 53.42Q20 52.84 20.48 52.79L20.96 52.68Q21.92 52.47 22.27 51.7Q22.62 50.94 22.66 49.46L23.39 19.48Q23.43 18.38 23.17 18.01Q22.91 17.64 22.07 17.42L21.22 17.21Q20.74 17.06 20.74 16.58Q20.74 16 21.29 16L25.72 16Q26.86 16 27.12 17.58L31.58 43.92Q31.66 44.29 31.82 44.29Q31.99 44.29 32.03 43.92L36.68 17.32Q36.9 16 37.86 16L42.21 16Q42.76 16 42.76 16.58Q42.76 17.06 42.28 17.21L41.43 17.42Q40.66 17.64 40.4 18.01Q40.14 18.38 40.18 19.48L40.92 50.52Q40.95 51.63 41.18 51.99Q41.4 52.36 42.17 52.58L43.02 52.79Q43.5 52.94 43.5 53.42Q43.5 54 42.95 54L36.27 54Q35.72 54 35.72 53.42Q35.72 52.94 36.2 52.79L37.04 52.58Q37.82 52.36 38.08 51.99Q38.34 51.63 38.3 50.52L37.67 20.33Q37.67 19.96 37.51 19.93Q37.34 19.91 37.27 20.22L31.66 52.63Q31.58 53.16 31.42 53.31Q31.25 53.47 31.1 53.47Z"
+          fill="#1d1b16"
+          stroke="#1d1b16"
+          stroke-width="1"
+          stroke-linejoin="round"
+        />
       </g>
       <rect
         x="2"
@@ -62,14 +71,21 @@ const id = uid("plate");
         rotateY(var(--tip-y, 0deg));
 
       .logo-plate_shine {
-        transform: translateX(var(--glint, 0px));
+        /* Parked off the plate. Only a pointer brings it across. */
+        transform: translateX(var(--glint, -70px));
       }
     }
   }
 </style>
 
 <script>
-  import { clamp, finePointer, lerp, rafLoop, reduced } from "@/scripts/motion.ts";
+  import {
+    clamp,
+    finePointer,
+    lerp,
+    rafLoop,
+    reduced,
+  } from "@/scripts/motion.ts";
 
   const plates = [...document.querySelectorAll<SVGElement>(".logo-plate")];
 
@@ -85,7 +101,7 @@ const id = uid("plate");
       { passive: true },
     );
 
-    const states = plates.map((plate) => ({ plate, x: 0, y: 0 }));
+    const states = plates.map((plate) => ({ plate, x: 0, y: 0, near: 0 }));
     rafLoop(() => {
       for (const state of states) {
         // The parent holds still, so the tilt never feeds back into itself.
@@ -93,15 +109,23 @@ const id = uid("plate");
         const reach = 260;
         const dx = pointerX - rect.left;
         const dy = pointerY - (rect.top + rect.height / 2);
-        const near = Math.hypot(dx, dy) < reach;
+        const near = clamp(1 - Math.hypot(dx, dy) / reach, 0, 1);
         const x = near ? clamp(dx / reach, -1, 1) : 0;
         const y = near ? clamp(dy / reach, -1, 1) : 0;
-        if (Math.abs(x - state.x) + Math.abs(y - state.y) < 0.001) continue;
+        const left =
+          Math.abs(x - state.x) +
+          Math.abs(y - state.y) +
+          Math.abs(near - state.near);
+        if (left < 0.001) continue;
+        state.near = lerp(state.near, near, 0.14);
         state.x = lerp(state.x, x, 0.14);
         state.y = lerp(state.y, y, 0.14);
         state.plate.style.setProperty("--tip-y", `${state.x * 32}deg`);
         state.plate.style.setProperty("--tip-x", `${state.y * -26}deg`);
-        state.plate.style.setProperty("--glint", `${state.x * 26 + state.y * 10}px`);
+        state.plate.style.setProperty(
+          "--glint",
+          `${state.near * 100 - 70 + state.x * 14}px`,
+        );
       }
     });
   }
