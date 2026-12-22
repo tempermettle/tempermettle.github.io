@@ -15,6 +15,9 @@ export const BOOKING_URL = "[FILL booking link]";
 /** The studio's email, shown in the footer. */
 export const EMAIL = "hello@temper.com";
 
+/** The playable Muscle Memories web app, linked from the nav. */
+export const GAME_URL = "https://tempermettle.github.io/muscle-memories-web/";
+
 export const NAV_LINKS = [
   { label: "Work", href: "/#work" },
   { label: "Services", href: "/#services" },

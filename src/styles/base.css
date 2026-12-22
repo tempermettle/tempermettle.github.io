@@ -447,6 +447,9 @@
 /* 3. Reset & base */
 html {
   scroll-behavior: smooth;
+  /* Set here too, or the browser hands body's clip to the viewport and
+     cards waiting offstage widen the page on phones. */
+  overflow-x: clip;
 }
 @media (prefers-reduced-motion: reduce) {
   html {
