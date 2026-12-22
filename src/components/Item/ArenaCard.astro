@@ -1,0 +1,121 @@
+---
+import type { ImageMetadata } from "astro";
+
+/** An arena card, set in type like the printed one, with a picture of the place. */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+  id: string;
+  name: string;
+  text: string;
+  class?: string;
+}
+
+const { render = true, id, name, text, class: className } = Astro.props;
+const scenes = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/game/arenas/*.svg",
+  { eager: true },
+);
+---
+
+{
+  render && (
+    <div class:list={["arena-card_wrap", className]}>
+      <div class="arena-card_face">
+        <h2 class="arena-card_name">{name}</h2>
+        <img
+          class="arena-card_art"
+          src={scenes[`/src/assets/game/arenas/${id}.svg`].default.src}
+          alt=""
+          width="300"
+          height="180"
+        />
+        <p>
+          <b>While active:</b> {text}
+        </p>
+        <p class="arena-card_break">
+          <b>Guard break:</b> put this on the bottom. The next arena is active.
+        </p>
+        <p class="arena-card_type">Arena</p>
+      </div>
+      <div class="arena-card_back" aria-hidden="true">
+        M
+      </div>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .arena-card_wrap {
+      container-type: inline-size;
+      position: relative;
+      width: 100%;
+      aspect-ratio: 5 / 7;
+      transform-style: preserve-3d;
+
+      p::before,
+      p::after,
+      h2::before,
+      h2::after {
+        content: none;
+      }
+      .arena-card_face,
+      .arena-card_back {
+        position: absolute;
+        inset: 0;
+        border: 1.6cqw solid var(--rule-100);
+        border-radius: 5.5cqw;
+        backface-visibility: hidden;
+        box-shadow: var(--shadow-card);
+      }
+      .arena-card_face {
+        display: flex;
+        flex-direction: column;
+        gap: 3.5cqw;
+        padding: 5cqw;
+        background-color: #fff;
+        font-family: var(--card-family);
+        font-size: 5.2cqw;
+        line-height: 1.38;
+        color: #1d1d1d;
+        p {
+          font-size: inherit;
+          line-height: inherit;
+        }
+        b {
+          font-weight: 700;
+        }
+      }
+      .arena-card_name {
+        font: 700 1.35em/1.1 var(--card-family);
+        letter-spacing: 0;
+      }
+      .arena-card_art {
+        width: 100%;
+        height: auto;
+        border-radius: 2cqw;
+      }
+      .arena-card_break {
+        padding-top: 3cqw;
+        border-top: var(--border-width) dashed #ccc;
+        color: #555;
+      }
+      .arena-card_type {
+        margin-top: auto;
+        font-size: 0.7em;
+        font-weight: 600;
+        text-align: center;
+        color: #555;
+      }
+      .arena-card_back {
+        display: grid;
+        place-items: center;
+        rotate: y 180deg;
+        background-color: var(--card-back);
+        font: italic 50cqw/1 var(--display-family);
+        color: var(--rule-100);
+      }
+    }
+  }
+</style>

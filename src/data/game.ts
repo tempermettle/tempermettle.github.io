@@ -327,7 +327,7 @@ export const PRINT_STEPS = [
   },
   {
     title: "Print at 100%",
-    text: "US Letter, single sided. Each hero is five pages: how they play, the rules, and three sheets of cards.",
+    text: "US Letter, single sided. Each PDF starts with how your hero plays and the rules on one page. Print the cards once for Memento, twice for Instinct, or three times for Nostalgia.",
   },
   {
     title: "Cut and sleeve",

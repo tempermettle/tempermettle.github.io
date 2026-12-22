@@ -19,12 +19,20 @@ export interface CardData {
   memory: string | null;
 }
 
+interface Arena {
+  id: string;
+  name: string;
+  text: string;
+}
+
 interface HeroData {
   mettle: number;
   grasp: number;
   wall: number;
   rules: string[];
   deck: string[];
+  arenas: Arena[];
+  instinct: { mettle: number; grasp: number; wall: number };
   /** What the hero changes in the full-length format. */
   nostalgia: {
     mettle: number;

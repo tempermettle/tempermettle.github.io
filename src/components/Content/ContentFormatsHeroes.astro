@@ -3,10 +3,11 @@ import type { ImageMetadata } from "astro";
 import Heading from "@/components/Typography/Heading.astro";
 import Paragraph from "@/components/Typography/Paragraph.astro";
 import { heroData } from "@/data/cards.ts";
+import { ARENAS_URL } from "@/data/arenas.ts";
 import { HERO_NOTES } from "@/data/formats.ts";
 import { HEROES, heroPage } from "@/data/game.ts";
 
-/** What each hero changes in the full game, then the two optional extras. */
+/** What each hero changes in the longer games, then the two optional extras. */
 interface Props {
   /** Set to `false` to skip rendering this component and its children. */
   render?: boolean;
@@ -17,6 +18,29 @@ const emblems = import.meta.glob<{ default: ImageMetadata }>(
   "/src/assets/game/heroes/*.svg",
   { eager: true },
 );
+
+/** Hand and wall sizes that differ from Memento's, said out loud. */
+const sizes = (id: string, name: string) => {
+  const data = heroData(id);
+  const changes = (["instinct", "nostalgia"] as const).map((format) => {
+    const { grasp, wall } = data[format];
+    return [
+      grasp !== data.grasp &&
+        `draws up to ${grasp} cards instead of ${data.grasp}`,
+      wall !== data.wall && `has a wall of ${wall} instead of ${data.wall}`,
+    ]
+      .filter(Boolean)
+      .join(" and ");
+  });
+  const [instinct, nostalgia] = changes;
+  const who = name.split(" ")[0];
+  if (instinct && instinct === nostalgia)
+    return [`In Instinct and Nostalgia, ${who} ${instinct}.`];
+  return [
+    instinct && `In Instinct, ${who} ${instinct}.`,
+    nostalgia && `In Nostalgia, ${who} ${nostalgia}.`,
+  ].filter(Boolean);
+};
 ---
 
 {
@@ -27,13 +51,17 @@ const emblems = import.meta.glob<{ default: ImageMetadata }>(
           What it does to your hero.
         </Heading>
         <Paragraph maxWidth={48}>
-          Mettle in Memento, then in Nostalgia. The powers stay the same unless
-          it says so.
+          Mettle in Memento, then Instinct, then Nostalgia. The powers stay the
+          same unless it says so.
         </Paragraph>
       </div>
       <ul class="formats-heroes_list">
         {HEROES.map((hero) => {
-          const { mettle, nostalgia } = heroData(hero.id);
+          const { mettle, instinct, nostalgia } = heroData(hero.id);
+          const notes = [
+            ...sizes(hero.id, hero.name),
+            HERO_NOTES[hero.id],
+          ].filter(Boolean);
           return (
             <li>
               <a class="formats-heroes_hero" href={heroPage(hero.id)}>
@@ -53,14 +81,20 @@ const emblems = import.meta.glob<{ default: ImageMetadata }>(
                 <span class="formats-heroes_ring">{mettle}</span>
                 <span class="sr-only"> Mettle in Memento, </span>
                 <span aria-hidden="true">&rarr;</span>
+                <span class="formats-heroes_ring is-middle">
+                  {instinct.mettle}
+                </span>
+                <span class="sr-only"> in Instinct, </span>
+                <span aria-hidden="true">&rarr;</span>
                 <span class="formats-heroes_ring is-full">
                   {nostalgia.mettle}
                 </span>
                 <span class="sr-only"> in Nostalgia.</span>
               </p>
               <p class="formats-heroes_note">
-                {HERO_NOTES[hero.id] ??
-                  "Same powers, same cards, three copies of each."}
+                {notes.length
+                  ? notes.join(" ")
+                  : "Same powers, same cards, more copies of each."}
               </p>
             </li>
           );
@@ -71,20 +105,19 @@ const emblems = import.meta.glob<{ default: ImageMetadata }>(
         <article>
           <h3>Bring your own deck</h3>
           <p>
-            Every hero has a ready-made deck for both formats, or you can build
-            one. Use cards from your hero's style and any marked Generic. The
-            deckbuilder in the web app keeps count for you.
+            Every hero has a ready-made deck for all three formats, or you can
+            build one. Use cards from your hero's style and any marked Generic.
+            The deckbuilder in the web app keeps count for you.
           </p>
         </article>
         <article>
           <h3>Add an arena</h3>
           <p>
-            Each hero comes with two arena cards, and they work in either
-            format. Shuffle all four into one face-up pile. The top one changes
-            a rule for both of you, until somebody's hand runs out while they're
-            defending. Then you're somewhere new. Leave it out of your first
-            game.
+            Each hero comes with two arena cards, and they work in every format.
+            The top one changes a rule for both of you, until somebody's hand
+            runs out while they're defending. Then you're somewhere new.
           </p>
+          <a href={ARENAS_URL}>Flip through all 14 arenas</a>
         </article>
       </div>
     </div>
@@ -149,6 +182,9 @@ const emblems = import.meta.glob<{ default: ImageMetadata }>(
         align-items: center;
         gap: 0.625rem;
         color: var(--text-2);
+        @media (width < 30rem) {
+          grid-column: 1 / -1;
+        }
         &::before,
         &::after {
           content: none;
@@ -166,6 +202,9 @@ const emblems = import.meta.glob<{ default: ImageMetadata }>(
         font-size: 1.5rem;
         line-height: 1;
         color: var(--text);
+        &.is-middle {
+          border-color: var(--blue-500);
+        }
         &.is-full {
           border-color: var(--go-500);
         }

@@ -22,6 +22,10 @@ const icons = import.meta.glob<{ default: ImageMetadata }>(
 );
 const icon = (element: string) =>
   icons[`/src/assets/game/elements/${element}.svg`].default.src;
+const scenes = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/game/art/*.svg",
+  { eager: true },
+);
 const cost = [
   card.recovery ? `${card.recovery} Recovery` : "",
   card.startup.length ? card.startup.join(", ") : "",
@@ -57,10 +61,14 @@ const cost = [
           ))}
           {!cost.length && <span class="pip is-free">0</span>}
         </p>
-        <div class="game-card_art" aria-hidden="true">
-          {card.icons.map((element) => (
-            <img src={icon(element)} alt="" width="24" height="24" />
-          ))}
+        <div class="game-card_art">
+          <img
+            src={scenes[`/src/assets/game/art/${id}.svg`].default.src}
+            alt=""
+            width="240"
+            height="100"
+            loading="lazy"
+          />
         </div>
         <div class="game-card_text">
           {card.text.map((line) => (
@@ -167,17 +175,12 @@ const cost = [
       .game-card_art {
         flex: 1 1 0;
         min-height: 0;
-        display: grid;
-        grid-auto-flow: column;
-        place-content: center;
-        gap: 4cqw;
         border-radius: 2cqw;
-        background-color: #f2f0ec;
         overflow: clip;
         img {
-          width: 17cqw;
-          height: 17cqw;
-          opacity: 0.35;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
         }
       }
       .game-card_text {

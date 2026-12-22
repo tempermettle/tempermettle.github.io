@@ -1,0 +1,423 @@
+---
+import type { ImageMetadata } from "astro";
+import ArenaCard from "@/components/Item/ArenaCard.astro";
+import { ARENAS } from "@/data/arenas.ts";
+import { HEROES, heroPage } from "@/data/game.ts";
+
+/**
+ * All 14 arenas as one pile. The top one turns over and goes to the bottom,
+ * the way it does on the table. Without script it is a plain list of them.
+ */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+const emblems = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/game/heroes/*.svg",
+  { eager: true },
+);
+const emblem = (id: string) =>
+  emblems[`/src/assets/game/heroes/${id}.svg`].default.src;
+---
+
+{
+  render && (
+    <div class="arenas-main_wrap">
+      <div class="arenas-main_pile">
+        {ARENAS.map((arena) => {
+          const first = arena.hero.name.split(" ")[0];
+          return (
+            <article id={arena.id} class="arenas-main_arena">
+              <div class="arenas-main_card">
+                <ArenaCard id={arena.id} name={arena.name} text={arena.text} />
+              </div>
+              <div class="arenas-main_notes">
+                <a class="arenas-main_owner" href={heroPage(arena.hero.id)}>
+                  <img
+                    src={emblem(arena.hero.id)}
+                    alt=""
+                    width="400"
+                    height="500"
+                  />
+                  <span>
+                    <small>Comes with</small> {arena.hero.name}
+                  </span>
+                </a>
+                <h3>Why {first} brings it</h3>
+                <p>{arena.why}</p>
+                <h3>What you get out of it</h3>
+                <p>{arena.also}</p>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <div class="arenas-main_controls" hidden>
+        <button type="button" class="arenas-main_step" data-step="-1">
+          Back
+        </button>
+        <button type="button" class="arenas-main_step is-next" data-step="1">
+          Next arena
+        </button>
+        <p class="arenas-main_count" role="status" />
+      </div>
+
+      <nav class="arenas-main_index" aria-label="All arenas">
+        <ul>
+          {HEROES.map((hero) => (
+            <li>
+              <img
+                src={emblem(hero.id)}
+                alt=""
+                width="400"
+                height="500"
+                loading="lazy"
+              />
+              <div>
+                <p>{hero.name}</p>
+                {ARENAS.filter((arena) => arena.hero.id === hero.id).map(
+                  (arena) => (
+                    <a href={`#${arena.id}`}>{arena.name}</a>
+                  ),
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .arenas-main_wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-7);
+
+      .arenas-main_pile {
+        display: grid;
+        scroll-margin-block: 6rem 2rem;
+        gap: var(--space-8);
+      }
+      .arenas-main_arena {
+        display: grid;
+        gap: var(--space-6);
+        scroll-margin-top: 6rem;
+        @media (width >= 48rem) {
+          grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+          gap: var(--space-8);
+          align-items: center;
+        }
+        @media (width >= 64rem) {
+          grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+        }
+      }
+      .arenas-main_card {
+        position: relative;
+        width: 100%;
+        max-width: 24rem;
+        perspective: 80rem;
+        @media (width < 48rem) {
+          max-width: 17rem;
+          margin-inline: auto;
+        }
+      }
+      .arenas-main_notes {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        max-width: 56ch;
+        h3 {
+          margin-top: 0.75rem;
+          font-family: var(--display-family);
+          font-size: 1.875rem;
+          line-height: 1.1;
+        }
+        p {
+          line-height: 1.6;
+          color: var(--text-2);
+        }
+      }
+      .arenas-main_owner {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        width: fit-content;
+        font-family: var(--display-family);
+        font-size: clamp(2rem, 4vw, 2.75rem);
+        line-height: 1;
+        text-decoration: none;
+        img {
+          width: 3.5rem;
+          height: auto;
+          border-radius: 0.25rem;
+        }
+        small {
+          display: block;
+          margin-bottom: 0.375rem;
+          font-family: var(--body-family);
+          font-size: var(--text-small);
+          color: var(--text-2);
+        }
+        &:hover span {
+          color: var(--heading-accent);
+        }
+      }
+
+      /* With script: every arena shares one spot, and only the top one shows. */
+      &.is-live {
+        .arenas-main_arena {
+          grid-area: 1 / 1;
+          visibility: hidden;
+          align-items: start;
+          @media (width >= 48rem) {
+            align-items: center;
+          }
+          &.is-top,
+          &.is-moving .arenas-main_card {
+            visibility: visible;
+          }
+          &.is-top .arenas-main_notes {
+            animation: arenas-main_in 320ms ease both;
+          }
+        }
+        .arenas-main_arena.is-top .arenas-main_card::before {
+          content: "";
+          position: absolute;
+          inset: 0;
+          z-index: -1;
+          translate: 0.625rem 0.625rem;
+          border: 0.25rem solid var(--rule-100);
+          border-radius: 1.25rem;
+          background-color: var(--card-back);
+        }
+      }
+
+      .arenas-main_controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem;
+        &[hidden] {
+          display: none;
+        }
+        @media (width < 48rem) {
+          order: -1;
+          justify-content: center;
+        }
+      }
+      .arenas-main_step {
+        min-height: 2.75rem;
+        padding: 0.75rem 1.25rem;
+        border: var(--border-width) solid var(--border);
+        border-radius: var(--radius-small);
+        background-color: var(--background-3);
+        line-height: 1.2;
+        cursor: pointer;
+        &.is-next {
+          border-color: var(--blue-500);
+          border-radius: var(--radius-round);
+          background-color: var(--blue-500);
+          color: var(--paper-100);
+        }
+        &:hover {
+          border-color: var(--blue-600);
+        }
+        &.is-next:hover {
+          background-color: var(--blue-600);
+        }
+      }
+      .arenas-main_count {
+        font-size: var(--text-small);
+        color: var(--text-2);
+        &::before,
+        &::after {
+          content: none;
+        }
+        @media (width < 48rem) {
+          width: 100%;
+          text-align: center;
+        }
+      }
+
+      .arenas-main_index {
+        padding-top: var(--space-6);
+        border-top: var(--border-width) solid var(--border);
+        ul {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+          gap: var(--space-5) var(--site-gutter);
+        }
+        li {
+          display: flex;
+          align-items: start;
+          gap: 1rem;
+        }
+        img {
+          width: 2.5rem;
+          height: auto;
+          border-radius: 0.25rem;
+        }
+        p {
+          margin-bottom: 0.25rem;
+          font-size: var(--text-small);
+          line-height: 1.4;
+          color: var(--text-2);
+          &::before,
+          &::after {
+            content: none;
+          }
+        }
+        a {
+          display: block;
+          padding-block: 0.3125rem;
+          line-height: 1.4;
+          text-decoration-color: transparent;
+          text-underline-offset: 0.25em;
+          &:hover,
+          &[aria-current] {
+            color: var(--heading-accent);
+            text-decoration-color: currentColor;
+          }
+        }
+      }
+    }
+    @keyframes arenas-main_in {
+      from {
+        opacity: 0;
+        translate: 0 0.5rem;
+      }
+    }
+  }
+</style>
+
+<script>
+  import { reduced } from "@/scripts/motion.ts";
+
+  const wrap = document.querySelector<HTMLElement>(".arenas-main_wrap");
+  if (wrap) {
+    const arenas = [
+      ...wrap.querySelectorAll<HTMLElement>(".arenas-main_arena"),
+    ];
+    const links = [
+      ...wrap.querySelectorAll<HTMLAnchorElement>(".arenas-main_index a"),
+    ];
+    const pile = wrap.querySelector<HTMLElement>(".arenas-main_pile")!;
+    const controls = wrap.querySelector<HTMLElement>(".arenas-main_controls")!;
+    const count = wrap.querySelector<HTMLElement>(".arenas-main_count")!;
+    const place = (id: string) => arenas.findIndex((arena) => arena.id === id);
+    const named = () => place(location.hash.slice(1));
+    let top = Math.max(0, named());
+
+    /** The old top card turns over and goes under. Going back plays it in reverse. */
+    const turn = (card: HTMLElement, back: boolean) => {
+      const arena = card.closest<HTMLElement>(".arenas-main_arena")!;
+      const inner = card.firstElementChild as HTMLElement;
+      const timing: KeyframeAnimationOptions = {
+        duration: 620,
+        easing: "ease-in-out",
+        direction: back ? "reverse" : "normal",
+      };
+      arena.classList.add("is-moving");
+      inner.animate(
+        [
+          { transform: "none" },
+          { transform: "translateX(-62%) rotateY(-100deg)", offset: 0.5 },
+          { transform: "translate(0.625rem, 0.625rem) rotateY(-180deg)" },
+        ],
+        timing,
+      );
+      // Over the pile on the way out, under it on the way back.
+      arena.animate(
+        [
+          { zIndex: 2 },
+          { zIndex: 2, offset: 0.5 },
+          { zIndex: -1, offset: 0.501 },
+          { zIndex: -1 },
+        ],
+        timing,
+      ).onfinish = () => arena.classList.remove("is-moving");
+    };
+
+    const show = (next: number, back = false, move = true) => {
+      const old = top;
+      top = (next + arenas.length) % arenas.length;
+      arenas.forEach((arena, i) => {
+        for (const running of arena.getAnimations({ subtree: true }))
+          running.finish();
+        arena.classList.toggle("is-top", i === top);
+      });
+      for (const link of links) {
+        if (link.hash === `#${arenas[top].id}`)
+          link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      }
+      const name = arenas[top].querySelector("h2")!.textContent;
+      count.textContent = `${name}, ${top + 1} of ${arenas.length}`;
+      if (!move || old === top) return;
+      history.replaceState(null, "", `#${arenas[top].id}`);
+      if (!reduced())
+        turn(
+          arenas[back ? top : old].querySelector<HTMLElement>(
+            ".arenas-main_card",
+          )!,
+          back,
+        );
+    };
+
+    wrap.classList.add("is-live");
+    controls.hidden = false;
+    show(top, false, false);
+
+    controls.addEventListener("click", (event) => {
+      const button = (event.target as Element).closest<HTMLElement>(
+        "[data-step]",
+      );
+      if (!button) return;
+      const step = Number(button.dataset.step);
+      show(top + step, step < 0);
+    });
+    wrap.addEventListener("keydown", (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === "ArrowRight") show(top + 1);
+      else if (event.key === "ArrowLeft") show(top - 1, true);
+    });
+    for (const link of links)
+      link.addEventListener("click", (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        show(place(link.hash.slice(1)));
+        pile.scrollIntoView({
+          block: "nearest",
+          behavior: reduced() ? "instant" : "smooth",
+        });
+      });
+    window.addEventListener("hashchange", () => {
+      if (named() >= 0) show(named());
+    });
+
+    // Swipe the card on a phone, without getting in the way of scrolling.
+    let from: { x: number; y: number } | null = null;
+    pile.addEventListener(
+      "touchstart",
+      ({ touches }) => {
+        from = { x: touches[0].clientX, y: touches[0].clientY };
+      },
+      { passive: true },
+    );
+    pile.addEventListener("touchend", ({ changedTouches }) => {
+      if (!from) return;
+      const x = changedTouches[0].clientX - from.x;
+      const y = changedTouches[0].clientY - from.y;
+      from = null;
+      if (Math.abs(x) > 48 && Math.abs(x) > Math.abs(y) * 1.5)
+        show(top + (x < 0 ? 1 : -1), x > 0);
+    });
+  }
+</script>

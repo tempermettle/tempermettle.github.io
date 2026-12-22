@@ -68,6 +68,23 @@
         "hollow-guard",
         "clotting-guard"
       ],
+      "arenas": [
+        {
+          "id": "blood-moon-shrine",
+          "name": "Blood Moon Shrine",
+          "text": "A player with 4 or more cards in Memory pays 1 less Memory for Chain Links (minimum 1)."
+        },
+        {
+          "id": "hollow-pass",
+          "name": "Hollow Pass",
+          "text": "Attacks with 9 or more ATK can be blocked by at most 2 cards."
+        }
+      ],
+      "instinct": {
+        "mettle": 25,
+        "grasp": 6,
+        "wall": 3
+      },
       "nostalgia": {
         "mettle": 30,
         "grasp": 6,
@@ -109,6 +126,23 @@
         "slip-wind",
         "wash-out"
       ],
+      "arenas": [
+        {
+          "id": "sanzu-riverbank",
+          "name": "Sanzu Riverbank",
+          "text": "Whenever a player counters an attack, they draw a card."
+        },
+        {
+          "id": "tatami-room",
+          "name": "Tatami Room",
+          "text": "Each player's wall holds 1 more card."
+        }
+      ],
+      "instinct": {
+        "mettle": 25,
+        "grasp": 6,
+        "wall": 3
+      },
       "nostalgia": {
         "mettle": 30,
         "grasp": 6,
@@ -155,6 +189,23 @@
         "backdraft",
         "updraft"
       ],
+      "arenas": [
+        {
+          "id": "squall-line",
+          "name": "Squall Line",
+          "text": "Attacks with 5 or less ATK can be blocked by at most 1 card."
+        },
+        {
+          "id": "ember-field",
+          "name": "Ember Field",
+          "text": "Whenever an attack is fully blocked, deal 1 damage to the defending fighter."
+        }
+      ],
+      "instinct": {
+        "mettle": 16,
+        "grasp": 7,
+        "wall": 4
+      },
       "nostalgia": {
         "mettle": 30,
         "grasp": 6,
@@ -202,6 +253,23 @@
         "ground-brace",
         "anvil-guard"
       ],
+      "arenas": [
+        {
+          "id": "rooftops",
+          "name": "Rooftops",
+          "text": "At the start of each turn, if that player's wall is empty, they draw a card."
+        },
+        {
+          "id": "open-field",
+          "name": "Open Field",
+          "text": "The first attack each turn gets +1 ATK."
+        }
+      ],
+      "instinct": {
+        "mettle": 19,
+        "grasp": 7,
+        "wall": 4
+      },
       "nostalgia": {
         "mettle": 30,
         "grasp": 6,
@@ -245,6 +313,23 @@
         "oven-mitt",
         "hard-crust"
       ],
+      "arenas": [
+        {
+          "id": "stone-oven",
+          "name": "Stone Oven",
+          "text": "The first attack each player declares each turn from anywhere but their hand gets +1 ATK."
+        },
+        {
+          "id": "crowded-kitchen",
+          "name": "Crowded Kitchen",
+          "text": "Each wall holds 1 fewer card."
+        }
+      ],
+      "instinct": {
+        "mettle": 24,
+        "grasp": 5,
+        "wall": 3
+      },
       "nostalgia": {
         "mettle": 30,
         "grasp": 5,
@@ -287,6 +372,23 @@
         "drag-under",
         "slack-water"
       ],
+      "arenas": [
+        {
+          "id": "power-station",
+          "name": "Power Station",
+          "text": "Whenever a non-attack Action resolves, its player Banks 1."
+        },
+        {
+          "id": "charged-cage",
+          "name": "Charged Cage",
+          "text": "Whenever a player counters a card, they deal 1 damage to the opposing fighter."
+        }
+      ],
+      "instinct": {
+        "mettle": 21,
+        "grasp": 6,
+        "wall": 3
+      },
       "nostalgia": {
         "mettle": 30,
         "grasp": 6,
@@ -328,6 +430,23 @@
         "feedback",
         "short-circuit"
       ],
+      "arenas": [
+        {
+          "id": "the-archive",
+          "name": "The Archive",
+          "text": "In your End step, you may set up to 2 cards into your wall instead of 1."
+        },
+        {
+          "id": "closed-loop",
+          "name": "Closed Loop",
+          "text": "Whenever a player pays Recovery, they may put those cards on top of their deck in any order instead of the bottom."
+        }
+      ],
+      "instinct": {
+        "mettle": 29,
+        "grasp": 5,
+        "wall": 4
+      },
       "nostalgia": {
         "mettle": 30,
         "grasp": 5,

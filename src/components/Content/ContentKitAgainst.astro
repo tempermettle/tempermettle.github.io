@@ -4,6 +4,7 @@ import Heading from "@/components/Typography/Heading.astro";
 import Paragraph from "@/components/Typography/Paragraph.astro";
 import Button from "@/components/Button.astro";
 import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
+import { ARENAS, arenaPage } from "@/data/arenas.ts";
 import { HEROES, heroPage, PRINT_URL } from "@/data/game.ts";
 import type { Kit } from "@/data/kits.ts";
 
@@ -17,6 +18,7 @@ interface Props {
 
 const { render = true, hero, kit } = Astro.props;
 const first = hero.name.split(" ")[0];
+const [one, two] = ARENAS.filter((arena) => arena.hero.id === hero.id);
 const rival = HEROES.find((other) => other.name === hero.rival)!;
 const emblems = import.meta.glob<{ default: ImageMetadata }>(
   "/src/assets/game/heroes/*.svg",
@@ -32,7 +34,10 @@ const emblems = import.meta.glob<{ default: ImageMetadata }>(
         <div class="kit-against_body">
           <Paragraph maxWidth={58}>{kit.against}</Paragraph>
           <Paragraph maxWidth={58}>
-            For a first game, {rival.name} is the closest match.
+            For a first game, {rival.name} is the closest match. Once you're
+            both comfortable, add the arenas. {first} brings{" "}
+            <a href={arenaPage(one.id)}>{one.name}</a> and{" "}
+            <a href={arenaPage(two.id)}>{two.name}</a>.
           </Paragraph>
           <ButtonWrapper>
             <Button element="link" href={heroPage(rival.id)}>
