@@ -1,0 +1,79 @@
+---
+import Heading from "@/components/Typography/Heading.astro";
+import Paragraph from "@/components/Typography/Paragraph.astro";
+import Button from "@/components/Button.astro";
+import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
+import { FLOW, QUIZ_RESULTS_URL, QUIZ_URL, SCENES } from "@/data/quiz.ts";
+
+/** The way into the story quiz, with its first lines as the hook. */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+const door = SCENES[FLOW.start];
+---
+
+{
+  render && (
+    <div class="quiz-invite_wrap" data-reveal="single">
+      <Heading tag="h2">Which fighter are you?</Heading>
+      <div class="quiz-invite_body">
+        <p class="quiz-invite_scene">{door.text}</p>
+        <Paragraph maxWidth={50}>
+          What do you do? Play one night at a duel tournament. It takes seven
+          choices and about two minutes, and it ends 24 different ways.
+        </Paragraph>
+        <ButtonWrapper>
+          <Button element="link" href={QUIZ_URL}>
+            Find out
+          </Button>
+          <Button element="link" href={QUIZ_RESULTS_URL} emphasis="secondary">
+            See everyone's results
+          </Button>
+        </ButtonWrapper>
+      </div>
+    </div>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .quiz-invite_wrap {
+      width: 100%;
+      display: grid;
+      gap: var(--space-5) var(--space-8);
+      align-items: start;
+      padding: var(--space-7) var(--space-5);
+      border: 0.1875rem solid var(--rule-100);
+      border-radius: 0.875rem;
+      background-color: var(--background-3);
+      box-shadow: var(--shadow-card);
+      @media (width >= 64rem) {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        padding-inline: var(--space-6);
+      }
+
+      .quiz-invite_body {
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        gap: var(--space-5);
+      }
+      .quiz-invite_scene {
+        max-width: 32ch;
+        font-family: var(--display-family);
+        font-size: 1.75rem;
+        line-height: 1.2;
+      }
+      .heading,
+      .text {
+        margin-block: 0;
+      }
+      .button-wrapper {
+        margin-top: 0;
+      }
+    }
+  }
+</style>

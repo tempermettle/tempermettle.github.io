@@ -5,6 +5,7 @@ import Paragraph from "@/components/Typography/Paragraph.astro";
 import Button from "@/components/Button.astro";
 import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
 import { heroData } from "@/data/cards.ts";
+import { QUIZ_URL } from "@/data/quiz.ts";
 import { ELEMENTS, GAME_URL, printFile, type HEROES } from "@/data/game.ts";
 
 /** Who this hero is, in one screen. */
@@ -89,6 +90,9 @@ const stats = [
             Try it in a browser
           </Button>
         </ButtonWrapper>
+        <p class="kit-intro_quiz">
+          Is this you? <a href={QUIZ_URL}>Take the quiz.</a>
+        </p>
       </div>
     </div>
   )
@@ -136,6 +140,15 @@ const stats = [
         a {
           color: var(--text);
           text-decoration: underline;
+          text-decoration-color: var(--heading-accent);
+          text-underline-offset: 0.4em;
+        }
+      }
+      .kit-intro_quiz {
+        font-size: var(--text-small);
+        color: var(--text-2);
+        a {
+          color: var(--text);
           text-decoration-color: var(--heading-accent);
           text-underline-offset: 0.4em;
         }

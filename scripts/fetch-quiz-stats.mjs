@@ -1,15 +1,21 @@
-// Pulls the Titan quiz event counts from GoatCounter and writes them to
-// public/titan-quiz/stats.json, which the results page at /titan-quiz/stats/ reads.
+// Pulls both quizzes' event counts from GoatCounter in one go and writes them
+// where their results pages read them:
+//
+//   quiz/...     public/titan-quiz/stats.json   /titan-quiz/stats/
+//   mm-quiz/...  public/quiz/stats.json         /quiz/results/
 //
 // Runs in the deploy workflow before the site is built. Needs a GoatCounter API
 // key with read-only statistics access in the GOATCOUNTER_TOKEN secret. Without
-// one it leaves the file alone, so the build never fails because of stats.
+// one it leaves the files alone, so the build never fails because of stats.
 
 import { writeFile } from "node:fs/promises";
 
 const SITE = "https://temper-titans.goatcounter.com";
 const START = "2026-11-25T00:00:00Z"; // the day the quiz launched
-const OUT = new URL("../public/titan-quiz/stats.json", import.meta.url);
+const QUIZZES = [
+  { prefix: "quiz/", file: "public/titan-quiz/stats.json", counts: {} },
+  { prefix: "mm-quiz/", file: "public/quiz/stats.json", counts: {} },
+];
 
 const token = process.env.GOATCOUNTER_TOKEN;
 if (!token) {
@@ -21,7 +27,6 @@ const end = new Date();
 end.setUTCMinutes(0, 0, 0);
 end.setUTCHours(end.getUTCHours() + 1);
 
-const counts = {};
 const seen = [];
 try {
   for (let page = 0; page < 10; page++) {
@@ -37,14 +42,21 @@ try {
     for (const h of body.hits ?? []) {
       seen.push(h.path_id);
       const path = String(h.path).replace(/^\//, "");
-      if (path.startsWith("quiz/")) counts[path.slice(5)] = (counts[path.slice(5)] ?? 0) + h.count;
+      for (const { prefix, counts } of QUIZZES) {
+        if (!path.startsWith(prefix)) continue;
+        const key = path.slice(prefix.length);
+        counts[key] = (counts[key] ?? 0) + h.count;
+      }
     }
     if (!body.more) break;
   }
 } catch (err) {
-  console.warn(`Could not fetch quiz stats, the results page will show no numbers this build. ${err.message}`);
+  console.warn(`Could not fetch quiz stats, the results pages will show no numbers this build. ${err.message}`);
   process.exit(0);
 }
 
-await writeFile(OUT, JSON.stringify({ updated: new Date().toISOString(), counts }, null, 2) + "\n");
-console.log(`Wrote ${Object.keys(counts).length} quiz stats to public/titan-quiz/stats.json`);
+const updated = new Date().toISOString();
+for (const { file, counts } of QUIZZES) {
+  await writeFile(new URL(`../${file}`, import.meta.url), JSON.stringify({ updated, counts }, null, 2) + "\n");
+  console.log(`Wrote ${Object.keys(counts).length} quiz stats to ${file}`);
+}

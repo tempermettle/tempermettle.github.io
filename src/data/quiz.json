@@ -1,0 +1,788 @@
+{
+ "version": 1,
+ "flow": {
+  "start": "door",
+  "afterDoor": {
+   "fire-earth": "desk",
+   "air-water": "corridor",
+   "void-plasma": "organiser"
+  },
+  "afterElementScene2_byElementLeader": {
+   "fire": "delay",
+   "earth": "line",
+   "air": "bag",
+   "water": "rumour",
+   "void": "crowd",
+   "plasma": "call"
+  },
+  "thenAlways": "bout-1",
+  "afterBout1_byChoice": {
+   "rushdown": "covered",
+   "zoner": "charge",
+   "grappler": "distance",
+   "midrange": "mirror"
+  },
+  "afterBout2_byArchetypeLeader": {
+   "rushdown": "giant",
+   "zoner": "statue",
+   "grappler": "blur",
+   "midrange": "drill"
+  },
+  "last": "final"
+ },
+ "scenes": {
+  "door": {
+   "kind": "door",
+   "title": "The door",
+   "text": "There's a duel night in an old gym across town. The sign says the doors are closed. You can hear the crowd inside.",
+   "choices": [
+    {
+     "id": "fire-earth",
+     "label": "Knock until someone opens up.",
+     "then": "A big man opens the door, laughing. \"Persistent,\" he says. \"You're in.\""
+    },
+    {
+     "id": "air-water",
+     "label": "Find another way in.",
+     "then": "There's a side entrance by the loading dock. You're inside before the song changes."
+    },
+    {
+     "id": "void-plasma",
+     "label": "Ask who decided it was closed.",
+     "then": "The man on the door has no good answer. He steps aside."
+    }
+   ]
+  },
+  "desk": {
+   "kind": "element",
+   "title": "The sign-up desk",
+   "text": "The bracket is full. One name on it hasn't shown up.",
+   "choices": [
+    {
+     "id": "fire",
+     "label": "Take the spot now and sort it out later.",
+     "then": "Your name is on the board before anyone objects."
+    },
+    {
+     "id": "earth",
+     "label": "Wait by the desk for as long as it takes.",
+     "then": "An hour later they sigh and hand you the pen."
+    },
+    {
+     "id": "air",
+     "label": "Enter as the missing person.",
+     "then": "Tonight your name is Gordon."
+    },
+    {
+     "id": "plasma",
+     "label": "Ask to see the rule that says you can't.",
+     "then": "There isn't one. They hand you the pen."
+    }
+   ]
+  },
+  "corridor": {
+   "kind": "element",
+   "title": "The back corridor",
+   "text": "You come out by the lockers. A steward spots you. \"Fighters only back here.\"",
+   "choices": [
+    {
+     "id": "air",
+     "label": "Act like you're late for your own match.",
+     "then": "He apologises and points you to the mats."
+    },
+    {
+     "id": "water",
+     "label": "Show him the entry form you already filled in.",
+     "then": "You knew there'd be a form. He stamps it."
+    },
+    {
+     "id": "earth",
+     "label": "Pick up a stack of chairs and make yourself useful.",
+     "then": "Twenty chairs later, someone hands you a wristband."
+    },
+    {
+     "id": "void",
+     "label": "Say nothing and hold his eye.",
+     "then": "He decides he never saw you."
+    }
+   ]
+  },
+  "organiser": {
+   "kind": "element",
+   "title": "The organiser",
+   "text": "The organiser comes over to see who's asking questions. She has one spot left, and two other people want it.",
+   "choices": [
+    {
+     "id": "plasma",
+     "label": "Point out that the other two missed the deadline.",
+     "then": "She checks. You're right. That leaves you."
+    },
+    {
+     "id": "void",
+     "label": "Tell her you don't need it, and mean it.",
+     "then": "She gives it to you. The others wanted it too loudly."
+    },
+    {
+     "id": "water",
+     "label": "Explain exactly how you'd fit her bracket.",
+     "then": "You've already worked out the pairings. She likes that."
+    },
+    {
+     "id": "fire",
+     "label": "Step onto the mat and start stretching.",
+     "then": "By the time they've agreed, you're warm."
+    }
+   ]
+  },
+  "delay": {
+   "kind": "element",
+   "title": "The delay",
+   "text": "Your match is called, then delayed. Then delayed again.",
+   "choices": [
+    {
+     "id": "fire",
+     "label": "Walk out there and call them on.",
+     "then": "The crowd loves it. Your opponent has to follow."
+    },
+    {
+     "id": "earth",
+     "label": "Eat something and save your strength.",
+     "then": "When it's finally time, they're restless and you're fed."
+    },
+    {
+     "id": "plasma",
+     "label": "Find whatever keeps delaying it and put a stop to it.",
+     "then": "It was a faulty clock. It isn't faulty now."
+    },
+    {
+     "id": "water",
+     "label": "Use the time to study your opponent.",
+     "then": "Their left shoulder drops before every swing. Noted."
+    }
+   ]
+  },
+  "line": {
+   "kind": "element",
+   "title": "The long line",
+   "text": "There's one warm-up mat, and a long line for it.",
+   "choices": [
+    {
+     "id": "earth",
+     "label": "Hold your place and get your turn.",
+     "then": "It takes a while. You use every minute of it."
+    },
+    {
+     "id": "fire",
+     "label": "Step on now. They can join you.",
+     "then": "Two of them do. The rest find somewhere else to look."
+    },
+    {
+     "id": "air",
+     "label": "Warm up on the bleachers instead.",
+     "then": "It's better up there. You draw a small crowd."
+    },
+    {
+     "id": "void",
+     "label": "Skip it and find somewhere quiet.",
+     "then": "Ten minutes of silence. You feel ready."
+    }
+   ]
+  },
+  "bag": {
+   "kind": "element",
+   "title": "The missing bag",
+   "text": "Your bag is gone, and your gear was in it.",
+   "choices": [
+    {
+     "id": "air",
+     "label": "Borrow something ridiculous and make it work.",
+     "then": "It's two sizes too big and covered in stars. Perfect."
+    },
+    {
+     "id": "earth",
+     "label": "Fight in what you're wearing.",
+     "then": "These shoes have done worse."
+    },
+    {
+     "id": "water",
+     "label": "Open the spare bag you packed.",
+     "then": "Of course you packed a spare."
+    },
+    {
+     "id": "plasma",
+     "label": "Stand at the exit and check every bag that leaves.",
+     "then": "The third one is yours. So is the apology."
+    }
+   ]
+  },
+  "rumour": {
+   "kind": "element",
+   "title": "The rumour",
+   "text": "Your opponent has been swapped. You prepared for somebody else.",
+   "choices": [
+    {
+     "id": "water",
+     "label": "Ask around until you know the new one too.",
+     "then": "Three conversations later, you do."
+    },
+    {
+     "id": "air",
+     "label": "Good. Make it up as you go.",
+     "then": "You were getting bored of the old plan anyway."
+    },
+    {
+     "id": "void",
+     "label": "Make sure they learn nothing about you.",
+     "then": "They ask around. Nobody can tell them a thing."
+    },
+    {
+     "id": "fire",
+     "label": "It doesn't matter who it is. Go.",
+     "then": "You're on the mat before their name is read out."
+    }
+   ]
+  },
+  "crowd": {
+   "kind": "element",
+   "title": "The attention",
+   "text": "People have noticed you. They want to know who you are.",
+   "choices": [
+    {
+     "id": "void",
+     "label": "Leave them wondering.",
+     "then": "The story they invent is better."
+    },
+    {
+     "id": "water",
+     "label": "Tell them exactly what you want them to know.",
+     "then": "By the time you're called, the right people believe the right things."
+    },
+    {
+     "id": "plasma",
+     "label": "Tell them to ask you after the match.",
+     "then": "They stop asking."
+    },
+    {
+     "id": "earth",
+     "label": "Stay and talk to every one of them.",
+     "then": "It takes an hour. Now you have a cheering section."
+    }
+   ]
+  },
+  "call": {
+   "kind": "element",
+   "title": "The bad call",
+   "text": "The match before yours ends on a bad call. Nobody else seems to have seen it.",
+   "choices": [
+    {
+     "id": "plasma",
+     "label": "Stop everything and say so.",
+     "then": "Silence. Then the referee reverses it."
+    },
+    {
+     "id": "void",
+     "label": "Say nothing. Remember the referee.",
+     "then": "He can feel you watching him."
+    },
+    {
+     "id": "fire",
+     "label": "Get out there. The next match will bury it.",
+     "then": "The booing turns into cheering before you've even bowed."
+    },
+    {
+     "id": "air",
+     "label": "Make a joke that everybody gets.",
+     "then": "Even the referee laughs. Then he reverses it."
+    }
+   ]
+  },
+  "bout-1": {
+   "kind": "archetype",
+   "title": "First match",
+   "text": "The bell goes. Your opponent circles with their hands up, giving nothing away. How do you open?",
+   "openers": {
+    "fire": "You're over the ropes before your name is finished.",
+    "earth": "You climb in, plant your feet and breathe.",
+    "air": "You take the stairs two at a time and bow to the wrong side on purpose.",
+    "water": "You check the corners, the lights and the floor. Then you nod.",
+    "void": "You're already in the ring when they announce you.",
+    "plasma": "You look at the referee, then at your opponent, until both of them look away."
+   },
+   "choices": [
+    {
+     "id": "rushdown",
+     "label": "Small, quick hits until something gets through.",
+     "then": "One in four lands. That's plenty."
+    },
+    {
+     "id": "zoner",
+     "label": "Keep your distance and set something up for later.",
+     "then": "They step exactly where you hoped they would."
+    },
+    {
+     "id": "grappler",
+     "label": "Walk through the small stuff and get hold of them.",
+     "then": "You take two on the way in. They only take one, and it's yours."
+    },
+    {
+     "id": "midrange",
+     "label": "Watch what they do first, then choose.",
+     "then": "They like the left side. They won't for long."
+    }
+   ]
+  },
+  "covered": {
+   "kind": "archetype",
+   "title": "They cover up",
+   "text": "You win the first one. Your second opponent saw it. They've covered up, and your quick hits are bouncing off.",
+   "choices": [
+    {
+     "id": "rushdown",
+     "label": "Keep them coming. Arms get tired.",
+     "then": "By the fortieth, theirs do."
+    },
+    {
+     "id": "zoner",
+     "label": "Back off and leave them something to walk into.",
+     "then": "They lower their guard to look for you. That was the trap."
+    },
+    {
+     "id": "grappler",
+     "label": "Forget hitting. Pick them up.",
+     "then": "A guard doesn't help much in the air."
+    },
+    {
+     "id": "midrange",
+     "label": "Go wherever the guard isn't.",
+     "then": "High, high, low. There it is."
+    }
+   ]
+  },
+  "charge": {
+   "kind": "archetype",
+   "title": "They charge",
+   "text": "You win the first one. Your second opponent has worked out your distance, and they're running straight at you.",
+   "choices": [
+    {
+     "id": "zoner",
+     "label": "Let them. You planned for this.",
+     "then": "The third thing you set up is the one that gets them."
+    },
+    {
+     "id": "rushdown",
+     "label": "Run at them too, and get more hits in.",
+     "then": "It isn't pretty. You land six, they land four."
+    },
+    {
+     "id": "grappler",
+     "label": "Stand still and catch them.",
+     "then": "All that speed, and it ends in your arms."
+    },
+    {
+     "id": "midrange",
+     "label": "Wait to see which way they lean.",
+     "then": "Right. They always go right."
+    }
+   ]
+  },
+  "distance": {
+   "kind": "archetype",
+   "title": "They stay away",
+   "text": "You win the first one. Your second opponent saw that grip, and now they won't come near you.",
+   "choices": [
+    {
+     "id": "grappler",
+     "label": "Keep walking. The ring only has so much room.",
+     "then": "They run out of ring. You don't run out of patience."
+    },
+    {
+     "id": "rushdown",
+     "label": "Chase them with whatever reaches.",
+     "then": "A dozen taps later they've forgotten to watch your hands."
+    },
+    {
+     "id": "zoner",
+     "label": "Give them one safe place to stand, and get it ready.",
+     "then": "They stand there. It isn't safe."
+    },
+    {
+     "id": "midrange",
+     "label": "Change your stance and see what tempts them back.",
+     "then": "They think you've given up on it. They come back in."
+    }
+   ]
+  },
+  "mirror": {
+   "kind": "archetype",
+   "title": "They wait too",
+   "text": "You win the first one. Your second opponent is watching you as closely as you're watching them. Nobody moves.",
+   "choices": [
+    {
+     "id": "midrange",
+     "label": "Show them the wrong habit, then break it.",
+     "then": "They answer the habit. You weren't doing it any more."
+    },
+    {
+     "id": "rushdown",
+     "label": "Move first, and don't stop moving.",
+     "then": "They were ready for one hit. You brought nine."
+    },
+    {
+     "id": "zoner",
+     "label": "Use the quiet to get everything in place.",
+     "then": "When they finally move, there's nowhere good to go."
+    },
+    {
+     "id": "grappler",
+     "label": "Wait them out, then take it all in one go.",
+     "then": "They blink. It's over in a single throw."
+    }
+   ]
+  },
+  "giant": {
+   "kind": "archetype",
+   "title": "The semi-final",
+   "text": "She's enormous, and she's slow. One clean hit from her would end it.",
+   "choices": [
+    {
+     "id": "rushdown",
+     "label": "Never stop. She can't swing if she's busy.",
+     "then": "She's still deciding which one to block."
+    },
+    {
+     "id": "zoner",
+     "label": "Stay out of reach and wear her down from there.",
+     "then": "Every step costs her something."
+    },
+    {
+     "id": "grappler",
+     "label": "Take the hit, if it gets you the throw.",
+     "then": "Your ears are ringing. She's on the floor."
+    },
+    {
+     "id": "midrange",
+     "label": "Learn the swing, then step inside it.",
+     "then": "Third time she winds up, you're already there."
+    }
+   ]
+  },
+  "statue": {
+   "kind": "archetype",
+   "title": "The semi-final",
+   "text": "He won't attack. He stands in the middle, and he's happy to stand there all night.",
+   "choices": [
+    {
+     "id": "zoner",
+     "label": "Fine. Use the time to surround him.",
+     "then": "By the time he moves, it's too late to."
+    },
+    {
+     "id": "rushdown",
+     "label": "Tap, tap, tap, until he has to do something.",
+     "then": "He finally swings, just to make it stop."
+    },
+    {
+     "id": "grappler",
+     "label": "Walk up and move him yourself.",
+     "then": "He's heavier than he looks. So are you."
+    },
+    {
+     "id": "midrange",
+     "label": "Try a little of everything and see what he hates.",
+     "then": "He hates the low one. He gets a lot of the low one."
+    }
+   ]
+  },
+  "blur": {
+   "kind": "archetype",
+   "title": "The semi-final",
+   "text": "She's fast. You've reached for her five times, and five times she wasn't there.",
+   "choices": [
+    {
+     "id": "grappler",
+     "label": "You only need to be right once.",
+     "then": "Sixth time."
+    },
+    {
+     "id": "rushdown",
+     "label": "Stop reaching, start flicking. Something will land.",
+     "then": "The first one that lands slows her. The rest are easier."
+    },
+    {
+     "id": "zoner",
+     "label": "Fill the space she needs to run in.",
+     "then": "Fast doesn't help with nowhere to go."
+    },
+    {
+     "id": "midrange",
+     "label": "Work out the pattern, then be there early.",
+     "then": "Left, left, back. You're waiting at back."
+    }
+   ]
+  },
+  "drill": {
+   "kind": "archetype",
+   "title": "The semi-final",
+   "text": "He has one move, and it's perfect. Nobody has beaten it all night.",
+   "choices": [
+    {
+     "id": "midrange",
+     "label": "Find the one thing it can't deal with.",
+     "then": "It takes you two rounds. Then it takes you two seconds."
+    },
+    {
+     "id": "rushdown",
+     "label": "Get so many hits in that he never starts it.",
+     "then": "A perfect move needs a moment. You don't give him one."
+    },
+    {
+     "id": "zoner",
+     "label": "Make him use it on something that isn't you.",
+     "then": "He does it beautifully. You're over there."
+    },
+    {
+     "id": "grappler",
+     "label": "Let him do it, and grab him while he does.",
+     "then": "Perfect moves leave the arms in the same place every time."
+    }
+   ]
+  },
+  "final": {
+   "kind": "win",
+   "title": "The final",
+   "text": "The whole gym is standing. The bell goes. How does it end?",
+   "openers": {
+    "rushdown": "Your knuckles are sore and you can't stop bouncing.",
+    "zoner": "You've already looked at every corner of this ring twice.",
+    "grappler": "You roll your shoulders and flex your hands, once.",
+    "midrange": "You've been watching the other bracket all night."
+   },
+   "choices": [
+    {
+     "id": "fire",
+     "label": "It's over before they've settled in.",
+     "then": "Someone in the back asks if it has started yet."
+    },
+    {
+     "id": "earth",
+     "label": "They've got nothing more to give, and you still do.",
+     "then": "You help them up. You could go again."
+    },
+    {
+     "id": "air",
+     "label": "They block it, and it doesn't matter.",
+     "then": "They did everything right. They're still working out what happened."
+    },
+    {
+     "id": "water",
+     "label": "You have the exact answer to what they try.",
+     "then": "You'd been saving it since the parking lot."
+    },
+    {
+     "id": "void",
+     "label": "They reach for something, and there's nothing left.",
+     "then": "It goes very quiet. You like it quiet."
+    },
+    {
+     "id": "plasma",
+     "label": "They try their big move, and you say no.",
+     "then": "Their best idea all night, and it never happens."
+    }
+   ]
+  }
+ },
+ "outcomes": {
+  "firebrand": {
+   "name": "The Firebrand",
+   "element": "fire",
+   "archetype": "rushdown",
+   "line": "Ends it fast, by never stopping.",
+   "who": "You say yes before the question is finished, and everyone's night gets louder when you arrive.",
+   "flaw": "You run out of fuel and call it bad luck."
+  },
+  "detonator": {
+   "name": "The Detonator",
+   "element": "fire",
+   "archetype": "zoner",
+   "line": "Ends it fast, from over there.",
+   "who": "You light the fuse, then step back to enjoy it. You're impatient, but tidy about it.",
+   "flaw": "You can't resist setting it off early."
+  },
+  "gambler": {
+   "name": "The Gambler",
+   "element": "fire",
+   "archetype": "grappler",
+   "line": "Ends it fast, all at once.",
+   "who": "You'd rather lose big than win small, and you tell great stories about both.",
+   "flaw": "You never have a second plan."
+  },
+  "opportunist": {
+   "name": "The Opportunist",
+   "element": "fire",
+   "archetype": "midrange",
+   "line": "Ends it fast, the moment you let them.",
+   "who": "You look relaxed until there's an opening. Then it's already over.",
+   "flaw": "You see openings that aren't there."
+  },
+  "workhorse": {
+   "name": "The Workhorse",
+   "element": "earth",
+   "archetype": "rushdown",
+   "line": "Never runs out, and never lets up.",
+   "who": "You show up, do the work and show up again. You win by still being there.",
+   "flaw": "You mistake busy for winning."
+  },
+  "architect": {
+   "name": "The Architect",
+   "element": "earth",
+   "archetype": "zoner",
+   "line": "Never runs out, because it was built that way.",
+   "who": "You do it properly the first time, and there's a reason for every brick.",
+   "flaw": "You're still building when the game ends."
+  },
+  "juggernaut": {
+   "name": "The Juggernaut",
+   "element": "earth",
+   "archetype": "grappler",
+   "line": "Never runs out, and keeps on walking.",
+   "who": "You're slow to start and impossible to stop. You take the hit and keep going.",
+   "flaw": "You take hits you didn't need to."
+  },
+  "steward": {
+   "name": "The Steward",
+   "element": "earth",
+   "archetype": "midrange",
+   "line": "Never runs out, and always has a spare.",
+   "who": "You look after everyone and waste nothing. People eat well around you.",
+   "flaw": "You save it for later until later is gone."
+  },
+  "daredevil": {
+   "name": "The Daredevil",
+   "element": "air",
+   "archetype": "rushdown",
+   "line": "Makes your guard pointless, at full speed.",
+   "who": "You trust your feet more than the floor, and you make hard things look careless.",
+   "flaw": "The landing."
+  },
+  "trickster": {
+   "name": "The Trickster",
+   "element": "air",
+   "archetype": "zoner",
+   "line": "Makes your guard pointless, by pointing it the wrong way.",
+   "who": "They're watching the wrong hand, and you know it.",
+   "flaw": "You outsmart yourself for fun."
+  },
+  "matador": {
+   "name": "The Matador",
+   "element": "air",
+   "archetype": "grappler",
+   "line": "Makes your guard pointless, with one turn of the wrist.",
+   "who": "You invite the charge. You were never where they aimed.",
+   "flaw": "You need an audience."
+  },
+  "improviser": {
+   "name": "The Improviser",
+   "element": "air",
+   "archetype": "midrange",
+   "line": "Makes your guard pointless, differently every time.",
+   "who": "You never do it the same way twice. You call it a plan afterwards.",
+   "flaw": "You get bored of the simple answer."
+  },
+  "natural": {
+   "name": "The Natural",
+   "element": "water",
+   "archetype": "rushdown",
+   "line": "Always has an answer, and another one after it.",
+   "who": "Each move leads into the next, and you never seem to hurry.",
+   "flaw": "You lose the thread when somebody interrupts."
+  },
+  "navigator": {
+   "name": "The Navigator",
+   "element": "water",
+   "archetype": "zoner",
+   "line": "Always has an answer, from three turns ago.",
+   "who": "You saw it coming a while back, and you're quietly checking the map anyway.",
+   "flaw": "You trust the map over the weather."
+  },
+  "angler": {
+   "name": "The Angler",
+   "element": "water",
+   "archetype": "grappler",
+   "line": "Always has an answer, and only needs one.",
+   "who": "You can sit still for hours. You only need one bite.",
+   "flaw": "You let good ones go, waiting for a better one."
+  },
+  "diplomat": {
+   "name": "The Diplomat",
+   "element": "water",
+   "archetype": "midrange",
+   "line": "Always has an answer, once you've finished talking.",
+   "who": "You listen first, then say the one useful thing.",
+   "flaw": "You're so busy adjusting that you forget what you wanted."
+  },
+  "thief": {
+   "name": "The Thief",
+   "element": "void",
+   "archetype": "rushdown",
+   "line": "Leaves you nothing, one pocket at a time.",
+   "who": "You're gone before anyone notices what's missing.",
+   "flaw": "You take things you have no use for."
+  },
+  "hermit": {
+   "name": "The Hermit",
+   "element": "void",
+   "archetype": "zoner",
+   "line": "Leaves you nothing, and keeps the door shut.",
+   "who": "You like the quiet, and you'll make some if you have to.",
+   "flaw": "You let the world get on without you."
+  },
+  "collector": {
+   "name": "The Collector",
+   "element": "void",
+   "archetype": "grappler",
+   "line": "Leaves you nothing, except good manners.",
+   "who": "You only want one thing, and it's theirs. You're very polite about it.",
+   "flaw": "You can't let anything go."
+  },
+  "outsider": {
+   "name": "The Outsider",
+   "element": "void",
+   "archetype": "midrange",
+   "line": "Leaves you nothing, including a clue.",
+   "who": "You don't play by the room's rules. The room finds that fascinating.",
+   "flaw": "You keep help at a distance too."
+  },
+  "heckler": {
+   "name": "The Heckler",
+   "element": "plasma",
+   "archetype": "rushdown",
+   "line": "Decides what's allowed, out loud, constantly.",
+   "who": "You have something to say about everything they try. Your timing is annoyingly good.",
+   "flaw": "You rise to bait."
+  },
+  "gatekeeper": {
+   "name": "The Gatekeeper",
+   "element": "plasma",
+   "archetype": "zoner",
+   "line": "Decides what's allowed through.",
+   "who": "Nothing gets past you without a reason. You're fair, but you're strict.",
+   "flaw": "You guard the wrong door."
+  },
+  "enforcer": {
+   "name": "The Enforcer",
+   "element": "plasma",
+   "archetype": "grappler",
+   "line": "Decides what's allowed, once.",
+   "who": "You give one warning, and you mean it.",
+   "flaw": "You wait for a rule to be broken."
+  },
+  "debater": {
+   "name": "The Debater",
+   "element": "plasma",
+   "archetype": "midrange",
+   "line": "Decides what's allowed, after hearing you out.",
+   "who": "You let them finish, then take it apart point by point.",
+   "flaw": "You'd rather be right than finished."
+  }
+ }
+}

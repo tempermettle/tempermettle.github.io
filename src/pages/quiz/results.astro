@@ -1,0 +1,15 @@
+---
+import Layout from "@/layouts/BaseLayout.astro";
+import Section from "@/components/Wrapper/Section.astro";
+import ContentQuizResults from "@/components/Content/ContentQuizResults.astro";
+---
+
+<Layout
+  title="Which fighter is everyone?"
+  description="Every finished night at the duel tournament, added up: the most common fighter, the rarest one, and what people did in every scene."
+>
+  {/* The numbers */}
+  <Section paddingTop="navoverlap" paddingBottom="large">
+    <ContentQuizResults />
+  </Section>
+</Layout>

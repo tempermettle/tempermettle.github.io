@@ -1,0 +1,15 @@
+---
+import Layout from "@/layouts/BaseLayout.astro";
+import Section from "@/components/Wrapper/Section.astro";
+import ContentQuizMain from "@/components/Content/ContentQuizMain.astro";
+---
+
+<Layout
+  title="Which fighter are you? A Muscle Memories story"
+  description="One night at a duel tournament, seven choices, about two minutes. What you do decides what happens next, and which of 24 fighters you turn out to be."
+>
+  {/* The story */}
+  <Section paddingTop="navoverlap" paddingBottom="large">
+    <ContentQuizMain />
+  </Section>
+</Layout>

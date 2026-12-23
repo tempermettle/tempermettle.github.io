@@ -1,0 +1,905 @@
+---
+import type { ImageMetadata } from "astro";
+import Heading from "@/components/Typography/Heading.astro";
+import Paragraph from "@/components/Typography/Paragraph.astro";
+import Button from "@/components/Button.astro";
+import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
+import {
+  FLOW,
+  QUIZ_PRIVACY,
+  QUIZ_RESULTS_URL,
+  SCENES,
+  STEPS,
+} from "@/data/quiz.ts";
+
+/**
+ * The story quiz. One live scene moves down the page as the night goes on, and
+ * every scene already played stays above it in a shorter form.
+ */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+const door = SCENES[FLOW.start];
+const files = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/game/{heroes,elements}/*.svg",
+  { eager: true },
+);
+const art = Object.fromEntries(
+  Object.entries(files).map(([path, file]) => [
+    path.split("/").pop()!.replace(".svg", ""),
+    file.default.src,
+  ]),
+);
+---
+
+{
+  render && (
+    <div class="quiz-main_wrap" data-art={JSON.stringify(art)}>
+      <div class="quiz-main_start">
+        <Heading tag="h1" variant="display" maxWidth={14}>
+          Which fighter are you?
+        </Heading>
+        <div class="quiz-main_intro" data-part="intro">
+          <Paragraph variant="large" maxWidth={46}>
+            There's a duel tournament across town tonight, and what you do
+            decides what happens next. One night, seven choices, about two
+            minutes.
+          </Paragraph>
+          <ButtonWrapper class="quiz-main_script">
+            <Button class="lg" data-action="start">
+              Start
+            </Button>
+            <Button
+              element="link"
+              href={QUIZ_RESULTS_URL}
+              emphasis="secondary"
+              class="lg"
+            >
+              See everyone's results
+            </Button>
+          </ButtonWrapper>
+          <noscript>
+            <p>
+              The story needs JavaScript to run. You can still{" "}
+              <a href={QUIZ_RESULTS_URL}>see everyone's results</a>.
+            </p>
+          </noscript>
+        </div>
+      </div>
+
+      <ol
+        class="quiz-main_past"
+        data-part="past"
+        aria-label="Your night so far"
+        hidden
+      />
+
+      <div class="quiz-main_scene" data-part="scene" hidden>
+        <p class="quiz-main_marks" data-part="marks" role="img">
+          {Array.from({ length: STEPS }, () => (
+            <span />
+          ))}
+        </p>
+        <Heading tag="h2" tabindex="-1" data-part="title">
+          {door.title}
+        </Heading>
+        <p class="quiz-main_text" data-part="opener" hidden />
+        <p class="quiz-main_text" data-part="text">
+          {door.text}
+        </p>
+        <div class="quiz-main_choices" data-part="choices" />
+        <div class="quiz-main_after" data-part="after" hidden>
+          <p class="quiz-main_did" data-part="did" />
+          <p class="quiz-main_text" data-part="then" />
+          <ButtonWrapper>
+            <Button class="lg" data-action="continue">
+              Continue
+            </Button>
+            <Button variant="link" data-action="undo">
+              Change my mind
+            </Button>
+          </ButtonWrapper>
+        </div>
+      </div>
+
+      <div class="quiz-main_result" data-part="result" hidden>
+        <div class="quiz-main_card">
+          <p class="quiz-main_kind">
+            <img data-part="icon" alt="" width="24" height="24" />
+            <span data-part="kind" />
+          </p>
+          <h2
+            class="heading text-style-display"
+            tabindex="-1"
+            data-part="name"
+          />
+          <p class="quiz-main_line" data-part="line" />
+          <p class="quiz-main_text" data-part="who" />
+          <p class="quiz-main_text" data-part="flaw" />
+          <p class="quiz-main_lean" data-part="lean" />
+        </div>
+
+        <section>
+          <Heading tag="h3">What you're made of</Heading>
+          <ol class="quiz-main_bars" data-part="bars" />
+        </section>
+
+        <section>
+          <Heading tag="h3">Who fights like you</Heading>
+          <a class="quiz-main_hero" data-part="hero">
+            <img data-part="emblem" alt="" width="400" height="500" />
+            <span>
+              <small data-part="hero-note" />
+              <strong data-part="hero-name" />
+              <span data-part="hero-text" />
+            </span>
+          </a>
+        </section>
+
+        <section>
+          <Heading tag="h3">Your night</Heading>
+          <p class="quiz-main_text" data-part="night" />
+        </section>
+
+        <div>
+          <ButtonWrapper marginTop="0">
+            <Button class="lg" data-action="share">
+              Share
+            </Button>
+            <Button
+              element="link"
+              href={QUIZ_RESULTS_URL}
+              emphasis="secondary"
+              class="lg"
+            >
+              See everyone's results
+            </Button>
+            <Button emphasis="secondary" class="lg" data-action="again">
+              Play again
+            </Button>
+          </ButtonWrapper>
+          <p class="quiz-main_shared" role="status" data-part="shared" />
+        </div>
+
+        <section data-part="nights">
+          <Heading tag="h3" tabindex="-1">
+            Your past nights
+          </Heading>
+          <ol class="quiz-main_nights" data-part="nights-list" />
+          <Button variant="link" data-action="clear">
+            Clear
+          </Button>
+        </section>
+      </div>
+
+      <p class="quiz-main_privacy">{QUIZ_PRIVACY}</p>
+      <p class="sr-only" role="status" data-part="say" />
+    </div>
+  )
+}
+<noscript>
+  <style>
+    .quiz-main_script {
+      display: none !important;
+    }
+  </style>
+</noscript>
+
+<style is:global>
+  @layer components {
+    .quiz-main_wrap {
+      width: 100%;
+      max-width: var(--max-width-small);
+      margin-inline: auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-7);
+      overflow-anchor: none;
+
+      [hidden] {
+        display: none !important;
+      }
+      p::before,
+      p::after {
+        content: none;
+      }
+
+      .quiz-main_start,
+      .quiz-main_intro {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-5);
+      }
+      .button-wrapper {
+        margin-top: 0;
+        gap: var(--space-3) var(--space-4);
+      }
+
+      .quiz-main_past {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-5);
+        li {
+          display: flex;
+          flex-direction: column;
+          gap: 0.375rem;
+          padding-left: var(--space-4);
+          border-left: var(--border-thick) solid var(--border);
+          font-size: var(--text-small);
+          line-height: 1.6;
+          color: var(--text-2);
+        }
+        h2 {
+          font-family: var(--display-family);
+          font-size: 1.375rem;
+          font-weight: var(--primary-regular);
+          line-height: 1.1;
+        }
+      }
+
+      .quiz-main_scene {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-5);
+        /* Leaves the end of the last scene in view above the new one. */
+        scroll-margin-top: clamp(5rem, 20svh, 13rem);
+        min-height: 78svh;
+      }
+      .quiz-main_scene h2,
+      .quiz-main_result h2,
+      .quiz-main_result h3 {
+        margin-block: 0;
+        &:focus {
+          outline: none;
+        }
+      }
+      .quiz-main_marks {
+        display: flex;
+        gap: 0.375rem;
+        span {
+          width: 1.25rem;
+          height: 0.25rem;
+          border-radius: var(--radius-round);
+          background-color: var(--border);
+          &.is-done {
+            background-color: var(--text-2);
+          }
+          &.is-now {
+            background-color: var(--focus-ring);
+          }
+        }
+      }
+      .quiz-main_text {
+        max-width: 60ch;
+        font-size: var(--text-large);
+        line-height: 1.6;
+      }
+
+      .quiz-main_choices {
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+      }
+      .quiz-main_choice {
+        width: 100%;
+        min-height: 3.25rem;
+        padding: 0.875rem 1.125rem;
+        border: var(--border-width) solid var(--border);
+        border-radius: var(--radius-main);
+        background-color: var(--background-3);
+        color: var(--text);
+        line-height: 1.5;
+        transition:
+          border-color var(--hover-duration) var(--hover-ease),
+          translate var(--hover-duration) var(--hover-ease);
+        @media (hover: hover) {
+          &:hover {
+            border-color: var(--focus-ring);
+            translate: 0.25rem 0;
+          }
+        }
+        &:active {
+          border-color: var(--focus-ring);
+        }
+      }
+      .quiz-main_after {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-5);
+      }
+      .quiz-main_did {
+        padding-left: var(--space-4);
+        border-left: var(--border-thick) solid var(--heading-accent);
+        line-height: 1.6;
+        color: var(--text-2);
+      }
+
+      .quiz-main_result {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-7);
+        scroll-margin-top: 5.5rem;
+        section {
+          display: flex;
+          flex-direction: column;
+          align-items: start;
+          gap: var(--space-4);
+        }
+      }
+      .quiz-main_card {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        padding: var(--space-6) var(--space-5);
+        border: 0.1875rem solid var(--rule-100);
+        border-radius: 0.875rem;
+        background-color: var(--background-3);
+        box-shadow: var(--shadow-card);
+      }
+      .quiz-main_kind {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: var(--text-2);
+        img {
+          width: 2.5rem;
+          height: 2.5rem;
+          padding: 0.25rem;
+          border-radius: var(--radius-small);
+          background-color: #fff;
+        }
+      }
+      .quiz-main_line {
+        font-family: var(--display-family);
+        font-size: 1.75rem;
+        line-height: 1.15;
+      }
+      .quiz-main_lean {
+        padding-top: var(--space-4);
+        border-top: var(--border-width) solid var(--border);
+        color: var(--text-2);
+      }
+
+      .quiz-main_bars {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        li {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: 0.375rem 1rem;
+          line-height: 1.4;
+        }
+        i {
+          grid-column: 1 / -1;
+          height: 0.5rem;
+          width: max(0.25rem, calc(var(--_share) * 100%));
+          border-radius: 0 0.25rem 0.25rem 0;
+          background-color: var(--heading-accent);
+        }
+      }
+
+      .quiz-main_hero {
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+        img {
+          flex: none;
+          width: 5rem;
+          border-radius: var(--radius-small);
+          box-shadow: var(--shadow-card);
+        }
+        > span {
+          display: flex;
+          flex-direction: column;
+          gap: 0.375rem;
+          line-height: 1.5;
+        }
+        small {
+          font-size: var(--text-small);
+          color: var(--text-2);
+        }
+        strong {
+          font-family: var(--display-family);
+          font-size: 2rem;
+          font-weight: var(--primary-regular);
+          line-height: 1;
+          text-decoration: underline;
+          text-decoration-color: var(--heading-accent);
+          text-decoration-thickness: var(--border-width);
+          text-underline-offset: 0.2em;
+        }
+        @media (hover: hover) {
+          &:hover strong {
+            color: var(--heading-accent);
+          }
+        }
+      }
+
+      .quiz-main_shared {
+        margin-top: var(--space-3);
+        font-size: var(--text-small);
+        overflow-wrap: anywhere;
+        &:empty {
+          display: none;
+        }
+      }
+      .quiz-main_nights {
+        width: 100%;
+        li {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: space-between;
+          gap: 0 1rem;
+          padding-block: 0.625rem;
+          border-top: var(--border-width) solid var(--border);
+          line-height: 1.5;
+        }
+        small {
+          font-size: var(--text-small);
+          color: var(--text-2);
+        }
+      }
+      .quiz-main_privacy {
+        font-size: var(--text-small);
+        line-height: 1.6;
+        color: var(--text-2);
+      }
+
+      .is-entering {
+        animation: quiz-main_in var(--dur-slow) var(--ease-temper) both;
+      }
+    }
+    @keyframes quiz-main_in {
+      from {
+        opacity: 0;
+        translate: 0 0.75rem;
+      }
+    }
+  }
+</style>
+
+<script>
+  import { SITE_LOCALE } from "@/consts.ts";
+  import { heroPage } from "@/data/game.ts";
+  import {
+    FLOW,
+    SCENES,
+    STEPS,
+    archetypeName,
+    choiceOf,
+    elementName,
+    eventsFor,
+    isRoute,
+    nextScene,
+    openerFor,
+    outcomeById,
+    outcomePage,
+    resultOf,
+    shareText,
+    storyOf,
+    type Pick,
+  } from "@/data/quiz.ts";
+  import { reduced } from "@/scripts/motion.ts";
+
+  interface Run {
+    picks: Pick[];
+    /** Chosen in the live scene, but not continued from yet. */
+    pending: string | null;
+    /** The live scene's choices, in the order they were dealt. */
+    order: string[];
+    /** Event paths already counted for this run. */
+    sent: string[];
+    shared: boolean;
+    /** Whether this run is on the visitor's own list of nights. */
+    kept: boolean;
+  }
+  interface Night {
+    outcome: string;
+    lean: string;
+    date: string;
+  }
+  interface Counter {
+    count?: (event: {
+      path: string;
+      title: string;
+      referrer: string;
+      event: boolean;
+      no_session: boolean;
+    }) => void;
+  }
+
+  const RUN_KEY = "mm-quiz:run";
+  const NIGHTS_KEY = "mm-quiz:nights";
+  const COUNTER = "https://temper-titans.goatcounter.com/count";
+  const PREFIX = "mm-quiz/";
+  /** GoatCounter turns away more than four events a second. */
+  const SEND_GAP = 400;
+
+  const read = (store: () => Storage, key: string): unknown => {
+    try {
+      return JSON.parse(store().getItem(key) ?? "null");
+    } catch {
+      return null;
+    }
+  };
+  const write = (store: () => Storage, key: string, value: unknown) => {
+    try {
+      if (value === null) store().removeItem(key);
+      else store().setItem(key, JSON.stringify(value));
+    } catch {
+      /* The quiz carries on without storage. */
+    }
+  };
+  const session = () => window.sessionStorage;
+  const local = () => window.localStorage;
+
+  const wrap = document.querySelector<HTMLElement>(".quiz-main_wrap");
+  if (wrap) {
+    const part = <T extends HTMLElement = HTMLElement>(name: string) =>
+      wrap.querySelector<T>(`[data-part="${name}"]`)!;
+    const action = (name: string) =>
+      wrap.querySelector<HTMLButtonElement>(`[data-action="${name}"]`)!;
+    const art = JSON.parse(wrap.dataset.art!) as Record<string, string>;
+
+    const fresh = (): Run => ({
+      picks: [],
+      pending: null,
+      order: [],
+      sent: [],
+      shared: false,
+      kept: false,
+    });
+    let run = fresh();
+    const save = () => write(session, RUN_KEY, run);
+
+    /* Counting. What a run owes is worked out from its choices, so a refresh
+       can only ever send what hasn't been sent. */
+    let counting = false;
+    let timer = 0;
+    const count = (path: string) => {
+      run.sent.push(path);
+      try {
+        (window as { goatcounter?: Counter }).goatcounter?.count?.({
+          path: PREFIX + path,
+          title: path,
+          referrer: "",
+          event: true,
+          no_session: true,
+        });
+      } catch {
+        /* Not being counted never stops the story. */
+      }
+    };
+    const owed = () =>
+      eventsFor(run.picks, run.shared).filter(
+        (path) => !run.sent.includes(path),
+      );
+    const send = () => {
+      if (!counting || timer) return;
+      const [path] = owed();
+      if (!path) return;
+      count(path);
+      save();
+      timer = window.setTimeout(() => {
+        timer = 0;
+        send();
+      }, SEND_GAP);
+    };
+    const sendRest = () => {
+      if (!counting || !owed().length) return;
+      owed().forEach(count);
+      save();
+    };
+    window.addEventListener("pagehide", sendRest);
+
+    const loadCounter = () => {
+      if (document.querySelector("script[data-goatcounter]")) return;
+      const script = document.createElement("script");
+      script.async = true;
+      script.dataset.goatcounter = COUNTER;
+      /* Page views stay off: "/quiz/" would land in the Titan quiz's numbers. */
+      script.dataset.goatcounterSettings = JSON.stringify({
+        no_onload: true,
+        no_events: true,
+      });
+      script.src = "https://gc.zgo.at/count.js";
+      script.onload = () => {
+        counting = true;
+        send();
+      };
+      document.head.append(script);
+    };
+
+    const shuffle = (ids: string[]) => {
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+      }
+      return ids;
+    };
+    const enter = (el: HTMLElement) => {
+      el.classList.remove("is-entering");
+      void el.offsetWidth;
+      el.classList.add("is-entering");
+    };
+    const say = (...lines: string[]) => {
+      part("say").textContent = lines.filter(Boolean).join(" ");
+    };
+    const glide = (el: HTMLElement) =>
+      el.scrollIntoView({
+        block: "start",
+        behavior: reduced() ? "instant" : "smooth",
+      });
+
+    const addPast = (pick: Pick) => {
+      const item = document.createElement("li");
+      const title = document.createElement("h2");
+      const did = document.createElement("p");
+      const then = document.createElement("p");
+      title.textContent = SCENES[pick.scene].title;
+      did.textContent = `You: ${choiceOf(pick)!.label}`;
+      then.textContent = choiceOf(pick)!.then;
+      item.append(title, did, then);
+      part("past").append(item);
+      part("past").hidden = false;
+    };
+
+    const scene = part("scene");
+    const choices = part("choices");
+    const after = part("after");
+
+    /** Shows what came of the pending choice, or the choices if there is none. */
+    const settle = () => {
+      const picked = run.pending
+        ? choiceOf({ scene: nextScene(run.picks)!, choice: run.pending })
+        : undefined;
+      choices.hidden = !!picked;
+      after.hidden = !picked;
+      if (!picked) return;
+      part("did").textContent = `You: ${picked.label}`;
+      part("then").textContent = picked.then;
+      enter(after);
+    };
+
+    const showScene = () => {
+      const id = nextScene(run.picks)!;
+      const { title, text, choices: options } = SCENES[id];
+      const known = options.map((choice) => choice.id);
+      if (
+        run.order.length !== known.length ||
+        !known.every((choice) => run.order.includes(choice))
+      )
+        run.order = shuffle(known);
+
+      const step = run.picks.length;
+      const opener = openerFor(id, run.picks);
+      part("marks").setAttribute("aria-label", `Scene ${step + 1} of ${STEPS}`);
+      [...part("marks").children].forEach((mark, i) => {
+        mark.classList.toggle("is-done", i < step);
+        mark.classList.toggle("is-now", i === step);
+      });
+      part("title").textContent = title;
+      part("opener").textContent = opener;
+      part("opener").hidden = !opener;
+      part("text").textContent = text;
+      choices.replaceChildren(
+        ...run.order.map((choice) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "quiz-main_choice";
+          button.dataset.choice = choice;
+          button.textContent = options.find(({ id }) => id === choice)!.label;
+          return button;
+        }),
+      );
+      settle();
+      scene.hidden = false;
+      part("result").hidden = true;
+      enter(scene);
+      part("title").focus({ preventScroll: true });
+      say(opener, text);
+    };
+
+    const showResult = () => {
+      const { outcome, lean, ranked, hero, close } = resultOf(run.picks);
+      scene.hidden = true;
+      part("result").hidden = false;
+
+      part<HTMLImageElement>("icon").src = art[outcome.element];
+      part("kind").textContent =
+        `${elementName(outcome.element)} ${archetypeName(outcome.archetype)}`;
+      part("name").textContent = outcome.name;
+      part("line").textContent = outcome.line;
+      part("who").textContent = outcome.who;
+      part("flaw").textContent = outcome.flaw;
+      part("lean").textContent = `With a little of ${lean.name}.`;
+
+      part("bars").replaceChildren(
+        ...ranked.slice(0, 5).map(({ outcome: { name }, share }) => {
+          const row = document.createElement("li");
+          const label = document.createElement("span");
+          const value = document.createElement("span");
+          const bar = document.createElement("i");
+          label.textContent = name;
+          value.textContent =
+            share < 0.01 ? "under 1%" : `${Math.round(share * 100)}%`;
+          bar.style.setProperty("--_share", String(share / ranked[0].share));
+          row.append(label, value, bar);
+          return row;
+        }),
+      );
+
+      part<HTMLAnchorElement>("hero").href = heroPage(hero.id);
+      part<HTMLImageElement>("emblem").src = art[hero.id];
+      part("hero-note").textContent = close
+        ? "Your closest match"
+        : "Nobody on the roster fights like you yet. The closest is";
+      part("hero-name").textContent = hero.name;
+      part("hero-text").textContent = hero.text;
+      part("night").textContent = storyOf(run.picks);
+      part("shared").textContent = "";
+
+      if (!run.kept) {
+        run.kept = true;
+        write(
+          local,
+          NIGHTS_KEY,
+          [
+            {
+              outcome: outcome.id,
+              lean: lean.id,
+              date: new Date().toISOString(),
+            },
+            ...nights(),
+          ].slice(0, 10),
+        );
+      }
+      showNights();
+      enter(part("result"));
+      part("name").focus({ preventScroll: true });
+      say(
+        outcome.line,
+        outcome.who,
+        outcome.flaw,
+        `With a little of ${lean.name}.`,
+      );
+    };
+
+    const nights = () => {
+      const kept = read(local, NIGHTS_KEY);
+      return (Array.isArray(kept) ? (kept as Night[]) : []).filter(
+        (night) =>
+          night &&
+          outcomeById(night.outcome) &&
+          outcomeById(night.lean) &&
+          !Number.isNaN(Date.parse(night.date)),
+      );
+    };
+    const showNights = () => {
+      const kept = nights();
+      part("nights").hidden = !kept.length;
+      part("nights-list").replaceChildren(
+        ...kept.map((night) => {
+          const row = document.createElement("li");
+          const name = document.createElement("span");
+          const date = document.createElement("small");
+          name.textContent = `${outcomeById(night.outcome)!.name}, with a little of ${outcomeById(night.lean)!.name}`;
+          date.textContent = new Date(night.date).toLocaleDateString(
+            SITE_LOCALE,
+            { day: "numeric", month: "long", year: "numeric" },
+          );
+          row.append(name, date);
+          return row;
+        }),
+      );
+    };
+
+    const show = () => {
+      const over = run.picks.length === STEPS;
+      if (over) showResult();
+      else showScene();
+      save();
+      return over ? part("result") : scene;
+    };
+
+    const begin = () => {
+      part("intro").hidden = true;
+      part("past").replaceChildren();
+      part("past").hidden = true;
+      run.picks.forEach(addPast);
+      loadCounter();
+      return show();
+    };
+
+    action("start").addEventListener("click", () => glide(begin()));
+
+    choices.addEventListener("click", (event) => {
+      const button = (event.target as Element).closest<HTMLElement>(
+        "[data-choice]",
+      );
+      if (!button || run.pending) return;
+      run.pending = button.dataset.choice!;
+      save();
+      settle();
+      say(part("then").textContent!);
+      action("continue").focus({ preventScroll: true });
+      glide(scene);
+    });
+
+    action("undo").addEventListener("click", () => {
+      const back = run.pending;
+      run.pending = null;
+      save();
+      settle();
+      choices
+        .querySelector<HTMLElement>(`[data-choice="${back}"]`)
+        ?.focus({ preventScroll: true });
+      glide(scene);
+    });
+
+    action("continue").addEventListener("click", () => {
+      if (!run.pending) return;
+      const pick = { scene: nextScene(run.picks)!, choice: run.pending };
+      const before = scene.getBoundingClientRect().top;
+      run.picks.push(pick);
+      run.pending = null;
+      run.order = [];
+      addPast(pick);
+      const next = show();
+      send();
+      /* Hold the new scene where the old one was, then ease it into place. */
+      window.scrollBy({
+        top: next.getBoundingClientRect().top - before,
+        behavior: "instant",
+      });
+      glide(next);
+    });
+
+    action("again").addEventListener("click", () => {
+      sendRest();
+      run = fresh();
+      glide(begin());
+    });
+
+    action("clear").addEventListener("click", () => {
+      write(local, NIGHTS_KEY, null);
+      showNights();
+      say("Your past nights are cleared.");
+      action("again").focus({ preventScroll: true });
+    });
+
+    action("share").addEventListener("click", async () => {
+      const { outcome } = resultOf(run.picks);
+      const text = shareText(outcome);
+      const url = new URL(outcomePage(outcome.id), location.origin).href;
+      const note = part("shared");
+      try {
+        if (navigator.share) await navigator.share({ text, url });
+        else {
+          await navigator.clipboard.writeText(`${text} ${url}`);
+          note.textContent = "Copied. Paste it anywhere.";
+        }
+      } catch (error) {
+        if ((error as Error).name === "AbortError") return;
+        note.textContent = `Copy this: ${text} ${url}`;
+      }
+      run.shared = true;
+      save();
+      send();
+    });
+
+    const kept = read(session, RUN_KEY) as Partial<Run> | null;
+    if (kept && Array.isArray(kept.picks) && isRoute(kept.picks)) {
+      run = { ...fresh(), ...kept };
+      const id = nextScene(run.picks) ?? FLOW.last;
+      if (run.pending && !choiceOf({ scene: id, choice: run.pending }))
+        run.pending = null;
+      begin().scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  }
+</script>

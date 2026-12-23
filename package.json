@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "astro dev",
     "check": "astro check",
+    "check:quiz": "node scripts/check-quiz.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",

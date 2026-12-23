@@ -7,7 +7,7 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # Rebuild every 6 hours so the Titan quiz results page picks up new GoatCounter numbers.
+  # Rebuild every 6 hours so both quiz results pages pick up new GoatCounter numbers.
   schedule:
     - cron: "17 */6 * * *"
 
@@ -28,7 +28,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Fetch Titan quiz stats from GoatCounter
+      - name: Fetch quiz stats from GoatCounter
         run: node scripts/fetch-quiz-stats.mjs
         env:
           GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN || vars.GOATCOUNTER_TOKEN }}

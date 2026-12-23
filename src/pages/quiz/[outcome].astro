@@ -1,0 +1,26 @@
+---
+import Layout from "@/layouts/BaseLayout.astro";
+import Section from "@/components/Wrapper/Section.astro";
+import ContentQuizOutcome from "@/components/Content/ContentQuizOutcome.astro";
+import { OUTCOMES, QUIZ_URL } from "@/data/quiz.ts";
+
+export function getStaticPaths() {
+  return OUTCOMES.map((outcome) => ({
+    params: { outcome: outcome.id },
+    props: { outcome },
+  }));
+}
+
+const { outcome } = Astro.props;
+---
+
+<Layout
+  title={`${outcome.name}: which fighter are you?`}
+  description={`${outcome.line} ${outcome.who}`}
+  image={`${QUIZ_URL}${outcome.id}.png`}
+>
+  {/* The ending */}
+  <Section paddingTop="navoverlap" paddingBottom="large">
+    <ContentQuizOutcome outcome={outcome} />
+  </Section>
+</Layout>
