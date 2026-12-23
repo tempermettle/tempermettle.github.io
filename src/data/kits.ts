@@ -140,27 +140,27 @@ export const KITS: Record<HeroId, Kit> = {
     ],
     beats: [
       {
-        at: 1.6,
+        at: 1.7,
         title: "Hook Throw",
         text: "One card pitched. The tether goes on Drew.",
       },
       {
-        at: 3.3,
+        at: 3,
         title: "Tether Hook",
         text: "7 ATK, straight from the wall. Fully blocked, but it connected.",
       },
       {
-        at: 5.8,
+        at: 5.7,
         title: "Chain Link",
         text: "2 Memory instead of 3, thanks to the tether.",
       },
       {
-        at: 7,
+        at: 8.6,
         title: "Gust Strike",
         text: "6 ATK into one blocker. 2 gets through.",
       },
       {
-        at: 9.3,
+        at: 11.2,
         title: "Sanzu Crossing",
         text: "1 damage, three times. Drew goes from 14 to 9 in one turn.",
       },
