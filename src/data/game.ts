@@ -20,15 +20,15 @@ export const heroPage = (id: string) => `/heroes/${id}/`;
 export const FIRST = [
   {
     q: "Who are you?",
-    a: "A fighter. You pick one of seven, and each has their own deck and their own way to hurt people. Whoever sits across from you is the other one.",
+    a: "A fighter. There are seven to pick from, and each has their own deck and their own idea of a good fight. The other one is whoever's sitting across from you.",
   },
   {
     q: "How do you win?",
-    a: "Everyone has health, called Mettle. You start with about 20. Get theirs to 0 before they do it to you. That's the only way to win.",
+    a: "Everyone has health, and here it's called Mettle. You each start with about 20. Get theirs to 0 before they get yours there.",
   },
   {
     q: "Why is it fun?",
-    a: "Every card you hold is an attack, a block and the money to pay for both. You never have enough. Neither do they, and you can both see it.",
+    a: "Every card in your hand is an attack, and a block, and the money to pay for both. You'll never have enough. Neither will they, and you'll each be watching the other one count.",
   },
 ] as const;
 
@@ -68,17 +68,17 @@ export const JOBS = [
   {
     id: "attack",
     name: "Swing with it",
-    text: "Gale Strike hits for 7. Playing it costs two more Air cards from your hand, so a big swing leaves you holding less.",
+    text: "Gale Strike hits for 7. Playing it costs two more Air cards from your hand, so the bigger you swing, the less you're holding when it's over.",
   },
   {
     id: "pay",
     name: "Pay with it",
-    text: "Pitch it and it covers one Air. It doesn't leave the table. It waits face up in your Memory, and three cards there buy a second attack or a super.",
+    text: "Pitch it and it pays for one Air. It doesn't leave the table. It waits face up in your Memory, and three cards there buy a second attack or a super.",
   },
   {
     id: "block",
     name: "Block with it",
-    text: "Hold it back and it stops 3. Against a swing of 8, five still get through, unless you give up another card.",
+    text: "Hold on to it and it stops 3. If an 8 is coming, five still get through, unless you can bear to give up another card.",
   },
 ] as const;
 
@@ -105,7 +105,7 @@ export const HEROES = [
     elements: ["air", "earth"],
     style: "Rushdown",
     stars: 3,
-    text: "Burns gas to attack, stand and attack again, until the tank runs dry.",
+    text: "Attacks, stands up, and attacks again, for as long as there's gas in the tank.",
     line: "Strike, Anchor, Strike.",
     clip: "Gale Force makes Anchor free. Arielle stands, attacks from the wall, stands again and swings Cyclone Cut.",
     rival: "Art Tillery",
@@ -116,7 +116,7 @@ export const HEROES = [
     elements: ["fire", "void"],
     style: "Midrange",
     stars: 2,
-    text: "Hits harder with every card in Memory. Too many, and the rage starts costing health.",
+    text: "Hits harder for every card in Memory. Past a point the rage wants paying too, and it takes health.",
     line: "A cheap attack, Shadowstep, then swing a sword.",
     clip: "Two Shadowsteps push Drew to four cards in Memory. That's Blood Rage, and Remnant Edge hits for 10.",
     rival: "Anne Kerr",
@@ -127,7 +127,7 @@ export const HEROES = [
     elements: ["air", "water"],
     style: "Midrange",
     stars: 2,
-    text: "Throws a hook, ties both fighters together, and makes every follow-up cheaper.",
+    text: "Throws a hook, and now you're tied together. Every follow-up gets cheaper, for both of you.",
     line: "Hook Throw, attack, then go again for less.",
     clip: "Hook Throw tethers Drew Blood, so the Chain Link costs 1 less. Anne attacks twice, then adds Sanzu Crossing.",
     rival: "Drew Blood",
@@ -138,7 +138,7 @@ export const HEROES = [
     elements: ["fire", "air"],
     style: "Zoner",
     stars: 2,
-    text: "Sticks bombs to your side of the table. Land a hit and you can pass one back.",
+    text: "Sticks bombs to your side of the table and waits. Land a hit and you can hand one back.",
     line: "Set a bomb, attack next turn, plant it when you connect.",
     clip: "Firestorm throws two bombs and sets them off. An attack lands, plants a third, and Short Fuse blows that one too.",
     rival: "Arielle Salt",
@@ -149,7 +149,7 @@ export const HEROES = [
     elements: ["earth", "fire"],
     style: "Midrange",
     stars: 3,
-    text: "Bakes minions that fight, go stale, and rise again.",
+    text: "Bakes minions that fight for a while, go stale, and get up again.",
     line: "Block with a minion, raise it next turn, then Strike.",
     clip: "Fresh Batch lets Brie Rise three times in one turn. Each minion gets up and attacks at once.",
     rival: "Paul Ariety",
@@ -160,7 +160,7 @@ export const HEROES = [
     elements: ["water", "plasma"],
     style: "Grappler",
     stars: 2,
-    text: "Magnetizes you, then grabs when you have nothing left to answer with.",
+    text: "Puts a magnet on you and lets you think about it. The grab comes next turn.",
     line: "Strike, Magnetize, then Grab next turn.",
     clip: "Brie Auche is already magnetized, so Tidal Breaker grabs for 12 instead of 6. Then the magnet goes back on.",
     rival: "Brie Auche",
@@ -171,7 +171,7 @@ export const HEROES = [
     elements: ["void", "plasma"],
     style: "Zoner",
     stars: 3,
-    text: "Loads the wall with orbs, then spends them all in one long string.",
+    text: "Loads the wall with orbs, one quiet turn at a time, then lets them all go in one long string.",
     line: "Set an orb every turn. Attack with it on the next.",
     clip: "Cass attacks out of the wall, teleports back to standing, and uses Rewrite to reload the wall mid-string.",
     rival: "Paul Ariety",
@@ -184,84 +184,84 @@ export const ERAS = [
     date: "January 2024",
     version: "Notes",
     title: "First notes",
-    text: "A design document for a card game that borrows from fighting games: a dial, frames, a meter and chains.",
+    text: "A design document for a card game that borrows from fighting games. It has a dial, frames, a meter and chains.",
     cut: ["The dial"],
   },
   {
     date: "May 2024",
     version: "Rules a.1",
     title: "The first rulebook",
-    text: "Twelve pages, written after the first playtest. The cards you pay with fill a meter that pays for later moves. That idea is still in the game.",
+    text: "Twelve pages, written after the first playtest. The cards you pay with fill a meter, and the meter pays for what comes later. That idea is still in the game.",
     cut: ["Three hitboxes", "The clock"],
   },
   {
     date: "April 2026",
     version: "v4",
     title: "Two decks",
-    text: "One deck of moves, and one of memories that sit on the table and power them. Every card's stats start coming out of a fixed budget.",
+    text: "One deck holds your moves. The other holds memories, which sit on the table and power them. Every card's stats start coming out of a fixed budget.",
     cut: ["The second deck", "The advantage gauge"],
   },
   {
     date: "June 2026",
     version: "v8",
     title: "Three decks and a race",
-    text: "Players fight over a shared arena for victory points. Element and playstyle become separate choices, and they still are.",
+    text: "There's an arena in the middle now, and both players fight over it for victory points. Element and playstyle become separate choices. They still are.",
     cut: ["Victory points", "The resource deck"],
   },
   {
     date: "August 2026",
     version: "v9",
     title: "The race is off",
-    text: "Points go, and it's about the fight again. A turn runs on a budget of speed, and whatever you don't spend pays for your defence.",
+    text: "The points go, and it's about the fight again. A turn runs on a budget of speed, and whatever you don't spend pays for your defence.",
     cut: ["Speed", "Poise"],
   },
   {
     date: "September 2026",
     version: "v17",
     title: "Cards become the only currency",
-    text: "Pay for a move with cards from your hand, and those cards build your Memory. Spending and saving turn into one act.",
+    text: "You pay for a move with cards from your hand, and those same cards build your Memory. Spending and saving become one act.",
     cut: ["A limit on Memory"],
   },
   {
     date: "October 2026",
     version: "v18",
     title: "The bots sit down",
-    text: "The first simulated duels. Every one ran out of cards before anybody won. Three bots take shape: Timmy, Johnny and Spike.",
+    text: "The first simulated duels. Every one of them ran out of cards before anybody won. Three bots take shape, and they get names: Timmy, Johnny and Spike.",
     cut: ["Attack tiers"],
   },
   {
     date: "October 2026",
     version: "v19",
     title: "Strip it back",
-    text: "The game felt bloated, so I cut it down to the least it could be and built up again from there.",
+    text: "The game felt bloated, so I cut it down to the least it could be. Then I built it up again from there.",
     cut: ["The set-card wall"],
   },
   {
     date: "November 2026",
     version: "v20 to v23",
     title: "Six elements",
-    text: "Elements come back, then a sixth joins them: Plasma. Each one gets its own way to win.",
+    text: "The elements come back, and a sixth one comes with them: Plasma. Each gets its own way to win.",
     cut: ["The wall break"],
   },
   {
     date: "December 2026",
     version: "v24.3",
     title: "Back to the table",
-    text: "I played it by hand, and it showed. Memory never built up, and some cards did nothing until the right moment. New rule: every card does something.",
+    text: "I played it by hand, and it showed. Memory never built up, and some cards did nothing but wait for the right moment. New rule: every card does something.",
     cut: ["Top-card-only Memory"],
   },
   {
     date: "December 2026",
     version: "v24.13",
     title: "Seven heroes",
-    text: "Heroes return, each with an engine. They all face the same test: ignoring the engine must never win more.",
+    text: "The heroes return, each with an engine. They all sit the same test: ignoring the engine must never win more.",
     cut: ["Parry cards"],
   },
   {
     date: "Today",
     version: "Print and play",
     title: "Ready for your table",
-    text: "Seven decks to print and cut at home. A web app teaches the rules and has three bots for when nobody's around.",
+    text: "Seven decks to print and cut at home. A web app teaches the rules, and it has three bots for the nights nobody's around.",
     cut: [],
   },
 ] as const;
@@ -270,15 +270,15 @@ export const ERAS = [
 export const TABLE = [
   {
     title: "You both watch it build",
-    text: "Every card you pay with lands face up in front of you. The big turn is coming, and everyone at the table can see it.",
+    text: "Every card you pay with lands face up in front of you. The big turn is coming. Everyone at the table can see it, and nobody says so.",
   },
   {
     title: "The wall is a bluff",
-    text: "You put cards in it face down. The only way to know what's there is to read the person who set them.",
+    text: "Cards go into it face down. If you want to know what they are, you'll have to read the person who put them there.",
   },
   {
     title: "The pieces are real",
-    text: "Art's bombs sit on top of your cards. Anne's tether is a coin on your hero. You pick them up, move them and hand them back.",
+    text: "Art's bombs sit on top of your cards. Anne's tether is a coin on your hero. You pick them up, you move them, and now and then you get to hand one back.",
   },
 ] as const;
 
@@ -286,35 +286,35 @@ export const TABLE = [
 export const ASKED = [
   {
     q: "Do I need to be good at fighting games?",
-    a: "No. The ideas carry over but the reflexes don't. If you can take 3 away from 7, you're ready.",
+    a: "No. The ideas come with you, and the reflexes can stay home. If you can take 3 away from 7, you're ready.",
   },
   {
     q: "How much do I have to remember?",
-    a: "Attack, block, and spend 3 Memory to go again. The rest is printed on the cards, and every deck comes with the rules on one page.",
+    a: "Attack, block, and spend 3 Memory to go again. That's all you have to carry. The rest is printed on the cards, and every deck comes with the rules on one page.",
   },
   {
     q: "Can I block only part of a hit?",
-    a: "Yes. Block with as many cards as you like and add up the blue numbers. What's left gets through. Some attacks do something extra if any damage lands, and some limit how many cards can block. They'll say so.",
+    a: "Yes. Block with as many cards as you like, add up the blue numbers, and whatever's left gets through. Some attacks do something extra if any damage lands, and some limit how many cards can block. The card will always tell you.",
   },
   {
     q: "What's the wall?",
-    a: "Somewhere to put a card you'll want later. At the end of your turn you can set one face down. You can play it from there, but it can't block or pay for anything.",
+    a: "It's where you put a card you'll want later. At the end of your turn you can set one there, face down. You can play it from the wall, but it can't block or pay for anything while it's in there.",
   },
   {
     q: "What if I run out of cards?",
-    a: "Shuffle your graveyard into a new deck and keep going.",
+    a: "Shuffle your graveyard into a new deck and keep going. Only Nostalgia, the longest format, ends when the cards do.",
   },
   {
     q: "Who should I play first?",
-    a: "Whoever looks fun. Then give your friend that hero's closest match, which is named on the hero's page.",
+    a: "Whoever looks like fun. Then give your friend that hero's closest match. You'll find the name on the hero's page.",
   },
 ] as const;
 
 /** For whoever is running someone else's first game. */
 export const TEACHING = [
-  "Set the table before they sit down, and let them pick things up while you talk.",
+  "Set the table before they sit down. Let them pick things up while you talk.",
   "Say how to win before you explain anything else.",
-  "Play a round or two with both hands face up. Then shuffle and start properly.",
+  "Play a round or two with both hands face up. Then shuffle, and start for real.",
   "Use their name and their cards in every example.",
   "Don't try to win. If they win the first one, there'll be a second.",
 ] as const;
@@ -323,19 +323,19 @@ export const TEACHING = [
 export const PRINT_STEPS = [
   {
     title: "Pick two heroes",
-    text: "One each. Every deck names its closest match, which makes the best first game. Start with Memento, the 20-card format.",
+    text: "One each. Every deck names its closest match, and that makes the best first game. Start with Memento, the 20-card format.",
   },
   {
     title: "Print at 100%",
-    text: "US Letter, single sided. Each PDF starts with how your hero plays and the rules on one page. Print the cards once for Memento, twice for Instinct, or three times for Nostalgia.",
+    text: "US Letter, single sided. The first two pages are for reading: how your hero plays, then the rules. Print the cards once for Memento, twice for Instinct, or three times for Nostalgia.",
   },
   {
     title: "Cut and sleeve",
-    text: "Cut on the grey lines. Put an old playing card behind each one in the sleeve and it shuffles like a real deck.",
+    text: "Cut on the grey lines. Slip an old playing card into the sleeve behind each one, and it shuffles like a real deck.",
   },
   {
     title: "Find a few counters",
-    text: "Coins, beads or dice. Page one tells you what your hero needs, and something to track health.",
+    text: "Coins, beads or dice. Page one says what your hero needs. You'll want something to track health with, too.",
   },
 ] as const;
 
@@ -343,14 +343,14 @@ export const PRINT_STEPS = [
 export const LESSONS = [
   {
     title: "Cut it, don't patch it.",
-    text: "When a rule caused trouble, I took it out instead of adding another rule to hold it up. Pages work the same way.",
+    text: "When a rule caused trouble, I took it out. The other way is to add a second rule to hold up the first, and then you have two. Pages work the same way.",
   },
   {
     title: "Put it on the table.",
-    text: "Good decisions come from what everyone can see. The game has no hidden maths, and a project with me has no hidden steps.",
+    text: "People decide well when they can see everything. The game has no hidden maths, and a project with me has no hidden steps.",
   },
   {
     title: "Everything does something.",
-    text: "A card that sits there waiting for its moment gets rewritten. So does a section nobody needs.",
+    text: "A card that sits around waiting for its moment gets rewritten. So does a section nobody needs.",
   },
 ] as const;

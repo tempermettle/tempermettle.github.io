@@ -54,15 +54,15 @@ export const PROBLEMS = [
   },
   {
     text: "Instagram is your homepage, and the algorithm owns it.",
-    sub: "I build you a home base on land you own. Your domain, your mailing list, your booking link, findable on Google without paying rent to a feed.",
+    sub: "I build you a home base on land you own: your domain, your mailing list, your booking link. People can find it on Google, and you stop paying rent to a feed.",
   },
   {
     text: "The template makes you look like everyone else in your scene.",
-    sub: "No themes, no page builders. Design from your brand up, so the site could only belong to you. If the brand needs work first, I do that too.",
+    sub: "No themes and no page builders. I design from your brand up, so the site couldn't belong to anyone else. If the brand needs work first, I do that too.",
   },
   {
     text: "You could build it yourself, but the work keeps coming first.",
-    sub: "You have the taste. You don't have the month. I handle design, build, and upkeep, and hand you a site you can update in minutes between the things you actually make.",
+    sub: "You have the taste. You don't have the month. I do the design, the build and the upkeep, and hand you a site you can update in minutes, between the things you actually make.",
   },
 ] as const;
 
@@ -109,19 +109,19 @@ export const TIMELINE = [
 export const STEPS = [
   {
     name: "Look in",
-    body: "We go through what you have now: what people see first, where they stop reading, what's missing. You get a short written read of it either way.",
+    body: "We go through what you have now: what people see first, where they stop reading, what's missing. You get a short written read of it, whether we go on or not.",
   },
   {
     name: "Set the tone",
-    body: "Layout, type, and colour, and the order things get noticed in. You see it early and often, not as a reveal at the end.",
+    body: "Layout, type and colour, and the order things get noticed in. You see it early and you see it often. There's no big reveal at the end.",
   },
   {
     name: "Fire it",
-    body: "Build, speed, accessibility, the part that makes it hold up. Tested on real phones, not just a resized browser.",
+    body: "Build, speed, accessibility, the part that makes it hold up. I test it on real phones, not just a browser dragged narrow.",
   },
   {
     name: "Keep it clear",
-    body: "Training on how to edit it, plus small fixes after launch. No retainer required, and no relative with a laptop.",
+    body: "I show you how to edit it, and I make small fixes after launch. You won't need a retainer, or a relative with a laptop.",
   },
 ] as const;
 
@@ -159,35 +159,35 @@ export const TIERS = [
 export const FAQS = [
   {
     q: "What does it cost?",
-    a: "Prices are above and they're real. If your project doesn't fit a tier, I'll quote it flat before any work starts.",
+    a: "The prices are above, and they're real. If your project doesn't fit one of them, I'll quote it flat before any work starts.",
   },
   {
     q: "How long does it take?",
-    a: "Most sites land in [FILL: range] weeks. The biggest variable is how quickly you can get me photos and words.",
+    a: "Most sites land in [FILL: range] weeks. What moves that most is how quickly you can get me photos and words.",
   },
   {
     q: "What do I need to provide?",
-    a: "Your work, in decent quality. A rough idea of what you want people to do on the site. Everything else we figure out together.",
+    a: "Your work, in decent quality, and a rough idea of what you want people to do when they get there. We'll figure out the rest together.",
   },
   {
     q: "Who owns the site?",
-    a: "You do. It lives in your Webflow account, on your domain, and you can edit it or take it elsewhere.",
+    a: "You do. It lives in your Webflow account, on your domain. Edit it, or take it somewhere else.",
   },
   {
     q: "What happens after launch?",
-    a: "You get a walkthrough of how to update it. Small fixes are free for [FILL: period]. Bigger changes are quoted as needed.",
+    a: "I walk you through how to update it. Small fixes are free for [FILL: period]. Anything bigger, I quote first.",
   },
   {
     q: "Do you work outside Edmonton?",
-    a: "Yes. I'm based in Alberta and work with clients in Edmonton, Calgary, and anywhere with a decent connection.",
+    a: "Yes. I'm in Alberta, and I work with people in Edmonton, Calgary, and anywhere with a decent connection.",
   },
   {
     q: "Can you do the branding too?",
-    a: "Yes, and it's usually better when the site and the identity are made at the same time.",
+    a: "Yes. It usually comes out better when the site and the identity are made at the same time.",
   },
   {
     q: "Do you build in anything other than Webflow?",
-    a: "Webflow is what I build client sites in, for the editing reason above. If you already have something else, ask and I'll tell you honestly whether I'm the right fit.",
+    a: "I build client sites in Webflow, because you can edit them yourself. If you already have something else, ask. I'll tell you honestly whether I'm the right fit.",
   },
 ] as const;
 

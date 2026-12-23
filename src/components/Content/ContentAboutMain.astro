@@ -12,6 +12,7 @@ interface Props {
 
 const { render = true } = Astro.props;
 ---
+
 {
   render && (
     <div class="about-main_wrap">
@@ -24,8 +25,8 @@ const { render = true } = Astro.props;
           work. Fixing that turned out to be the job I wanted.
         </Paragraph>
         <Paragraph>
-          I design in the open, keep the reasoning written down, and build in
-          Webflow so you're not stuck with me afterward.
+          I design in the open, write down my reasons, and build in Webflow, so
+          you're not stuck with me afterward.
         </Paragraph>
         <div class="about-main_cta">
           <Button element="link" href="#contact" class="lg">
@@ -38,21 +39,19 @@ const { render = true } = Astro.props;
         <div class="about-main_group" data-reveal="single">
           <span class="about-main_key">Timeline</span>
           <div class="about-main_deck">
-            {
-              TIMELINE.map((entry) => (
-                <div class="about-main_item">
-                  <div class="about-main_clip">
-                    <div class="about-main_pad">
-                      <article class="about-main_card">
-                        <span class="about-main_title">{entry.title}</span>
-                        <Eyebrow>{entry.year}</Eyebrow>
-                        <p class="about-main_text">{entry.org}</p>
-                      </article>
-                    </div>
+            {TIMELINE.map((entry) => (
+              <div class="about-main_item">
+                <div class="about-main_clip">
+                  <div class="about-main_pad">
+                    <article class="about-main_card">
+                      <span class="about-main_title">{entry.title}</span>
+                      <Eyebrow>{entry.year}</Eyebrow>
+                      <p class="about-main_text">{entry.org}</p>
+                    </article>
                   </div>
                 </div>
-              ))
-            }
+              </div>
+            ))}
             {/* The rest of the deck peeking out from under the top card. */}
             <div class="about-main_peek is-first" aria-hidden="true">
               <div />
@@ -62,7 +61,11 @@ const { render = true } = Astro.props;
             </div>
           </div>
           <div class="about-main_toggle-row">
-            <button type="button" class="about-main_toggle" aria-expanded="false">
+            <button
+              type="button"
+              class="about-main_toggle"
+              aria-expanded="false"
+            >
               <span class="about-main_toggle-label">Show all</span>
               <svg
                 width="16"
@@ -132,7 +135,8 @@ const { render = true } = Astro.props;
       .about-main_item {
         display: grid;
         grid-template-rows: 0fr;
-        transition: grid-template-rows var(--dur-slow, 640ms) var(--ease-temper, ease);
+        transition: grid-template-rows var(--dur-slow, 640ms)
+          var(--ease-temper, ease);
       }
       .about-main_item:first-child,
       .about-main_group[data-open] .about-main_item {
@@ -234,7 +238,8 @@ const { render = true } = Astro.props;
         font-family: var(--body-family);
         font-size: var(--text-small);
         color: var(--text);
-        transition: border-color var(--dur-quick, 180ms) var(--ease-temper, ease);
+        transition: border-color var(--dur-quick, 180ms)
+          var(--ease-temper, ease);
         @media (hover: hover) {
           &:hover {
             border-color: var(--rule-100);
@@ -256,7 +261,9 @@ const { render = true } = Astro.props;
 </style>
 
 <script>
-  for (const group of document.querySelectorAll<HTMLElement>(".about-main_group")) {
+  for (const group of document.querySelectorAll<HTMLElement>(
+    ".about-main_group",
+  )) {
     const toggle = group.querySelector<HTMLButtonElement>(".about-main_toggle");
     const label = group.querySelector<HTMLElement>(".about-main_toggle-label");
     toggle?.addEventListener("click", () => {

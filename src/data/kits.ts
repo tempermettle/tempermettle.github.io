@@ -27,7 +27,7 @@ export const KITS: Record<HeroId, Kit> = {
     loop: [
       {
         title: "Fill",
-        text: "Open with a cheap attack. The cards you pay with land in your Memory, and every card there is a point of Blood.",
+        text: "Open with something cheap. The cards you pay with land in your Memory, and every card there is a point of Blood.",
       },
       {
         title: "Step",
@@ -69,7 +69,7 @@ export const KITS: Record<HeroId, Kit> = {
       {
         name: "Blood",
         rule: ["Blood is"],
-        text: "Your Memory is a weapon as well as a wallet. Spending it on a second attack makes the next sword weaker, so every turn you pick one.",
+        text: "Your Memory is a weapon as well as a wallet. Spend it on a second attack and the next sword is weaker, so every turn you pick one.",
       },
       {
         name: "Shadowstep",
@@ -120,18 +120,18 @@ export const KITS: Record<HeroId, Kit> = {
       },
     ],
     against:
-      "Drew needs cards in Memory, so make them spend or lose them. Null takes Blood away directly. Countering the light attack stops Shadowstep, because it never connected. And in Blood Rage the clock is on your side: every turn it lasts costs Drew 2.",
+      "Drew needs cards in Memory, so make Drew spend them or lose them. Null takes Blood away directly. Countering the light attack stops Shadowstep, because it never connected. And once the Blood Rage starts, the clock is yours: every turn it lasts costs Drew 2.",
   },
 
   "anne-kerr": {
     loop: [
       {
         title: "Tether",
-        text: "Start with Hook Throw. Pitch one Air or Water card and the two fighters are tied together until your next turn.",
+        text: "Start with Hook Throw. Pitch one Air or Water card, and the two of you are tied together until your next turn.",
       },
       {
         title: "Chain",
-        text: "Attack, then Chain Link for 2 Memory instead of 3. The discount is theirs too, so make your turn the bigger one.",
+        text: "Attack, then Chain Link for 2 Memory instead of 3. They get the discount too, so make your turn the bigger one.",
       },
       {
         title: "Surprise",
@@ -235,18 +235,18 @@ export const KITS: Record<HeroId, Kit> = {
       },
     ],
     against:
-      "The tether works both ways. Your Chain Links are 1 cheaper as well, so save your big turn for when you're tied together. Fully block the pokes and they end there. And treat every face-down card as a trap, because some of them are.",
+      "The tether has two ends. Your Chain Links are 1 cheaper as well, so save your big turn for when you're tied together. Block the pokes completely and they end there. And treat every face-down card as a trap, because some of them are.",
   },
 
   "art-tillery": {
     loop: [
       {
         title: "Set",
-        text: "Put a bomb in your own wall at the end of your turn. It costs nothing to leave it there.",
+        text: "At the end of your turn, put a bomb in your own wall. It costs nothing to leave it there.",
       },
       {
         title: "Plant",
-        text: "Attack next turn. If it connects, blocked or not, move that bomb to their wall for free.",
+        text: "Attack next turn. If it connects, blocked or not, the bomb crosses the table to their wall for free.",
       },
       {
         title: "Wait",
@@ -340,18 +340,18 @@ export const KITS: Record<HeroId, Kit> = {
       },
     ],
     against:
-      "Hit Art. When your attack lands you can pass a live bomb back, unless it's Sticky Bomb, and only a full block stops you. Count the fuses at the start of each turn and keep a card or two in hand for the one that's about to go off.",
+      "Hit Art. When your attack lands you can hand a live bomb back, unless it's Sticky Bomb, and only a full block stops you. Count the fuses out loud at the start of each turn, and keep a card or two for the one that's about to go off.",
   },
 
   "arielle-salt": {
     loop: [
       {
         title: "Fill the tank",
-        text: "Your wall is your gas. It holds four cards, and the more there are, the longer your turn can run.",
+        text: "Your wall is your gas tank. It holds four cards, and the more of them there are, the longer your turn can run.",
       },
       {
         title: "Burn it",
-        text: "Attack, then Anchor: one wall card goes under your deck and you stand up to attack again. No Memory spent.",
+        text: "Attack, then Anchor: one wall card goes under your deck, and you stand up and attack again. No Memory spent.",
       },
       {
         title: "Refuel",
@@ -440,7 +440,7 @@ export const KITS: Record<HeroId, Kit> = {
       },
     ],
     against:
-      "Count the wall. It tells you how many times Arielle can stand. Blocking one attack completely takes the blades off, which beats taking a little off all three. And hold a card back, because the last attack is often the big one.",
+      "Count the wall. That's how many times Arielle can stand. Block one attack completely and the blades come off, which beats taking a little off all three. And hold a card back, because the last attack is often the big one.",
   },
 
   "brie-auche": {
@@ -455,7 +455,7 @@ export const KITS: Record<HeroId, Kit> = {
       },
       {
         title: "Keep baking",
-        text: "Every minion attack puts a card into your Memory, which pays for the next Rise. They go a little staler each turn, so use them.",
+        text: "Every minion attack puts a card into your Memory, and that pays for the next Rise. They get staler every turn, so use them while they're fresh.",
       },
     ],
     beats: [
@@ -541,7 +541,7 @@ export const KITS: Record<HeroId, Kit> = {
       },
     ],
     against:
-      "Hit the minions. An attack aimed at one can't be blocked and counts as a hit, so whatever your card does on hit still happens. Damage on them stays as crumbs, and they go stale on their own, so you rarely need to finish the job.",
+      "Hit the minions. An attack aimed at one can't be blocked and counts as a hit, so whatever your card does on hit still happens. The damage stays on them as crumbs, and they go stale by themselves, so you rarely have to finish the job.",
   },
 
   "paul-ariety": {
@@ -646,14 +646,14 @@ export const KITS: Record<HeroId, Kit> = {
       },
     ],
     against:
-      "Keep a Reaction. It's the only thing that stops a Grab, and countering one takes the magnet off as well. If you don't have one, land a hit: that takes it off too. The worst thing you can do is spend your whole hand blocking.",
+      "Keep a Reaction. It's the only thing that stops a Grab, and countering one takes the magnet off as well. If you don't have one, land a hit, because that takes it off too. The worst thing you can do is spend your whole hand blocking.",
   },
 
   "cass-cade": {
     loop: [
       {
         title: "Load",
-        text: "Put an orb in your wall at the end of every turn. The more you load, the longer the string.",
+        text: "Put an orb in your wall at the end of every turn. It won't look like much. The more you load, the longer the string.",
       },
       {
         title: "Charge",
@@ -772,6 +772,6 @@ export const KITS: Record<HeroId, Kit> = {
       },
     ],
     against:
-      "Most orbs only block for 1, so Cass hates being attacked. Block one completely and there's no Teleport, which can end the string right there. Placed cards are face up, so read the wall before you decide what to save. And Null the ◆ Static cards when you can.",
+      "Cass hates being attacked, because most orbs only block for 1. When the orbs come at you, block one completely and there's no Teleport, which can end the string right there. Placed cards are face up, so read the wall before you decide what to save. And Null the ◆ Static cards when you can.",
   },
 };

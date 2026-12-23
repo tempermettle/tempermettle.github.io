@@ -14,7 +14,7 @@ export const FORMATS = [
     name: "Memento",
     tag: "The short game",
     size: 20,
-    text: "Twenty cards, and no two are the same. There's less to learn, less to cut out, and one big hit can swing the whole thing.",
+    text: "Twenty cards, and no two are the same. There's less to learn and less to cut out, and one big hit can turn the whole thing over.",
     pick: "Pick this for a first game, a new hero, or a rematch right now.",
   },
   {
@@ -22,7 +22,7 @@ export const FORMATS = [
     name: "Instinct",
     tag: "The middle game",
     size: 40,
-    text: "The same twenty cards, two of each. You've seen everything your deck does, and now you'll see it twice. Every hero's health, hand and wall is set for this length, so check your hero card.",
+    text: "The same twenty cards, and two of each. You've seen everything your deck can do, and now you'll see it twice. Every hero's health, hand and wall is set for this length, so check your hero card.",
     pick: "Pick this when Memento ends just as it's getting good. It's new, so the numbers may still move.",
   },
   {
@@ -30,7 +30,7 @@ export const FORMATS = [
     name: "Nostalgia",
     tag: "The full game",
     size: 60,
-    text: "Sixty cards, usually three of each, and a lot more health. You see your best cards again, so you can plan around them, and so can the person across from you.",
+    text: "Sixty cards, usually three of each, and a lot more health. Your best cards come around again. You can plan for that, and so can the person across from you.",
     pick: "Pick this when you know your hero and want room to use them.",
   },
 ] as const;
@@ -79,7 +79,7 @@ export const COMPARE = [
 export const CHANGES = [
   {
     title: "The same hit means something else",
-    text: "Take 8 at 18 Mettle and nearly half your health is gone. At 30 it's about a quarter. In Memento you block to stay alive. In Nostalgia you can take one on purpose and hit back.",
+    text: "Take 8 when you're at 18 Mettle, and nearly half your health is gone. Take it at 30, and it's about a quarter. In Memento you block to stay alive. In Nostalgia you can take one on purpose, and hit back.",
   },
   {
     title: "One copy, two, or three",
@@ -87,7 +87,7 @@ export const CHANGES = [
   },
   {
     title: "The deck becomes a clock",
-    text: "Memento and Instinct never run dry for good. In Nostalgia, if you have to draw and can't, the duel ends right there. Memory you spend goes back under your deck, so Chain Links buy you time. Blocking doesn't.",
+    text: "Memento and Instinct never run dry for good. Nostalgia does. If you have to draw and can't, the duel ends right there. Memory you spend goes back under your deck, so Chain Links buy you time. Blocking doesn't.",
   },
 ] as const;
 

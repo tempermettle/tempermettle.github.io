@@ -32,14 +32,14 @@ const emblems = import.meta.glob<{ default: ImageMetadata }>(
         <div class="quiz-invite_intro">
           <Heading tag="h2">Which fighter are you?</Heading>
           <Paragraph maxWidth={40}>
-            Can't pick a hero? Spend one night at a duel tournament. It takes
-            seven choices and about two minutes, and at the end you'll know
-            which of the seven fights most like you.
+            Can't pick a hero? Let's find yours. Spend one night at a duel
+            tournament and make seven choices. You'll come out knowing which of
+            the seven heroes fights most like you. It takes about two minutes.
           </Paragraph>
         </div>
         <div class="quiz-invite_scene">
           <p class="quiz-invite_text">{door.text}</p>
-          <p id="quiz-invite-do">What do you do?</p>
+          <p id="quiz-invite-do">{door.ask}</p>
           <ul aria-labelledby="quiz-invite-do">
             {door.choices.map((choice) => (
               <li>

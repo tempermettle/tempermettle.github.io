@@ -44,13 +44,14 @@ const art = Object.fromEntries(
         </Heading>
         <div class="quiz-main_intro" data-part="intro">
           <Paragraph variant="large" maxWidth={46}>
-            There's a duel tournament across town tonight, and what you do
-            decides what happens next. One night, seven choices, about two
-            minutes.
+            There's a duel tournament across town tonight, and you're going.
+            You'll read a short scene, choose what you'd do, and see what comes
+            of it. Do that seven times and you'll know who you fight like. It
+            takes about two minutes, and there are no wrong answers.
           </Paragraph>
           <ButtonWrapper class="quiz-main_script">
             <Button class="lg" data-action="start">
-              Start
+              Start the night
             </Button>
             <Button
               element="link"
@@ -90,7 +91,15 @@ const art = Object.fromEntries(
         <p class="quiz-main_text" data-part="text">
           {door.text}
         </p>
-        <div class="quiz-main_choices" data-part="choices" />
+        <p id="quiz-main-ask" data-part="ask">
+          {door.ask}
+        </p>
+        <div
+          class="quiz-main_choices"
+          role="group"
+          aria-labelledby="quiz-main-ask"
+          data-part="choices"
+        />
         <div class="quiz-main_after" data-part="after" hidden>
           <p class="quiz-main_did" data-part="did" />
           <p class="quiz-main_text" data-part="then" />
@@ -155,7 +164,7 @@ const art = Object.fromEntries(
 
         <section>
           <Heading tag="h3">Your night</Heading>
-          <p class="quiz-main_text" data-part="night" />
+          <div class="quiz-main_night" data-part="night" />
         </section>
 
         <div>
@@ -172,7 +181,7 @@ const art = Object.fromEntries(
               See everyone's results
             </Button>
             <Button emphasis="secondary" class="lg" data-action="again">
-              Play again
+              Play another night
             </Button>
           </ButtonWrapper>
           <p class="quiz-main_shared" role="status" data-part="shared" />
@@ -184,7 +193,7 @@ const art = Object.fromEntries(
           </Heading>
           <ol class="quiz-main_nights" data-part="nights-list" />
           <Button variant="link" data-action="clear">
-            Clear
+            Clear your past nights
           </Button>
         </section>
       </div>
@@ -292,6 +301,11 @@ const art = Object.fromEntries(
         line-height: 1.6;
       }
 
+      .quiz-main_night {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+      }
       .quiz-main_choices {
         display: flex;
         flex-direction: column;
@@ -673,6 +687,7 @@ const art = Object.fromEntries(
         ? choiceOf({ scene: nextScene(run.picks)!, choice: run.pending })
         : undefined;
       choices.hidden = !!picked;
+      part("ask").hidden = !!picked;
       after.hidden = !picked;
       if (!picked) return;
       part("did").textContent = `You: ${picked.label}`;
@@ -682,7 +697,7 @@ const art = Object.fromEntries(
 
     const showScene = () => {
       const id = nextScene(run.picks)!;
-      const { title, text, choices: options } = SCENES[id];
+      const { title, text, ask, choices: options } = SCENES[id];
       const known = options.map((choice) => choice.id);
       if (
         run.order.length !== known.length ||
@@ -701,6 +716,7 @@ const art = Object.fromEntries(
       part("opener").textContent = opener;
       part("opener").hidden = !opener;
       part("text").textContent = text;
+      part("ask").textContent = ask;
       choices.replaceChildren(
         ...run.order.map((choice) => {
           const button = document.createElement("button");
@@ -716,7 +732,7 @@ const art = Object.fromEntries(
       part("result").hidden = true;
       enter(scene);
       part("title").focus({ preventScroll: true });
-      say(opener, text);
+      say(opener, text, ask);
     };
 
     const showResult = () => {
@@ -767,7 +783,14 @@ const art = Object.fromEntries(
         link.textContent = also.name;
         part("also").replaceChildren(link, " is close, too.");
       }
-      part("night").textContent = storyOf(run.picks);
+      part("night").replaceChildren(
+        ...storyOf(run.picks).map((told) => {
+          const paragraph = document.createElement("p");
+          paragraph.className = "quiz-main_text";
+          paragraph.textContent = told;
+          return paragraph;
+        }),
+      );
       part("shared").textContent = "";
 
       if (!run.kept) {

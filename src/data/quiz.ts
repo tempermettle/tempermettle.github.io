@@ -33,6 +33,8 @@ export interface Scene {
   kind: string;
   title: string;
   text: string;
+  /** The question that hands the scene over, always the last thing read. */
+  ask: string;
   openers?: Record<string, string>;
   choices: Choice[];
 }
@@ -244,9 +246,18 @@ export function resultOf(picks: readonly Pick[]): Result {
   };
 }
 
-/** What happened, as one paragraph. */
-export const storyOf = (picks: readonly Pick[]) =>
-  picks.map((pick) => choiceOf(pick)?.then ?? "").join(" ");
+/**
+ * What happened, as paragraphs: getting in, the matches, then the final and
+ * the way home. Every `then` in quiz.json has to make sense here by itself.
+ */
+export function storyOf(picks: readonly Pick[]): string[] {
+  const told = picks.map((pick) => choiceOf(pick)?.then ?? "");
+  return [
+    told.slice(0, 3),
+    told.slice(3, 6),
+    [...told.slice(6), quiz.ending],
+  ].map((lines) => lines.join(" "));
+}
 
 /** Every event path a run should have sent by now, without the prefix. */
 export function eventsFor(picks: readonly Pick[], shared = false): string[] {

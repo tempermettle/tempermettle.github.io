@@ -45,6 +45,24 @@ const NEED = {
   "paul-ariety": "One magnet counter. A coin works.",
 };
 
+/** How each hero plays, in the site's voice. The simple line is the game's. */
+const PLAN = {
+  "drew-blood":
+    "Fill your Memory with cheap attacks. Then cash it in with big swords, while your Blood is high.",
+  "anne-kerr":
+    "Tether first, then make them guess. You have heavy hits, attacks they can't react to, and counters for their turn.",
+  "art-tillery":
+    "Stick bombs on their wall, so they've spent cards blocking before you attack.",
+  "arielle-salt":
+    "Attack, Anchor, and attack again until the tank is empty. Then Refuel.",
+  "brie-auche":
+    "Put minions into the graveyard, by blocking with them or with Prep. Then Rise one every turn.",
+  "paul-ariety":
+    "Your Strikes make them spend their hand. Your Grabs punish them for having no Reaction left.",
+  "cass-cade":
+    "Load your wall with orbs and put ◆ Static cards into Memory. Then spend the wall in one long string.",
+};
+
 /** A picture from the game: a card id, arenas/<id> or heroes/<id>. */
 const art = (name) =>
   `<img src="data:image/svg+xml;base64,${readFileSync(join(game, `src/cards/art/${name}.svg`)).toString("base64")}" alt="">`;
@@ -172,8 +190,8 @@ const book = (hero) => {
   return `<div class="page doc"><h1>${hero.name}</h1>
   <p class="sub">Muscle Memories, print and play. Rules ${version}. ${hero.archetype}, ${hero.elements.join(" and ")}. Difficulty ${hero.stars} of 3.</p>
   <h2>Make the deck</h2>
-  <p>Print pages 3 to ${last} on US Letter at 100%, single sided. Don't let the printer scale to fit. Cut on the grey lines. Sleeve each card with an old playing card behind it and it will shuffle like a real deck.${extra.length ? ` Skip ${onlyPage} unless you're playing Nostalgia.` : ""}</p>
-  <p>You need an opponent with their own hero. ${rival} is the closest match for a first game.</p>
+  <p>Print pages 3 to ${last} on US Letter at 100%, single sided. Don't let the printer scale to fit. Cut on the grey lines. Slip an old playing card into the sleeve behind each one, and it shuffles like a real deck.${extra.length ? ` Skip ${onlyPage} unless you're playing Nostalgia.` : ""}</p>
+  <p>Then find someone to sit across from, with a hero of their own. ${rival} is the closest match for a first game.</p>
   <h2>Three ways to play</h2>
   <table class="ways"><tr><th></th><th>Memento, the short game</th><th>Instinct, the middle game</th><th>Nostalgia, the full game</th></tr>
   <tr><td><b>Deck</b></td><td>20 cards, one of each.</td><td>40 cards, 2 of each.</td><td>60 cards, 3 of each${bombs ? ", but only 2 of each bomb" : ""}.</td></tr>
@@ -181,15 +199,15 @@ const book = (hero) => {
   <tr><td><b>Hero card</b></td><td>Gold border</td><td>Blue border</td><td>Black border</td></tr>
   <tr><td><b>Mettle / Grasp / Wall</b></td><td>${stats(hero.memento)}</td><td>${stats(hero.instinct)}</td><td>${stats(hero.nostalgia)}</td></tr>
   <tr><td><b>Deck runs out</b></td><td colspan="2">Shuffle your graveyard into a new deck. If both are empty, you don't draw.</td><td>Higher Mettle wins. Equal is a draw.</td></tr></table>
-  <p class="note">Printing more than once leaves you spare hero and arena cards. Instinct is new, so its numbers may change.</p>
-  <h2>How ${hero.name} plays</h2><p>${pips(esc(plan.trim()))}</p><p><b>Simple line:</b> ${pips(esc(simple[0].toUpperCase() + simple.slice(1)))}</p>
-  <h2>On the table</h2><p>${NEED[hero.id] ? NEED[hero.id] + " " : ""}Something to track Mettle: a die, or pen and paper.</p>
-  <p class="end">Want to learn it first? The lessons run in a browser: tempermettle.github.io/muscle-memories-web</p></div>
-  <div class="page doc"><h1>Rules on one page</h1><p class="sub">Bring the opposing fighter to 0 Mettle.</p><div class="cols">
-  <div><h3>Set up</h3><p>Put your hero card in front of you. Shuffle, then draw up to your Grasp. No mulligan. Shuffle both heroes' arena cards into one face-up deck; the top one applies to both players. Leave the arena out for a first game.</p></div>
-  <div><h3>Your turn</h3><p><b>1. Start.</b> Stand your fighter.</p><p><b>2. Main.</b> Play one Attack or Action from your hand or wall. That rests your fighter. Stand again to play another.</p><p><b>3. End.</b> You may set 1 card face down into an empty wall slot. Draw up to your Grasp. After the very first turn, both players draw up.</p></div>
-  <div><h3>Paying</h3><p><b>Startup</b> (round pips): pitch a hand card of that element for each pip. Pitched cards go face up into your Memory.</p><p><b>Recovery</b> (square R pips): then put that many Memory cards on the bottom of your deck. If you can't pay, you can't play it.</p></div>
-  <div><h3>Blocking</h3><p>Block with any number of hand cards and add their DEF. Damage is ATK minus DEF. Blockers go to the graveyard. Then the attacker and defender may play Reactions.</p><p>Block from turn one. A Strike hits for about 7, and two cards stop it. A partial block only saves damage: to stop an on-hit effect, block all of it.</p></div>
+  <p class="note">Not sure? Play Memento. Printing more than once leaves you with spare hero and arena cards. Instinct is new, so its numbers may change.</p>
+  <h2>How ${hero.name} plays</h2><p>${pips(esc(PLAN[hero.id] ?? plan.trim()))}</p><p><b>Simple line:</b> ${pips(esc(simple[0].toUpperCase() + simple.slice(1)))}</p>
+  <h2>On the table</h2><p>${NEED[hero.id] ? `${NEED[hero.id]} And something` : "Something"} to track Mettle: a die, or pen and paper.</p>
+  <p class="end">On your own tonight? There are lessons and three bots in the browser version: tempermettle.github.io/muscle-memories-web</p></div>
+  <div class="page doc"><h1>Rules on one page</h1><p class="sub">Get the other fighter to 0 Mettle before they get you there. Mettle is your health.</p><div class="cols">
+  <div><h3>Set up</h3><p>Put your hero card in front of you. Shuffle, then draw up to your Grasp, which is your hand size. No mulligan. For a first game, leave the arenas out. After that, shuffle both heroes' arena cards into one face-up deck. The top one applies to both of you.</p></div>
+  <div><h3>Your turn</h3><p><b>1. Start.</b> Stand your fighter.</p><p><b>2. Main.</b> Play one Attack or Action from your hand or wall. That rests your fighter, so you'll have to stand again to play another.</p><p><b>3. End.</b> You may set 1 card face down into an empty wall slot. Draw up to your Grasp. After the very first turn, both players draw up.</p></div>
+  <div><h3>Paying</h3><p><b>Startup</b> (round pips): for each pip, pitch a card of that element from your hand. Pitched cards go face up into your Memory.</p><p><b>Recovery</b> (square R pips): then put that many Memory cards on the bottom of your deck. If you can't pay, you can't play it.</p></div>
+  <div><h3>Blocking</h3><p>Block with as many hand cards as you like, and add up their DEF. Damage is ATK minus DEF. Blockers go to the graveyard. Then the attacker and the defender may play Reactions.</p><p>Block from turn one. A Strike hits for about 7, and two cards stop it. Blocking part of it only saves damage. To stop what a card does on hit, block all of it.</p></div>
   <div><h3>Chain Link and supers</h3><p>After your attack connects (hit or blocked) or your Action resolves, put ${data.formats.memento.chainLink} Memory cards on the bottom of your deck to stand and go again. Each super costs ${data.formats.memento.super} Memory too.</p></div>
   <div><h3>Card types</h3><p><b>Reactions</b> answer something on the stack. The last one played resolves first. <b>Instants</b> can be played at any time and can't be answered. Wall cards play like hand cards but can't pitch or block. <b>◆ abilities</b> work from your Memory: pay, use, then the card goes to the graveyard. A ◆ Static stays on while the card is in Memory.</p></div>
   ${hero.special.length ? `<div><h3>${bombs ? "Bombs" : "Minions"}</h3>${hero.special.map((t) => `<p>${esc(t)}</p>`).join("")}</div>` : ""}</div>

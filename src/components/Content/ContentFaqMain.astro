@@ -54,10 +54,12 @@ const group = uid("faq");
 
       <aside class="faq-main_aside" data-reveal="single">
         <Availability />
-        <h3 class="faq-main_aside_title">You've been browsing for a while now.</h3>
+        <h3 class="faq-main_aside_title">
+          You've been browsing for a while now.
+        </h3>
         <p class="faq-main_aside_text">
           Come in. Tell me about the space you're building for people, and I'll
-          reply within two business days, or skip the form and book a call.
+          reply within two business days. Or skip the form and book a call.
         </p>
         <Button element="link" href="#contact">
           Book a call
@@ -93,7 +95,8 @@ const group = uid("faq");
 
       .faq-main_item {
         border-bottom: var(--border-width) solid var(--border);
-        transition: border-color var(--dur-quick, 180ms) var(--ease-temper, ease);
+        transition: border-color var(--dur-quick, 180ms)
+          var(--ease-temper, ease);
       }
       /* The open question holds the blue edge beneath it. */
       .faq-main_item[data-open] {
@@ -141,7 +144,8 @@ const group = uid("faq");
       .faq-main_answer {
         display: grid;
         grid-template-rows: 0fr;
-        transition: grid-template-rows var(--dur-base, 320ms) var(--ease-temper, ease);
+        transition: grid-template-rows var(--dur-base, 320ms)
+          var(--ease-temper, ease);
 
         > p {
           min-height: 0;
@@ -203,10 +207,7 @@ const group = uid("faq");
         other.toggleAttribute("data-open", opening && other === item);
         other
           .querySelector(".faq-main_toggle")
-          ?.setAttribute(
-            "aria-expanded",
-            String(opening && other === item),
-          );
+          ?.setAttribute("aria-expanded", String(opening && other === item));
       }
     });
   }
