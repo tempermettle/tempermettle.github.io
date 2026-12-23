@@ -321,23 +321,27 @@ const face = (id: string) => faces[`/src/assets/game/cards/${id}.png`].default;
 </style>
 
 <script>
-  const table = document.querySelector<HTMLElement>(".jobs-main_table");
-  const controls = [
-    ...document.querySelectorAll<HTMLButtonElement>(".jobs-main_control"),
-  ];
+  import { onPage } from "@/scripts/page.ts";
 
-  if (table) {
-    const show = (chosen: HTMLButtonElement) => {
-      table.dataset.scene = chosen.dataset.job;
+  onPage(() => {
+    const table = document.querySelector<HTMLElement>(".jobs-main_table");
+    const controls = [
+      ...document.querySelectorAll<HTMLButtonElement>(".jobs-main_control"),
+    ];
+
+    if (table) {
+      const show = (chosen: HTMLButtonElement) => {
+        table.dataset.scene = chosen.dataset.job;
+        for (const control of controls) {
+          control.setAttribute("aria-pressed", String(control === chosen));
+        }
+      };
       for (const control of controls) {
-        control.setAttribute("aria-pressed", String(control === chosen));
+        control.addEventListener("click", () => show(control));
+        control.addEventListener("pointerenter", (event) => {
+          if (event.pointerType === "mouse") show(control);
+        });
       }
-    };
-    for (const control of controls) {
-      control.addEventListener("click", () => show(control));
-      control.addEventListener("pointerenter", (event) => {
-        if (event.pointerType === "mouse") show(control);
-      });
     }
-  }
+  });
 </script>

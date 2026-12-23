@@ -119,6 +119,10 @@
   /* Nav */
   --nav-height: 3.75rem;
 
+  /* The quiz's clipboard, which comes off the shelf at the size of its page */
+  --clipboard: min(40rem, 100vw - 1.5rem, max(22rem, 74svh));
+  --clipboard-top: calc(var(--nav-height) + 3.5rem);
+
   /* Typography styles */
   --display: clamp(var(--display-min) / 16 * 1rem, ((var(--display-min) - ((var(--display-max) - var(--display-min)) / (var(--viewport-max) - var(--viewport-min)) * var(--viewport-min))) / 16 * 1rem + ((var(--display-max) - var(--display-min)) / (var(--viewport-max) - var(--viewport-min))) * 100vw), var(--display-max) / 16 * 1rem);
   --display-min: 48;
@@ -430,6 +434,52 @@
   --link-border: var(--border);
   --link-text-hover: var(--text);
   --link-border-hover: var(--rule-100);
+}
+
+/* The mixtape's room: a sage wall, cream paper, brass. Every page hangs on
+   the same wall, so the swatches the pieces reach for change with it. */
+.theme-room {
+  color-scheme: light;
+
+  --paper-100: #f6ecd6;
+  --paper-200: #e6dabd;
+  --panel-100: #ece0c4;
+  --card-100: #f3e9d2;
+  --ink-100: #231b12;
+  --ink-200: #3f3425;
+  --line-100: #bfae86;
+  --rule-100: #8a6a35;
+  --card-back: #38332a;
+  --blue-500: #7a3520;
+  --blue-600: #642a18;
+  --blue-700: #4f2012;
+  --blue-tint: #ecd49a;
+  --go-500: #2f6b3f;
+  --warn-500: #944312;
+
+  --background: var(--wall, #b3b799);
+  --background-2: #e6dabd;
+  --background-3: #efe6cf;
+  --text: #231b12;
+  --text-2: #3f3425;
+  --text-muted: #3f3425;
+  --border: rgb(35 27 18 / 26%);
+  --heading-accent: #5f2614;
+  --focus-ring: #231b12;
+  --selection-background: #ecd49a;
+  --selection-text: #231b12;
+  --body-family: var(--font-plate, "Avenir Next Condensed", sans-serif);
+
+  --button-radius: 0.25rem;
+  --button-background: #231b12;
+  --button-text: #f3e8cf;
+  --button-background-hover: #3d2a1f;
+  --button-text-hover: #fff6e2;
+
+  --button-2-background: #ddcfa9;
+  --button-2-border: #a58f62;
+  --button-2-background-hover: #e9ddbd;
+  --button-2-border-hover: #7a6238;
 }
 
 :root,

@@ -261,16 +261,23 @@ const { render = true } = Astro.props;
 </style>
 
 <script>
-  for (const group of document.querySelectorAll<HTMLElement>(
-    ".about-main_group",
-  )) {
-    const toggle = group.querySelector<HTMLButtonElement>(".about-main_toggle");
-    const label = group.querySelector<HTMLElement>(".about-main_toggle-label");
-    toggle?.addEventListener("click", () => {
-      const open = !group.hasAttribute("data-open");
-      group.toggleAttribute("data-open", open);
-      toggle.setAttribute("aria-expanded", String(open));
-      if (label) label.textContent = open ? "Hide" : "Show all";
-    });
-  }
+  import { onPage } from "@/scripts/page.ts";
+
+  onPage(() => {
+    for (const group of document.querySelectorAll<HTMLElement>(
+      ".about-main_group",
+    )) {
+      const toggle =
+        group.querySelector<HTMLButtonElement>(".about-main_toggle");
+      const label = group.querySelector<HTMLElement>(
+        ".about-main_toggle-label",
+      );
+      toggle?.addEventListener("click", () => {
+        const open = !group.hasAttribute("data-open");
+        group.toggleAttribute("data-open", open);
+        toggle.setAttribute("aria-expanded", String(open));
+        if (label) label.textContent = open ? "Hide" : "Show all";
+      });
+    }
+  });
 </script>

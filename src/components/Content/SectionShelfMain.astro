@@ -1,0 +1,414 @@
+---
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import Heading from "@/components/Typography/Heading.astro";
+import ShelfObject from "@/components/Item/ShelfObject.astro";
+import StageProp from "@/components/Item/StageProp.astro";
+import { MIXTAPE_URL, MM_URL, PROJECTS, TAPE_TITLE } from "@/data/projects.ts";
+
+/**
+ * The opening: one shelf on a wall, in the mixtape's own room. The deck is on
+ * the opposite wall, which is where the mixtape's tab turns you to.
+ *
+ * The room is drawn in 3D behind the page by src/room, which turns the title
+ * and the links to match. Whatever you pick comes off the shelf to the middle
+ * of the page, where its own page takes over from it. Without script or WebGL, the drawings in
+ * ShelfObject stand on a flat board instead.
+ */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+
+const faces = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/game/cards/{gale-strike,crimson-cleave,magnetar-drop}.png",
+  { eager: true },
+);
+const cards = await Promise.all(
+  ["gale-strike", "magnetar-drop", "crimson-cleave"].map(
+    async (name) =>
+      (
+        await getImage({
+          src: faces[`/src/assets/game/cards/${name}.png`].default,
+          width: 420,
+          format: "webp",
+        })
+      ).src,
+  ),
+);
+---
+
+{
+  render && (
+    <section
+      class="shelf-main_wrap"
+      data-game={MM_URL}
+      data-title={TAPE_TITLE}
+      data-cards={cards.join(" ")}
+    >
+      <canvas class="shelf-main_room" aria-hidden="true" />
+      <Heading tag="h1" variant="inherit" class="shelf-main_title">
+        <span>Things I wanted</span> <span>to exist</span>
+      </Heading>
+
+      <div class="shelf-main_card" data-turn>
+        <p class="shelf-main_name">
+          <b>Josh Yu</b>
+          <span>Alberta</span>
+        </p>
+        <p class="shelf-main_intro">
+          I describe an idea, an AI writes the code, and we go back and forth
+          until it works. Here's what's on the shelf so far. Pick something up.
+        </p>
+        <div class="shelf-main_index">
+          <h2>This shelf</h2>
+          <ol>
+            {PROJECTS.map((project, i) => (
+              <li>
+                <a href={project.href} data-for={project.id}>
+                  <i>{i + 1}</i>
+                  <b>{project.label}</b>
+                  <span>{project.kind}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+          <h2>On the opposite wall</h2>
+          <ol>
+            <li>
+              <a href={MIXTAPE_URL} data-now>
+                <i>
+                  <svg viewBox="0 0 10 12" aria-hidden="true">
+                    <path d="M0 0l10 6-10 6z" fill="currentColor" />
+                  </svg>
+                </i>
+                <b>The tape deck</b>
+                <span>Press play</span>
+              </a>
+            </li>
+          </ol>
+        </div>
+      </div>
+
+      <ul class="shelf-main_list">
+        {PROJECTS.map((project) => (
+          <li class="shelf-main_spot">
+            <a
+              class="shelf-main_item"
+              href={project.href}
+              data-object={project.id}
+            >
+              <span class="shelf-main_grab">
+                <ShelfObject object={project.id} />
+              </span>
+              <span class="sr-only">{project.label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {/* Where each thing goes when it's picked, and where it comes back from. */}
+      <StageProp object="game" marker />
+      <StageProp object="quiz" marker />
+      <StageProp object="lanes" marker />
+    </section>
+  )
+}
+
+<script>
+  import { onPage } from "@/scripts/page.ts";
+  import { openRoom } from "@/room/page.ts";
+
+  onPage((leaving) => {
+    const wrap = document.querySelector<HTMLElement>(".shelf-main_wrap");
+    if (!wrap) return;
+    // This page used to be the game's. Old links to its sections go on to it.
+    const moved =
+      /^#(game|how|practice|elements|heroes|quiz|questions|table|timeline)$/;
+    if (moved.test(location.hash))
+      return location.replace(wrap.dataset.game + location.hash);
+    openRoom(wrap, leaving);
+  });
+</script>
+
+<style is:global>
+  @layer components {
+    .shelf-main_wrap {
+      --_pen: rgb(35 38 60 / 88%);
+      --_rust: #7a3520;
+      --_plank: 1.5rem;
+
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      padding: calc(var(--nav-height) + 1.5rem) var(--site-margin) 8rem;
+      overflow: clip;
+      isolation: isolate;
+      @media (width >= 43.75rem) {
+        min-height: max(100svh, 40rem);
+      }
+
+      .shelf-main_room {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        transition: opacity 700ms;
+        /* Its last stretch of wall runs into the page's. */
+        mask-image: linear-gradient(#000 calc(100% - 7rem), transparent);
+      }
+      &.is-ready .shelf-main_room {
+        opacity: 1;
+      }
+      .is-turning & .shelf-main_room {
+        mask-image: none;
+      }
+
+      /* Painted on the wall, so the light falls across it. */
+      .shelf-main_title {
+        position: relative;
+        width: max-content;
+        font-family: var(--display-family);
+        font-size: min(16.5vw, 7rem);
+        @media (width >= 43.75rem) and (orientation: landscape) {
+          font-size: 5rem;
+        }
+        line-height: 0.92;
+        letter-spacing: var(--letter-spacing-tight);
+        color: #4d4a36;
+        mix-blend-mode: multiply;
+        span {
+          display: block;
+        }
+      }
+
+      .shelf-main_card {
+        position: relative;
+        color: #231b12;
+        font-family: var(--body-family);
+        font-weight: 500;
+      }
+      .shelf-main_name {
+        display: none;
+      }
+      .shelf-main_intro {
+        max-width: 25rem;
+        margin-left: var(--start, 0);
+        translate: 0 var(--drop, 0);
+        font-size: 1.125rem;
+        line-height: 1.38;
+      }
+      .shelf-main_index {
+        display: none;
+      }
+
+      /* Everything flat clears off when something takes the stage. */
+      .shelf-main_title,
+      .shelf-main_card {
+        transition: opacity 450ms;
+      }
+      &.is-taking {
+        .shelf-main_title,
+        .shelf-main_card {
+          opacity: 0;
+        }
+        .shelf-main_list {
+          visibility: hidden;
+        }
+        .shelf-main_room {
+          transition-duration: 250ms;
+          mask-image: none;
+        }
+      }
+
+      /* Wide enough for the card that came with the tape, on the near wall. */
+      @media (width >= 85rem) {
+        .shelf-main_title {
+          position: absolute;
+          left: 32.5vw;
+          top: min(5.5rem, 10svh);
+          font-size: min(9vw, 14rem);
+        }
+        .shelf-main_card {
+          position: absolute;
+          left: 1.25rem;
+          top: calc(var(--nav-height) + 1.25rem);
+          width: 22.25rem;
+          padding: 0.9375rem 0.9375rem 1.125rem 2rem;
+          background:
+            linear-gradient(
+              90deg,
+              #0002 0,
+              #0000 1rem,
+              #0002 1.3125rem,
+              #fff4 1.375rem,
+              #fff0 2.375rem
+            ),
+            linear-gradient(175deg, #e6dabd, #d3c39c);
+          border-radius: 0.125rem;
+          box-shadow:
+            0 0.625rem 1.875rem #2a1c1040,
+            0 0.0625rem 0.1875rem #2a1c1050;
+        }
+        .shelf-main_name {
+          display: flex;
+          align-items: baseline;
+          padding-bottom: 0.25rem;
+          border-bottom: 0.1875rem double var(--_rust);
+          b {
+            flex: 1;
+            font: 400 1.75rem/1 var(--font-hand);
+            color: var(--_pen);
+          }
+        }
+        .shelf-main_intro {
+          margin: 0;
+          translate: none;
+          padding-block: 0.75rem 0.25rem;
+          font-size: 1rem;
+          line-height: 1.34;
+        }
+        .shelf-main_index {
+          display: block;
+          h2 {
+            padding: 0.75rem 0.25rem 0.1875rem;
+            font: 600 0.875rem/1.3 var(--body-family);
+            letter-spacing: 0;
+            color: var(--_rust);
+          }
+          li {
+            border-bottom: var(--border-width) solid rgb(109 88 52 / 33%);
+          }
+          a {
+            display: grid;
+            grid-template-columns: 1rem auto minmax(0, 1fr);
+            align-items: baseline;
+            gap: 0.4375rem;
+            min-height: 2.125rem;
+            padding: 0.3125rem 0.25rem 0;
+            font-size: 0.875rem;
+            color: inherit;
+            text-decoration: none;
+            &.is-held {
+              background: linear-gradient(
+                92deg,
+                #c08a2a00,
+                #c08a2a8c 3%,
+                #c9973a73 60%,
+                #c08a2a80 97%,
+                #c08a2a00
+              );
+            }
+          }
+          i {
+            font-style: normal;
+            text-align: right;
+            svg {
+              width: 0.5rem;
+              color: var(--_rust);
+            }
+          }
+          b {
+            font: 400 1.375rem/1.1 var(--font-hand);
+            color: var(--_pen);
+            white-space: nowrap;
+          }
+          span {
+            overflow: hidden;
+            text-align: right;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+        }
+      }
+
+      .shelf-main_list {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: 3.5rem;
+        margin-top: 1.5rem;
+        transform-style: preserve-3d;
+        @media (width >= 43.75rem) {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          margin-top: auto;
+        }
+        @media (width >= 85rem) {
+          position: absolute;
+          left: 33vw;
+          right: 2.5rem;
+          bottom: clamp(7.5rem, 20svh, 13.5rem);
+          margin: 0;
+        }
+      }
+      .shelf-main_spot {
+        transform-style: preserve-3d;
+      }
+      .shelf-main_item {
+        position: relative;
+        display: block;
+        aspect-ratio: 300 / 330;
+        color: inherit;
+        text-decoration: none;
+        transform-style: preserve-3d;
+        &:focus-visible {
+          outline: none;
+          .shelf-main_grab {
+            outline: var(--focus-width) solid #ffd27d;
+            outline-offset: 0.125rem;
+          }
+        }
+      }
+      /* The things stand behind the list, so only they catch the pointer. */
+      .shelf-main_list {
+        pointer-events: none;
+      }
+      .shelf-main_grab {
+        pointer-events: auto;
+      }
+      .shelf-main_grab {
+        position: absolute;
+        inset: 0 5%;
+        cursor: pointer;
+        .shelf-object {
+          position: absolute;
+          bottom: 0;
+        }
+      }
+
+      /* Flat: no script, or no WebGL. */
+      &:not(.is-ready)
+        :is(.shelf-main_list, .shelf-main_spot, .shelf-main_item) {
+        transform-style: flat;
+      }
+      .shelf-main_spot::before {
+        content: "";
+        position: absolute;
+        inset-inline: calc(var(--site-margin) * -1);
+        top: 100%;
+        height: var(--_plank);
+        z-index: -1;
+        background: linear-gradient(#a86f4c 12%, #8a5a3e 12%, #6b412b);
+        box-shadow: 0 0.75rem 1.25rem rgb(40 30 10 / 30%);
+      }
+      .shelf-main_spot {
+        position: relative;
+      }
+      @media (scripting: enabled) {
+        &:not(.is-flat) {
+          .shelf-object,
+          .shelf-main_spot::before {
+            visibility: hidden;
+          }
+          &:not(.is-ready) .shelf-main_title {
+            opacity: 0;
+          }
+        }
+      }
+    }
+  }
+</style>

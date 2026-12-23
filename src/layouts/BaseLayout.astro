@@ -5,74 +5,105 @@ import SkipLink from "@/components/Global/SkipLink.astro";
 import Nav from "@/components/Global/Nav.astro";
 import Footer from "@/components/Global/Footer.astro";
 import MemoryField from "@/components/Motion/MemoryField.astro";
+import Wall from "@/components/Global/Wall.astro";
 import Cursor from "@/components/Motion/Cursor.astro";
+import Mixtape from "@/components/Global/Mixtape.astro";
+import { ClientRouter } from "astro:transitions";
 import type { SeoProps } from "@/types.ts";
 
 type Props = SeoProps & {
-  /** Theme for the whole page. `inherit` leaves the root defaults in place. */
-  theme?: "inherit" | "light" | "dark" | "brand";
+  /**
+   * Theme for the whole page. Defaults to `room`, the wall every page shares.
+   * `inherit` leaves the root defaults in place.
+   */
+  theme?: "inherit" | "light" | "dark" | "brand" | "room";
   /**
    * Fix the nav over the page rather than letting it stick in flow, so the
    * first section starts underneath it. Give that section
    * `paddingTop="navoverlap"` to clear the bar.
    */
   overlap?: boolean;
+  /**
+   * Set to `false` for a page that has to load on its own, such as one with
+   * outside scripts. The mixtape stops when a visitor crosses into it.
+   */
+  router?: boolean;
+  /** Set to `false` to end the page without a footer. */
+  footer?: boolean;
 };
 
-const { theme = "inherit", overlap = false, ...seo } = Astro.props;
+const {
+  theme = "room",
+  overlap = false,
+  router = true,
+  footer = true,
+  ...seo
+} = Astro.props;
 ---
 
 <!doctype html>
 <html lang="en" class:list={[theme !== "inherit" && `theme-${theme}`]}>
   <head>
     <BaseHead {...seo} />
+    {router && <ClientRouter />}
     <slot name="head" />
   </head>
   <body>
     <SkipLink />
+    <Wall render={theme === "room"} />
     <MemoryField />
     <Cursor />
     <Nav overlap={overlap} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer />
+    <Footer render={footer} />
+    <Mixtape />
   </body>
 </html>
 
 <script>
+  import "@/scripts/router.ts";
+  import { onPage } from "@/scripts/page.ts";
   import { reduced } from "@/scripts/motion.ts";
 
-  /**
-   * Anything marked `data-reveal` starts displaced and settles as it comes
-   * into view. `row` members stagger along their row; everything else rises.
-   * Under reduced motion the elements still fade, they just don't travel.
-   */
-  const targets = [...document.querySelectorAll<HTMLElement>("[data-reveal]")];
-  const still = reduced();
+  onPage(() => {
+    /**
+     * Anything marked `data-reveal` starts displaced and settles as it comes
+     * into view. `row` members stagger along their row; everything else rises.
+     * Under reduced motion the elements still fade, they just don't travel.
+     */
+    const targets = [
+      ...document.querySelectorAll<HTMLElement>("[data-reveal]"),
+    ];
+    const still = reduced();
 
-  for (const el of targets) {
-    const row = el.dataset.reveal === "row";
-    const index = row ? [...(el.parentElement?.children || [])].indexOf(el) : 0;
-    const delay = index * 90;
-    el.style.opacity = "0";
-    if (!still) el.style.transform = row ? "translateX(72px)" : "translateY(44px)";
-    el.style.transition = `opacity .85s cubic-bezier(.22, 1, .36, 1) ${delay}ms, transform .85s cubic-bezier(.22, 1, .36, 1) ${delay}ms`;
-  }
+    for (const el of targets) {
+      const row = el.dataset.reveal === "row";
+      const index = row
+        ? [...(el.parentElement?.children || [])].indexOf(el)
+        : 0;
+      const delay = index * 90;
+      el.style.opacity = "0";
+      if (!still)
+        el.style.transform = row ? "translateX(72px)" : "translateY(44px)";
+      el.style.transition = `opacity .85s cubic-bezier(.22, 1, .36, 1) ${delay}ms, transform .85s cubic-bezier(.22, 1, .36, 1) ${delay}ms`;
+    }
 
-  if (targets.length) {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const el = entry.target as HTMLElement;
-          el.style.opacity = "1";
-          el.style.transform = "none";
-          observer.unobserve(el);
-        }
-      },
-      { threshold: 0.12, rootMargin: "0px 0px -10% 0px" },
-    );
-    for (const el of targets) observer.observe(el);
-  }
+    if (targets.length) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const el = entry.target as HTMLElement;
+            el.style.opacity = "1";
+            el.style.transform = "none";
+            observer.unobserve(el);
+          }
+        },
+        { threshold: 0.12, rootMargin: "0px 0px -10% 0px" },
+      );
+      for (const el of targets) observer.observe(el);
+    }
+  });
 </script>

@@ -172,24 +172,27 @@ const { render = true } = Astro.props;
 </style>
 
 <script>
+  import { onPage } from "@/scripts/page.ts";
   import { reduced } from "@/scripts/motion.ts";
 
-  const list = document.querySelector<HTMLElement>(".eras-main_list");
-  if (list && !reduced()) {
-    const items = [...list.querySelectorAll<HTMLElement>(".eras-main_item")];
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          entry.target.removeAttribute("data-waiting");
-          observer.unobserve(entry.target);
-        }
-      },
-      { rootMargin: "0px 0px -35% 0px" },
-    );
-    for (const item of items) {
-      item.setAttribute("data-waiting", "");
-      observer.observe(item);
+  onPage(() => {
+    const list = document.querySelector<HTMLElement>(".eras-main_list");
+    if (list && !reduced()) {
+      const items = [...list.querySelectorAll<HTMLElement>(".eras-main_item")];
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.removeAttribute("data-waiting");
+            observer.unobserve(entry.target);
+          }
+        },
+        { rootMargin: "0px 0px -35% 0px" },
+      );
+      for (const item of items) {
+        item.setAttribute("data-waiting", "");
+        observer.observe(item);
+      }
     }
-  }
+  });
 </script>

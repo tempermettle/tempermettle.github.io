@@ -12,7 +12,7 @@ interface Props {
 const { render = true } = Astro.props;
 ---
 
-{render && <canvas class="memory-field" aria-hidden="true" />}
+{render && <canvas class="memory-field" data-keep="field" aria-hidden="true" />}
 
 <style is:global>
   @layer components {
@@ -32,7 +32,13 @@ const { render = true } = Astro.props;
 </style>
 
 <script>
-  import { clamp, lerp, rafLoop, reduced, smoothstep } from "@/scripts/motion.ts";
+  import {
+    clamp,
+    lerp,
+    rafLoop,
+    reduced,
+    smoothstep,
+  } from "@/scripts/motion.ts";
 
   const canvas = document.querySelector<HTMLCanvasElement>(".memory-field");
   const ctx = canvas?.getContext("2d");
@@ -42,7 +48,14 @@ const { render = true } = Astro.props;
     const REACH = 95; // how far the pointer's influence carries
     const TURN = reduced() ? 0 : Math.PI; // how far a mark turns at full reach
     // One element per mark, scattered but fixed: fire, earth, air, water, void, plasma.
-    const ELEMENTS = ["#c8402f", "#4d8a3a", "#2f6db5", "#7d8792", "#1f1f1f", "#7a4bb3"];
+    const ELEMENTS = [
+      "#c8402f",
+      "#4d8a3a",
+      "#2f6db5",
+      "#7d8792",
+      "#1f1f1f",
+      "#7a4bb3",
+    ];
 
     let width = 0;
     let height = 0;
@@ -111,6 +124,8 @@ const { render = true } = Astro.props;
       dirty = strength > 0;
 
       ctx.clearRect(0, 0, width, height);
+      // A painted wall has nothing ruled on it.
+      const ruled = !document.documentElement.classList.contains("theme-room");
       for (let row = 1; row * STEP < height + STEP; row++) {
         for (let col = 1; col * STEP < width + STEP; col++) {
           const markX = col * STEP;
@@ -120,7 +135,7 @@ const { render = true } = Astro.props;
             distance < REACH && strength > 0
               ? smoothstep(1 - distance / REACH) * strength
               : 0;
-          const resting = row % 2 === 1 && col % 2 === 1;
+          const resting = ruled && row % 2 === 1 && col % 2 === 1;
           if (!resting && force === 0) continue;
           const side = (resting ? 2.4 : 0) + (resting ? 2.6 : 4.4) * force;
 

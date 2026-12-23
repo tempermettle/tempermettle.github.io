@@ -27,50 +27,51 @@ const EMBLEMS = [flat, home, template, time];
   render && (
     <div class="services-main_wrap" data-autoplay={autoplay ? "" : undefined}>
       <div class="services-main_layout">
-       <div class="services-main_column">
-        <div class="services-main_intro" data-reveal="single">
-          <Eyebrow tag="h2">Services</Eyebrow>
-          <Heading tag="h3" variant="h2">
-            Four reasons people keep walking past. <em>Here's how each one gets fixed.</em>
-          </Heading>
-          <Paragraph class="services-main_sub">
-            I design and build for photographers, artists, musicians, and
-            makers.
-          </Paragraph>
+        <div class="services-main_column">
+          <div class="services-main_intro" data-reveal="single">
+            <Eyebrow tag="h2">Services</Eyebrow>
+            <Heading tag="h3" variant="h2">
+              Four reasons people keep walking past.{" "}
+              <em>Here's how each one gets fixed.</em>
+            </Heading>
+            <Paragraph class="services-main_sub">
+              I design and build for photographers, artists, musicians, and
+              makers.
+            </Paragraph>
+          </div>
+          <ul class="services-main_list">
+            {PROBLEMS.map((problem, index) => (
+              <li class="services-main_item">
+                <h4 class="services-main_heading">
+                  <button
+                    type="button"
+                    class="services-main_control"
+                    aria-expanded={index === 0 ? "true" : "false"}
+                    aria-controls={`${group}-${index}`}
+                  >
+                    <span class="services-main_number" aria-hidden="true">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span class="services-main_text">{problem.text}</span>
+                    <span class="services-main_progress" aria-hidden="true" />
+                  </button>
+                </h4>
+                <div class="services-main_panel" id={`${group}-${index}`}>
+                  <Paragraph variant="small" maxWidth={64}>
+                    {problem.sub}
+                  </Paragraph>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
-        <ul class="services-main_list">
-        {PROBLEMS.map((problem, index) => (
-          <li class="services-main_item">
-            <h4 class="services-main_heading">
-              <button
-                type="button"
-                class="services-main_control"
-                aria-expanded={index === 0 ? "true" : "false"}
-                aria-controls={`${group}-${index}`}
-              >
-                <span class="services-main_number" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span class="services-main_text">{problem.text}</span>
-                <span class="services-main_progress" aria-hidden="true" />
-              </button>
-            </h4>
-            <div class="services-main_panel" id={`${group}-${index}`}>
-              <Paragraph variant="small" maxWidth={64}>
-                {problem.sub}
-              </Paragraph>
+        <div class="services-main_panels" aria-hidden="true">
+          {PROBLEMS.map((_, index) => (
+            <div class="services-main_panel-visual" data-index={index}>
+              <img src={EMBLEMS[index].src} alt="" width="400" height="500" />
             </div>
-          </li>
-        ))}
-        </ul>
-       </div>
-       <div class="services-main_panels" aria-hidden="true">
-         {PROBLEMS.map((_, index) => (
-           <div class="services-main_panel-visual" data-index={index}>
-             <img src={EMBLEMS[index].src} alt="" width="400" height="500" />
-           </div>
-         ))}
-       </div>
+          ))}
+        </div>
       </div>
     </div>
   )
@@ -209,7 +210,8 @@ const EMBLEMS = [flat, home, template, time];
         color: var(--text-2);
         font-size: 1rem;
         line-height: var(--line-height-large);
-        transition: grid-template-rows var(--dur-slow, 640ms) var(--ease-temper, ease);
+        transition: grid-template-rows var(--dur-slow, 640ms)
+          var(--ease-temper, ease);
         > * {
           overflow: hidden;
           max-width: 48ch;
@@ -239,84 +241,96 @@ const EMBLEMS = [flat, home, template, time];
 </style>
 
 <script>
+  import { onPage } from "@/scripts/page.ts";
   import { reduced } from "@/scripts/motion.ts";
 
-  const wrap = document.querySelector<HTMLElement>(".services-main_wrap");
-  const controls = [
-    ...(wrap?.querySelectorAll<HTMLButtonElement>(".services-main_control") || []),
-  ];
-  const panels = [
-    ...(wrap?.querySelectorAll<HTMLElement>(".services-main_panel-visual") || []),
-  ];
+  onPage(() => {
+    const wrap = document.querySelector<HTMLElement>(".services-main_wrap");
+    const controls = [
+      ...(wrap?.querySelectorAll<HTMLButtonElement>(".services-main_control") ||
+        []),
+    ];
+    const panels = [
+      ...(wrap?.querySelectorAll<HTMLElement>(".services-main_panel-visual") ||
+        []),
+    ];
 
-  if (wrap && controls.length) {
-    const CYCLE = 5000;
-    // Autoplay is a flourish, not a way to read the page: it stays off when
-    // less movement is asked for, and stops for good once someone chooses.
-    const autoplays = wrap.dataset.autoplay !== undefined && !reduced();
-    let timer = 0;
-    let current = 0;
+    if (wrap && controls.length) {
+      const CYCLE = 5000;
+      // Autoplay is a flourish, not a way to read the page: it stays off when
+      // less movement is asked for, and stops for good once someone chooses.
+      const autoplays = wrap.dataset.autoplay !== undefined && !reduced();
+      let timer = 0;
+      let current = 0;
 
-    const show = (index: number, fromUser: boolean) => {
-      current = index;
-      controls.forEach((control, i) => {
-        const open = i === index;
-        control.setAttribute("aria-expanded", open ? "true" : "false");
-        const item = control.closest<HTMLElement>(".services-main_item");
-        if (item) item.toggleAttribute("data-open", open);
-        panels[i]?.toggleAttribute("data-active", open);
-        const bar = control.querySelector<HTMLElement>(".services-main_progress");
-        if (!bar) return;
-        bar.style.animation = "none";
-        // Force a reflow so the animation restarts on the newly opened item.
-        void bar.offsetWidth;
-        bar.style.transform = open && !autoplays ? "scaleX(1)" : "scaleX(0)";
-        if (open && autoplays) {
-          bar.style.animation = `services-progress ${CYCLE}ms linear forwards`;
-        }
-      });
-
-      clearTimeout(timer);
-      if (autoplays && !fromUser) {
-        timer = window.setTimeout(() => show((index + 1) % controls.length, false), CYCLE);
-      }
-    };
-
-    const stop = () => {
-      clearTimeout(timer);
-      for (const control of controls) {
-        const bar = control.querySelector<HTMLElement>(".services-main_progress");
-        if (bar) {
+      const show = (index: number, fromUser: boolean) => {
+        current = index;
+        controls.forEach((control, i) => {
+          const open = i === index;
+          control.setAttribute("aria-expanded", open ? "true" : "false");
+          const item = control.closest<HTMLElement>(".services-main_item");
+          if (item) item.toggleAttribute("data-open", open);
+          panels[i]?.toggleAttribute("data-active", open);
+          const bar = control.querySelector<HTMLElement>(
+            ".services-main_progress",
+          );
+          if (!bar) return;
           bar.style.animation = "none";
-          bar.style.transform =
-            control.getAttribute("aria-expanded") === "true"
-              ? "scaleX(1)"
-              : "scaleX(0)";
+          // Force a reflow so the animation restarts on the newly opened item.
+          void bar.offsetWidth;
+          bar.style.transform = open && !autoplays ? "scaleX(1)" : "scaleX(0)";
+          if (open && autoplays) {
+            bar.style.animation = `services-progress ${CYCLE}ms linear forwards`;
+          }
+        });
+
+        clearTimeout(timer);
+        if (autoplays && !fromUser) {
+          timer = window.setTimeout(
+            () => show((index + 1) % controls.length, false),
+            CYCLE,
+          );
         }
-      }
-    };
+      };
 
-    controls.forEach((control, index) => {
-      control.addEventListener("click", () => {
-        show(index, true);
-        stop();
-      });
-      control.addEventListener("focus", () => {
-        show(index, true);
-        stop();
-      });
-      control.addEventListener("pointerenter", () => {
-        if (index !== current) show(index, true);
-      });
-    });
+      const stop = () => {
+        clearTimeout(timer);
+        for (const control of controls) {
+          const bar = control.querySelector<HTMLElement>(
+            ".services-main_progress",
+          );
+          if (bar) {
+            bar.style.animation = "none";
+            bar.style.transform =
+              control.getAttribute("aria-expanded") === "true"
+                ? "scaleX(1)"
+                : "scaleX(0)";
+          }
+        }
+      };
 
-    // Once the pointer leaves the list entirely, let the cycle resume.
-    wrap.addEventListener("pointerleave", () => {
-      if (autoplays) show(current, false);
-    });
+      controls.forEach((control, index) => {
+        control.addEventListener("click", () => {
+          show(index, true);
+          stop();
+        });
+        control.addEventListener("focus", () => {
+          show(index, true);
+          stop();
+        });
+        control.addEventListener("pointerenter", () => {
+          if (index !== current) show(index, true);
+        });
+      });
 
-    show(0, false);
-  }
+      // Once the pointer leaves the list entirely, let the cycle resume.
+      wrap.addEventListener("pointerleave", () => {
+        if (autoplays) show(current, false);
+      });
+
+      show(0, false);
+    }
+  });
 </script>
 
 <style is:global>

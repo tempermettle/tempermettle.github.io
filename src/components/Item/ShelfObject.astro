@@ -1,0 +1,324 @@
+---
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
+import { TAPE_TITLE, type ObjectId } from "@/data/projects.ts";
+
+/**
+ * One thing on the shelf, drawn standing on the bottom edge of its frame. The
+ * part marked `shelf-object_lift` rises when whatever holds it is hovered.
+ */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+  /** Which object to draw. */
+  object: ObjectId;
+}
+
+const { render = true, object } = Astro.props;
+
+const faces = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/game/cards/{gale-strike,crimson-cleave,magnetar-drop}.png",
+  { eager: true },
+);
+const cards =
+  object === "game"
+    ? await Promise.all(
+        [
+          { name: "gale-strike", x: 58, y: 30, turn: -9 },
+          { name: "magnetar-drop", x: 106, y: 26, turn: 9 },
+          { name: "crimson-cleave", x: 82, y: 14, turn: 0 },
+        ].map(async (spot) => ({
+          ...spot,
+          src: (
+            await getImage({
+              src: faces[`/src/assets/game/cards/${spot.name}.png`].default,
+              width: 320,
+              format: "webp",
+            })
+          ).src,
+        })),
+      )
+    : [];
+
+const ELEMENTS = ["fire", "earth", "air", "water", "void", "plasma"];
+/** The lanes in the order the page ranks them, widest band first. */
+const BANDS = [
+  { fill: "#3a1fb8", height: 58 },
+  { fill: "#111", height: 46 },
+  { fill: "#e6192e", height: 38 },
+  { fill: "#ff8a1f", height: 34 },
+  { fill: "#1fa3ff", height: 27 },
+  { fill: "#ffb3cf", height: 21 },
+  { fill: "#c8f31d", height: 16 },
+];
+const top = (index: number) =>
+  100 + BANDS.slice(0, index).reduce((sum, band) => sum + band.height, 0);
+---
+
+{
+  render && (
+    <svg
+      class="shelf-object"
+      viewBox="0 0 300 340"
+      role="presentation"
+      aria-hidden="true"
+    >
+      {object === "game" && (
+        <Fragment>
+          <g class="shelf-object_lift">
+            {cards.map((card) => (
+              <image
+                href={card.src}
+                x={card.x}
+                y={card.y}
+                width="136"
+                height="190"
+                transform={`rotate(${card.turn} ${card.x + 68} 260)`}
+              />
+            ))}
+          </g>
+          <path d="M238 128l16-10v212l-16 10z" fill="#1f1c16" />
+          <path d="M46 128h74a30 26 0 0 0 60 0h58v212H46z" fill="#3a352b" />
+          <path
+            d="M46 128h74a30 26 0 0 0 60 0h58v3h-55a33 28 0 0 1-66 0H46z"
+            fill="#fff"
+            opacity=".14"
+          />
+          <rect
+            x="57"
+            y="166"
+            width="170"
+            height="163"
+            rx="4"
+            fill="none"
+            stroke="#8a7a55"
+            stroke-width="1.5"
+          />
+          <text x="142" y="222" class="shelf-object_name">
+            Muscle
+          </text>
+          <text x="142" y="264" class="shelf-object_name">
+            Memories
+          </text>
+          {ELEMENTS.map((element, i) => (
+            <rect
+              x={75 + i * 23.4}
+              y="291"
+              width="12"
+              height="12"
+              transform={`rotate(45 ${81 + i * 23.4} 297)`}
+              fill={`var(--element-${element})`}
+              stroke="#8a7a55"
+              stroke-width=".75"
+            />
+          ))}
+        </Fragment>
+      )}
+
+      {object === "tape" && (
+        <Fragment>
+          <g class="shelf-object_lift">
+            <rect
+              x="18"
+              y="172"
+              width="264"
+              height="168"
+              rx="8"
+              fill="#3a2a20"
+            />
+            <rect
+              x="19.5"
+              y="173.5"
+              width="261"
+              height="165"
+              rx="7"
+              fill="none"
+              stroke="#8a6b52"
+              stroke-opacity=".6"
+            />
+            <rect
+              x="33"
+              y="184"
+              width="234"
+              height="117"
+              rx="6"
+              fill="#eee2c6"
+            />
+            <path d="M33 238h234v11H33z" fill="#b0894a" />
+            <path d="M33 251h234v5H33z" fill="#7c4a33" />
+            <text x="150" y="222" class="shelf-object_hand">
+              {TAPE_TITLE}
+            </text>
+            <rect
+              x="82"
+              y="238"
+              width="136"
+              height="42"
+              rx="21"
+              fill="#1a120d"
+            />
+            {[110, 190].map((x) => (
+              <g
+                class="shelf-object_reel"
+                style={`transform-origin: ${x}px 259px`}
+              >
+                <circle cx={x} cy="259" r="15" fill="#d9ccb0" />
+                <circle cx={x} cy="259" r="10.5" fill="#17100c" />
+                <path
+                  d={`M${x} 249v20M${x - 8.7} 254l17.4 10M${x - 8.7} 264l17.4-10`}
+                  stroke="#d9ccb0"
+                  stroke-width="3.5"
+                />
+                <circle cx={x} cy="259" r="5.5" fill="#17100c" />
+              </g>
+            ))}
+            <path d="M64 340l9-32h154l9 32z" fill="#4a3628" />
+            <circle cx="103" cy="328" r="5" fill="#120c08" />
+            <circle cx="197" cy="328" r="5" fill="#120c08" />
+          </g>
+        </Fragment>
+      )}
+
+      {object === "quiz" && (
+        <g transform="rotate(4 230 340)">
+          <rect x="60" y="48" width="186" height="292" rx="9" fill="#8a5a36" />
+          <rect
+            x="60"
+            y="48"
+            width="186"
+            height="292"
+            rx="9"
+            fill="none"
+            stroke="#5f3b20"
+            stroke-width="2"
+          />
+          <g class="shelf-object_lift">
+            <path d="M74 70h158v258H74z" fill="#fffdf8" />
+            <text x="88" y="132" class="shelf-object_sheet">
+              Which fighter
+            </text>
+            <text x="88" y="158" class="shelf-object_sheet">
+              are you?
+            </text>
+            {[186, 216, 246, 276].map((y, i) => (
+              <Fragment>
+                <rect
+                  x="89"
+                  y={y}
+                  width="14"
+                  height="14"
+                  rx="2"
+                  fill="none"
+                  stroke="#1d1b16"
+                  stroke-width="1.5"
+                />
+                <path
+                  d={`M114 ${y + 7}h${[92, 76, 98, 64][i]}`}
+                  stroke="#d3cab6"
+                  stroke-width="5"
+                  stroke-linecap="round"
+                />
+              </Fragment>
+            ))}
+            <path
+              d="M90 222l6 8 14-21"
+              fill="none"
+              stroke="#c8402f"
+              stroke-width="3.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </g>
+          <path d="M112 44a41 30 0 0 1 82 0v8h16v26H96V52h16z" fill="#b9b5aa" />
+          <path d="M96 68h114v10H96z" fill="#8f8b80" />
+          <circle cx="153" cy="38" r="8" fill="#5f3b20" />
+          <g transform="rotate(7 262 340)">
+            <path d="M254 156h14v184h-14z" fill="#d9a53a" />
+            <path d="M263 156h5v184h-5z" fill="#b5842a" />
+            <path d="M254 156l7-22 7 22z" fill="#ecd9b4" />
+            <path d="M258.8 141l2.2-7 2.2 7z" fill="#1d1b16" />
+          </g>
+        </g>
+      )}
+
+      {object === "lanes" && (
+        <Fragment>
+          <g class="shelf-object_lift">
+            <circle cx="150" cy="172" r="112" fill="#17150f" />
+            {[100, 88, 76, 64, 52].map((r) => (
+              <circle cx="150" cy="172" r={r} fill="none" stroke="#3d3729" />
+            ))}
+            <circle cx="150" cy="172" r="36" fill="#c8f31d" />
+          </g>
+          {BANDS.map((band, i) => (
+            <rect
+              x="30"
+              y={top(i)}
+              width="240"
+              height={band.height}
+              fill={band.fill}
+            />
+          ))}
+          <text x="44" y="138" class="shelf-object_sleeve">
+            No sweat,
+          </text>
+          <text x="44" y="190" class="shelf-object_sleeve">
+            no tears
+          </text>
+          <path
+            d="M30 100h240v3H30zM30 100h3v240h-3z"
+            fill="#fff"
+            opacity=".25"
+          />
+          <path d="M264 100h6v240h-6z" fill="#000" opacity=".22" />
+        </Fragment>
+      )}
+    </svg>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .shelf-object {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+      filter: drop-shadow(0.25rem 0.125rem 0.375rem rgb(40 30 10 / 30%));
+
+      .shelf-object_lift {
+        transition: transform 420ms var(--ease-temper);
+      }
+      .shelf-object_name {
+        font-family: var(--display-family);
+        font-size: 44px;
+        fill: #ece6d8;
+        text-anchor: middle;
+      }
+      .shelf-object_hand {
+        font-family: var(--font-hand);
+        font-size: 33px;
+        fill: #2b2420;
+        text-anchor: middle;
+      }
+      .shelf-object_sheet {
+        font-family: var(--display-family);
+        font-size: 26px;
+        fill: #1d1b16;
+      }
+      .shelf-object_sleeve {
+        font-family: var(--card-family);
+        font-size: 27px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        fill: #fff;
+      }
+    }
+
+    @keyframes shelf-reel {
+      to {
+        transform: rotate(-360deg);
+      }
+    }
+  }
+</style>

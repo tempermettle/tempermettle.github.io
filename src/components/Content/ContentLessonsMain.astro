@@ -2,6 +2,7 @@
 import Heading from "@/components/Typography/Heading.astro";
 import Button from "@/components/Button.astro";
 import { LESSONS } from "@/data/game.ts";
+import { MM_URL } from "@/data/projects.ts";
 
 /** What the game taught the studio: the bridge from one to the other. */
 interface Props {
@@ -16,7 +17,7 @@ const { render = true } = Astro.props;
   render && (
     <div class="lessons-main_wrap">
       <Heading tag="h2" maxWidth={22} data-reveal="single">
-        I build websites the way I build this game.
+        I build websites the way I build my card game.
       </Heading>
       <ul class="lessons-main_grid">
         {LESSONS.map((lesson) => (
@@ -27,8 +28,8 @@ const { render = true } = Astro.props;
         ))}
       </ul>
       <div>
-        <Button element="link" href="/studio/" emphasis="secondary">
-          Visit the studio
+        <Button element="link" href={MM_URL} emphasis="secondary">
+          See the game
         </Button>
       </div>
     </div>

@@ -33,14 +33,14 @@ const GLYPHS = {
 
 {
   render && (
-    <Fragment>
+    <div class="cursor_wrap" data-keep="cursor">
       <div class="cursor_dot" aria-hidden="true" />
       <div class="cursor_follower" aria-hidden="true">
         <span class="cursor_follower_glyph" />
         <span class="cursor_follower_label" />
       </div>
       <template class="cursor_glyphs" data-glyphs={JSON.stringify(GLYPHS)} />
-    </Fragment>
+    </div>
   )
 }
 
@@ -130,7 +130,9 @@ const GLYPHS = {
     rafLoop,
     reduced,
     type FollowerDetail,
+    setFollower,
   } from "@/scripts/motion.ts";
+  import { onPage } from "@/scripts/page.ts";
 
   const dot = document.querySelector<HTMLElement>(".cursor_dot");
   const follower = document.querySelector<HTMLElement>(".cursor_follower");
@@ -149,9 +151,14 @@ const GLYPHS = {
 
     dot.style.display = "block";
     follower.style.display = "flex";
-    document.documentElement.classList.add("has-cursor");
+    // A new page brings its own root attributes, and nothing hovered yet.
+    onPage(() => {
+      document.documentElement.classList.add("has-cursor");
+      setFollower(null);
+    });
 
-    const INTERACTIVE = "a, button, [role=button], input, select, textarea, label";
+    const INTERACTIVE =
+      "a, button, [role=button], input, select, textarea, label";
     const ease = reduced() ? 0.6 : 0.14;
 
     let x = -100;
@@ -189,7 +196,10 @@ const GLYPHS = {
       if (detail) {
         glyphSlot.innerHTML = "";
         if (glyphs[detail.glyph]) {
-          const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          const svg = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "svg",
+          );
           svg.setAttribute("viewBox", "0 0 24 24");
           svg.setAttribute("fill", "none");
           svg.setAttribute("stroke", "currentColor");
@@ -216,8 +226,7 @@ const GLYPHS = {
       dot.style.transform = `translate(${x - size / 2}px, ${y - size / 2}px)`;
       // Over a control the dot opens into a ring rather than covering it.
       dot.style.backgroundColor = hollow && !down ? "transparent" : "";
-      dot.style.border =
-        hollow && !down ? "1px solid var(--paper-100)" : "0";
+      dot.style.border = hollow && !down ? "1px solid var(--paper-100)" : "0";
       // The badge says what the dot would otherwise be sitting on top of.
       dot.style.opacity = detail ? "0" : "1";
 

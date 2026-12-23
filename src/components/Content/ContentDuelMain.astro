@@ -130,35 +130,39 @@ const { render = true } = Astro.props;
 </style>
 
 <script>
+  import { onPage } from "@/scripts/page.ts";
   import { reduced } from "@/scripts/motion.ts";
 
-  const video = document.querySelector<HTMLVideoElement>(".duel-main_video");
-  const toggle = document.querySelector<HTMLButtonElement>(".duel-main_toggle");
+  onPage(() => {
+    const video = document.querySelector<HTMLVideoElement>(".duel-main_video");
+    const toggle =
+      document.querySelector<HTMLButtonElement>(".duel-main_toggle");
 
-  if (video && toggle) {
-    // Once someone presses pause, scrolling past never restarts it.
-    let held = reduced();
-    video.controls = false;
-    toggle.hidden = false;
+    if (video && toggle) {
+      // Once someone presses pause, scrolling past never restarts it.
+      let held = reduced();
+      video.controls = false;
+      toggle.hidden = false;
 
-    const label = () => {
-      toggle.textContent = video.paused ? "Play the clip" : "Pause the clip";
-    };
-    video.addEventListener("play", label);
-    video.addEventListener("pause", label);
+      const label = () => {
+        toggle.textContent = video.paused ? "Play the clip" : "Pause the clip";
+      };
+      video.addEventListener("play", label);
+      video.addEventListener("pause", label);
 
-    toggle.addEventListener("click", () => {
-      held = !video.paused;
-      if (video.paused) void video.play().catch(() => {});
-      else video.pause();
-    });
+      toggle.addEventListener("click", () => {
+        held = !video.paused;
+        if (video.paused) void video.play().catch(() => {});
+        else video.pause();
+      });
 
-    new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) video.pause();
-        else if (!held) void video.play().catch(() => {});
-      },
-      { threshold: 0.35 },
-    ).observe(video);
-  }
+      new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) video.pause();
+          else if (!held) void video.play().catch(() => {});
+        },
+        { threshold: 0.35 },
+      ).observe(video);
+    }
+  });
 </script>

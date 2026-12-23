@@ -3,7 +3,12 @@ import Availability from "@/components/Item/Availability.astro";
 import Heading from "@/components/Typography/Heading.astro";
 import Button from "@/components/Button.astro";
 import Form from "@/components/Form/Form.astro";
-import { BOOKING_URL, EMAIL, SERVICE_OPTIONS, SOCIAL_LINKS } from "@/data/home.ts";
+import {
+  BOOKING_URL,
+  EMAIL,
+  SERVICE_OPTIONS,
+  SOCIAL_LINKS,
+} from "@/data/home.ts";
 
 interface Props {
   /** Set to `false` to skip rendering this component and its children. */
@@ -103,7 +108,9 @@ const { render = true } = Astro.props;
             />
           </label>
           <div class="contact-main_send">
-            <span class="contact-main_reply">Replies within two business days.</span>
+            <span class="contact-main_reply">
+              Replies within two business days.
+            </span>
             <Button type="submit">Send it</Button>
           </div>
         </Form>

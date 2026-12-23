@@ -40,7 +40,13 @@ const {
 
 {
   render && (
-    <a class="work-card_wrap" href={href} data-client={client} data-glyph={glyph} style={`--_el: var(--element-${element})`}>
+    <a
+      class="work-card_wrap"
+      href={href}
+      data-client={client}
+      data-glyph={glyph}
+      style={`--_el: var(--element-${element})`}
+    >
       <span class="work-card_head">
         <img
           src={icons[`/src/assets/game/elements/${element}.svg`].default.src}
@@ -141,15 +147,20 @@ const {
 </style>
 
 <script>
+  import { onPage } from "@/scripts/page.ts";
   import { setFollower } from "@/scripts/motion.ts";
 
-  for (const card of document.querySelectorAll<HTMLElement>(".work-card_wrap")) {
-    card.addEventListener("pointerenter", () =>
-      setFollower({
-        label: card.dataset.client || "",
-        glyph: card.dataset.glyph || "frame",
-      }),
-    );
-    card.addEventListener("pointerleave", () => setFollower(null));
-  }
+  onPage(() => {
+    for (const card of document.querySelectorAll<HTMLElement>(
+      ".work-card_wrap",
+    )) {
+      card.addEventListener("pointerenter", () =>
+        setFollower({
+          label: card.dataset.client || "",
+          glyph: card.dataset.glyph || "frame",
+        }),
+      );
+      card.addEventListener("pointerleave", () => setFollower(null));
+    }
+  });
 </script>

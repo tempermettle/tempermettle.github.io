@@ -1,0 +1,56 @@
+---
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+/**
+ * The painted wall behind every page: the one from the room, square on, with
+ * nothing on it. The picture is only the light and the plaster. The colour is
+ * whatever the room last left in `--wall`.
+ */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+const shots = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/shelf/wall-{wide,tall}.png",
+  { eager: true },
+);
+const [wide, tall] = await Promise.all(
+  ["wide", "tall"].map(async (name) => {
+    const src = shots[`/src/assets/shelf/wall-${name}.png`]?.default;
+    return src
+      ? `url(${(await getImage({ src, format: "webp", quality: 60 })).src})`
+      : "none";
+  }),
+);
+---
+
+{
+  render && (
+    <div
+      class="wall"
+      data-keep="wall"
+      aria-hidden="true"
+      style={`--_wide: ${wide}; --_tall: ${tall}`}
+    />
+  )
+}
+
+<style is:global>
+  @layer components {
+    .wall {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: -2;
+      height: 100lvh;
+      background: var(--_wide) center / cover var(--background);
+      background-blend-mode: hard-light;
+      pointer-events: none;
+      @media (orientation: portrait) {
+        background-image: var(--_tall);
+      }
+    }
+  }
+</style>

@@ -4,7 +4,7 @@ export const SITE_NAME = "Temper";
 export const LOGO_NAME = "Temper Mettle";
 /** Fallback meta description for pages that don't set their own. */
 export const SITE_DESCRIPTION =
-  "The studio of Josh Yu, a designer in Alberta. Home of Muscle Memories, a card game that plays like a fighting game, and of websites for creative businesses.";
+  "Things Josh Yu wanted to exist: a card game that plays like a fighting game, a mixtape in a working deck, a quiz with 24 endings, and four songs written in code.";
 /** Canonical origin. Resolves canonical URLs, social images, and the sitemap. */
 export const SITE_URL = "https://tempermettle.github.io";
 /** BCP 47 locale tag used to format dates and numbers. */
@@ -18,6 +18,9 @@ export const SITE_LOCALE = "en-CA";
  */
 export const NOINDEX_ROUTES: string[] = [
   "/404",
-  // Draft case studies stay out of the sitemap until the draft flag clears.
+  // Client work and services: open to anyone with the link, not on the shelf.
+  "/studio",
+  "/work/electronic-north",
+  "/work/evaluation-capacity-network",
   "/work/network-of-applied-technologies",
 ];

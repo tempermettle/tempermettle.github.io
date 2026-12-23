@@ -28,6 +28,7 @@ const others = (await getCollection("work"))
 ---
 
 <Layout
+  router={false}
   title={data.headline ?? data.title}
   description={data.summary}
   noindex={data.draft}
@@ -35,8 +36,7 @@ const others = (await getCollection("work"))
   <Fragment slot="head">
     <script
       is:inline
-      src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/gsap.min.js"
-    ></script>
+      src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/gsap.min.js"></script>
     <script
       is:inline
       src="https://cdn.jsdelivr.net/npm/gsap@3.15/dist/ScrollTrigger.min.js"
@@ -47,7 +47,7 @@ const others = (await getCollection("work"))
   <Section paddingTop="navoverlap" paddingBottom="small" gap="6">
     <div class="case-study_masthead" data-reveal="single">
       <p class="case-study_crumb">
-        <a href="/#work">Work</a>
+        <a href="/studio/#work">Work</a>
         <span aria-hidden="true">/</span>
         {data.title}
       </p>
@@ -86,7 +86,7 @@ const others = (await getCollection("work"))
         <p class="case-toc_key">Contents</p>
         <nav class="case-toc_list" aria-label="Table of contents" data-toc-list>
           <a href="#" class="case-toc_link" data-toc-link>
-            <span data-toc-text />
+            <span data-toc-text></span>
           </a>
         </nav>
       </aside>
@@ -144,7 +144,7 @@ const others = (await getCollection("work"))
         }
       </ul>
       <p class="case-more_all">
-        <a href="/#work">View all my projects</a>
+        <a href="/studio/#work">View all my projects</a>
       </p>
     </div>
   </Section>

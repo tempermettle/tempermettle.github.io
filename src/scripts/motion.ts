@@ -36,9 +36,13 @@ export function easeInOutCubic(t: number): number {
 
 /**
  * A requestAnimationFrame loop that stops itself when the page is hidden and
- * picks up again when it comes back, so a background tab costs nothing.
+ * picks up again when it comes back, so a background tab costs nothing. Give it
+ * the page's signal and it ends with the page.
  */
-export function rafLoop(tick: (now: number) => void): () => void {
+export function rafLoop(
+  tick: (now: number) => void,
+  leaving?: AbortSignal,
+): () => void {
   let id = 0;
   const frame = (now: number) => {
     id = requestAnimationFrame(frame);
@@ -54,10 +58,12 @@ export function rafLoop(tick: (now: number) => void): () => void {
   const visibility = () => (document.hidden ? stop() : start());
   document.addEventListener("visibilitychange", visibility);
   start();
-  return () => {
+  const end = () => {
     stop();
     document.removeEventListener("visibilitychange", visibility);
   };
+  leaving?.addEventListener("abort", end);
+  return end;
 }
 
 /** The label + glyph the cursor follower shows while hovering something. */

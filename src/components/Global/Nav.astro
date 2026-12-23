@@ -1,7 +1,7 @@
 ---
 import NavLink from "@/components/Global/NavLink.astro";
 import Button from "@/components/Button.astro";
-import { NAV_LINKS } from "@/data/home.ts";
+import { GAME_LINKS, inGame, SHELF_LINKS } from "@/data/projects.ts";
 import { PRINT_URL } from "@/data/game.ts";
 import LogoPlate from "@/components/Brand/LogoPlate.astro";
 import { LOGO_NAME } from "@/consts.ts";
@@ -18,6 +18,8 @@ interface Props {
 }
 
 const { render = true, overlap = false } = Astro.props;
+const game = inGame(Astro.url.pathname);
+const links = game ? GAME_LINKS : SHELF_LINKS;
 ---
 
 {
@@ -40,15 +42,17 @@ const { render = true, overlap = false } = Astro.props;
         <nav class="nav_menu" id="nav-menu" aria-label="Main">
           <div class="nav_menu_inner">
             <ul class="nav_links">
-              {NAV_LINKS.map((link) => (
+              {links.map((link) => (
                 <NavLink href={link.href}>{link.label}</NavLink>
               ))}
             </ul>
-            <div class="nav_actions">
-              <Button element="link" href={PRINT_URL} class="nav_cta sm">
-                Print and play
-              </Button>
-            </div>
+            {game && (
+              <div class="nav_actions">
+                <Button element="link" href={PRINT_URL} class="nav_cta sm">
+                  Print and play
+                </Button>
+              </div>
+            )}
           </div>
         </nav>
       </div>
@@ -68,46 +72,71 @@ const { render = true, overlap = false } = Astro.props;
     .nav_menu_inner {
       opacity: 1;
     }
+    /* On a phone, the shelf below has all the same links. */
+    @media (width < 64rem) {
+      .theme-room .nav_menu {
+        display: none;
+      }
+    }
   </style>
 </noscript>
 
 <script>
-  const nav = document.querySelector<HTMLElement>(".nav_wrap");
-  const toggle = nav?.querySelector<HTMLButtonElement>(".nav_toggle");
+  import { onPage } from "@/scripts/page.ts";
 
-  if (nav && toggle) {
-    const setOpen = (open: boolean) => {
-      nav.classList.toggle("open", open);
-      toggle.setAttribute("aria-expanded", String(open));
-    };
+  onPage((leaving) => {
+    const nav = document.querySelector<HTMLElement>(".nav_wrap");
+    const toggle = nav?.querySelector<HTMLButtonElement>(".nav_toggle");
 
-    toggle.addEventListener("click", () => {
-      setOpen(toggle.getAttribute("aria-expanded") !== "true");
-    });
+    const ground = () => nav?.classList.toggle("is-over", scrollY > 8);
+    ground();
+    addEventListener("scroll", ground, { passive: true, signal: leaving });
 
-    nav.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => setOpen(false));
-    });
+    if (nav && toggle) {
+      const setOpen = (open: boolean) => {
+        nav.classList.toggle("open", open);
+        toggle.setAttribute("aria-expanded", String(open));
+      };
 
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && nav.classList.contains("open")) {
-        setOpen(false);
-        toggle.focus();
-      }
-    });
-
-    document.addEventListener("click", (event) => {
-      const target = event.target;
-      if (!nav.classList.contains("open") || !(target instanceof Node)) return;
-      if (!nav.contains(target)) setOpen(false);
-    });
-
-    window
-      .matchMedia("(width >= 64rem)")
-      .addEventListener("change", (event) => {
-        if (event.matches) setOpen(false);
+      toggle.addEventListener("click", () => {
+        setOpen(toggle.getAttribute("aria-expanded") !== "true");
       });
-  }
+
+      nav.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => setOpen(false));
+      });
+
+      document.addEventListener(
+        "keydown",
+        (event) => {
+          if (event.key === "Escape" && nav.classList.contains("open")) {
+            setOpen(false);
+            toggle.focus();
+          }
+        },
+        { signal: leaving },
+      );
+
+      document.addEventListener(
+        "click",
+        (event) => {
+          const target = event.target;
+          if (!nav.classList.contains("open") || !(target instanceof Node))
+            return;
+          if (!nav.contains(target)) setOpen(false);
+        },
+        { signal: leaving },
+      );
+
+      window.matchMedia("(width >= 64rem)").addEventListener(
+        "change",
+        (event) => {
+          if (event.matches) setOpen(false);
+        },
+        { signal: leaving },
+      );
+    }
+  });
 </script>
 
 <style is:global>
@@ -327,6 +356,28 @@ const { render = true, overlap = false } = Astro.props;
           &:hover {
             background-color: var(--blue-tint);
           }
+        }
+      }
+    }
+
+    /* In the room it's painted on the wall until something passes under it. */
+    .theme-room {
+      .nav_wrap {
+        background-color: transparent;
+        border-bottom-color: transparent;
+        transition:
+          background-color 250ms,
+          border-color 250ms;
+        &.is-over,
+        &.open {
+          background-color: var(--background);
+          border-bottom-color: var(--border);
+        }
+      }
+      .nav_links {
+        font-weight: 600;
+        @media (width >= 64rem) {
+          font-size: 1rem;
         }
       }
     }

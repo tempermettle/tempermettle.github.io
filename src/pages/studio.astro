@@ -14,6 +14,8 @@ import ContentProcessMain from "@/components/Content/ContentProcessMain.astro";
 import ContentPricingMain from "@/components/Content/ContentPricingMain.astro";
 import ContentFaqMain from "@/components/Content/ContentFaqMain.astro";
 import ContentContactMain from "@/components/Content/ContentContactMain.astro";
+import ContentWorkMain from "@/components/Content/ContentWorkMain.astro";
+import ContentLessonsMain from "@/components/Content/ContentLessonsMain.astro";
 import { TESTIMONIAL } from "@/data/home.ts";
 ---
 
@@ -33,7 +35,7 @@ import { TESTIMONIAL } from "@/data/home.ts";
       </Paragraph>
       <ButtonWrapper>
         <Button element="link" href="#contact" class="lg">Book a call</Button>
-        <Button element="link" href="/#work" emphasis="secondary" class="lg">
+        <Button element="link" href="#work" emphasis="secondary" class="lg">
           See the work
         </Button>
       </ButtonWrapper>
@@ -45,6 +47,11 @@ import { TESTIMONIAL } from "@/data/home.ts";
     <ContentServicesMain />
   </Section>
 
+  {/* Work */}
+  <Section id="work" paddingTop="none">
+    <ContentWorkMain />
+  </Section>
+
   {/* Testimonial: shows only once there is a real quote */}
   <Section render={Boolean(TESTIMONIAL.quote)} paddingTop="none">
     <ContentQuoteMain />
@@ -53,6 +60,11 @@ import { TESTIMONIAL } from "@/data/home.ts";
   {/* About */}
   <Section id="about" paddingTop="none">
     <ContentAboutMain />
+  </Section>
+
+  {/* What the game taught me */}
+  <Section paddingTop="none">
+    <ContentLessonsMain />
   </Section>
 
   {/* Process */}

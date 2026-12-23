@@ -79,6 +79,7 @@ const id = uid("plate");
 </style>
 
 <script>
+  import { onPage } from "@/scripts/page.ts";
   import {
     clamp,
     finePointer,
@@ -87,46 +88,48 @@ const id = uid("plate");
     reduced,
   } from "@/scripts/motion.ts";
 
-  const plates = [...document.querySelectorAll<SVGElement>(".logo-plate")];
+  onPage((leaving) => {
+    const plates = [...document.querySelectorAll<SVGElement>(".logo-plate")];
 
-  if (plates.length && finePointer() && !reduced()) {
-    let pointerX = -9999;
-    let pointerY = -9999;
-    window.addEventListener(
-      "pointermove",
-      (event) => {
-        pointerX = event.clientX;
-        pointerY = event.clientY;
-      },
-      { passive: true },
-    );
+    if (plates.length && finePointer() && !reduced()) {
+      let pointerX = -9999;
+      let pointerY = -9999;
+      window.addEventListener(
+        "pointermove",
+        (event) => {
+          pointerX = event.clientX;
+          pointerY = event.clientY;
+        },
+        { passive: true, signal: leaving },
+      );
 
-    const states = plates.map((plate) => ({ plate, x: 0, y: 0, near: 0 }));
-    rafLoop(() => {
-      for (const state of states) {
-        // The parent holds still, so the tilt never feeds back into itself.
-        const rect = state.plate.parentElement!.getBoundingClientRect();
-        const reach = 260;
-        const dx = pointerX - rect.left;
-        const dy = pointerY - (rect.top + rect.height / 2);
-        const near = clamp(1 - Math.hypot(dx, dy) / reach, 0, 1);
-        const x = near ? clamp(dx / reach, -1, 1) : 0;
-        const y = near ? clamp(dy / reach, -1, 1) : 0;
-        const left =
-          Math.abs(x - state.x) +
-          Math.abs(y - state.y) +
-          Math.abs(near - state.near);
-        if (left < 0.001) continue;
-        state.near = lerp(state.near, near, 0.14);
-        state.x = lerp(state.x, x, 0.14);
-        state.y = lerp(state.y, y, 0.14);
-        state.plate.style.setProperty("--tip-y", `${state.x * 32}deg`);
-        state.plate.style.setProperty("--tip-x", `${state.y * -26}deg`);
-        state.plate.style.setProperty(
-          "--glint",
-          `${state.near * 100 - 70 + state.x * 14}px`,
-        );
-      }
-    });
-  }
+      const states = plates.map((plate) => ({ plate, x: 0, y: 0, near: 0 }));
+      rafLoop(() => {
+        for (const state of states) {
+          // The parent holds still, so the tilt never feeds back into itself.
+          const rect = state.plate.parentElement!.getBoundingClientRect();
+          const reach = 260;
+          const dx = pointerX - rect.left;
+          const dy = pointerY - (rect.top + rect.height / 2);
+          const near = clamp(1 - Math.hypot(dx, dy) / reach, 0, 1);
+          const x = near ? clamp(dx / reach, -1, 1) : 0;
+          const y = near ? clamp(dy / reach, -1, 1) : 0;
+          const left =
+            Math.abs(x - state.x) +
+            Math.abs(y - state.y) +
+            Math.abs(near - state.near);
+          if (left < 0.001) continue;
+          state.near = lerp(state.near, near, 0.14);
+          state.x = lerp(state.x, x, 0.14);
+          state.y = lerp(state.y, y, 0.14);
+          state.plate.style.setProperty("--tip-y", `${state.x * 32}deg`);
+          state.plate.style.setProperty("--tip-x", `${state.y * -26}deg`);
+          state.plate.style.setProperty(
+            "--glint",
+            `${state.near * 100 - 70 + state.x * 14}px`,
+          );
+        }
+      }, leaving);
+    }
+  });
 </script>

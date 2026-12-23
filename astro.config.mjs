@@ -57,6 +57,20 @@ export default defineConfig({
       provider: fontProviders.local(),
       options: { variants: [face("inter-latin-wght-normal", "100 900")] },
     },
+    {
+      // The hand on the mixtape's label, and on the tape along the shelf.
+      name: "Covered By Your Grace",
+      cssVariable: "--font-hand",
+      provider: fontProviders.local(),
+      options: { variants: [face("covered-by-your-grace", 400)] },
+    },
+    {
+      // Stamped on the mixtape's machine, and used all through its room.
+      name: "Barlow Condensed",
+      cssVariable: "--font-plate",
+      provider: fontProviders.local(),
+      options: { variants: [face("barlow-500", 500), face("barlow-600", 600)] },
+    },
   ],
   vite: { build: { cssTarget: "safari15.4" } },
 });

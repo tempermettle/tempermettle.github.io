@@ -197,18 +197,22 @@ const group = uid("faq");
 </style>
 
 <script>
-  const items = [...document.querySelectorAll<HTMLElement>(".faq-main_item")];
+  import { onPage } from "@/scripts/page.ts";
 
-  for (const item of items) {
-    const toggle = item.querySelector<HTMLButtonElement>(".faq-main_toggle");
-    toggle?.addEventListener("click", () => {
-      const opening = !item.hasAttribute("data-open");
-      for (const other of items) {
-        other.toggleAttribute("data-open", opening && other === item);
-        other
-          .querySelector(".faq-main_toggle")
-          ?.setAttribute("aria-expanded", String(opening && other === item));
-      }
-    });
-  }
+  onPage(() => {
+    const items = [...document.querySelectorAll<HTMLElement>(".faq-main_item")];
+
+    for (const item of items) {
+      const toggle = item.querySelector<HTMLButtonElement>(".faq-main_toggle");
+      toggle?.addEventListener("click", () => {
+        const opening = !item.hasAttribute("data-open");
+        for (const other of items) {
+          other.toggleAttribute("data-open", opening && other === item);
+          other
+            .querySelector(".faq-main_toggle")
+            ?.setAttribute("aria-expanded", String(opening && other === item));
+        }
+      });
+    }
+  });
 </script>

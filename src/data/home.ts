@@ -1,6 +1,6 @@
 /**
- * Copy for the studio page, and the links shared by every page. The home
- * page's own copy is in game.ts.
+ * Copy for the studio page, and the profile links in the footer. The shelf's
+ * copy is in projects.ts, and the game's is in game.ts.
  *
  * `[FILL: …]` markers stand in for values that aren't settled yet (prices,
  * timelines, dates). They are meant to stay visible on the page until they
@@ -18,15 +18,6 @@ export const BOOKING_URL = "[FILL booking link]";
  * contact form says it isn't connected instead of pretending to send.
  */
 export const EMAIL = "";
-
-export const NAV_LINKS = [
-  { label: "How it plays", href: "/#game" },
-  { label: "Heroes", href: "/#heroes" },
-  { label: "Formats", href: "/formats/" },
-  { label: "Timeline", href: "/#timeline" },
-  { label: "Other work", href: "/#work" },
-  { label: "Studio", href: "/studio/" },
-] as const;
 
 /** Profiles. One without a real address yet is left off the page. */
 export const SOCIAL_LINKS = [

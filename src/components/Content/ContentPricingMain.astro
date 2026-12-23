@@ -23,6 +23,7 @@ interface Props {
 
 const { render = true } = Astro.props;
 ---
+
 {
   render && (
     <div class="pricing-main_wrap">
@@ -37,7 +38,13 @@ const { render = true } = Astro.props;
           Fixed prices, stated up front. You own the site when we're done.
         </Paragraph>
       </div>
-      <Grid class="pricing-main_layout" large={3} xsmall={1} small={1} medium={1}>
+      <Grid
+        class="pricing-main_layout"
+        large={3}
+        xsmall={1}
+        small={1}
+        medium={1}
+      >
         {TIERS.map((tier, index) => (
           <article
             class:list={["pricing-main_tier", tier.featured && "featured"]}
@@ -50,7 +57,11 @@ const { render = true } = Astro.props;
               <h4 class="pricing-main_name">{tier.name}</h4>
               <span>{tier.weeks}</span>
             </header>
-            <svg class="pricing-main_art" viewBox="0 0 200 110" aria-hidden="true">
+            <svg
+              class="pricing-main_art"
+              viewBox="0 0 200 110"
+              aria-hidden="true"
+            >
               {Array.from({ length: HOLDS[index].cards }, (_, card) => {
                 const lean = card - (HOLDS[index].cards - 1) / 2;
                 return (
@@ -86,26 +97,33 @@ const { render = true } = Astro.props;
 }
 
 <script>
+  import { onPage } from "@/scripts/page.ts";
   import { setFollower } from "@/scripts/motion.ts";
 
-  for (const button of document.querySelectorAll<HTMLElement>("[data-tier]")) {
-    button.addEventListener("click", () => {
-      const select = document.querySelector<HTMLSelectElement>(
-        'select[name="service"]',
-      );
-      if (select) select.value = button.dataset.tier || "";
-    });
-  }
+  onPage(() => {
+    for (const button of document.querySelectorAll<HTMLElement>(
+      "[data-tier]",
+    )) {
+      button.addEventListener("click", () => {
+        const select = document.querySelector<HTMLSelectElement>(
+          'select[name="service"]',
+        );
+        if (select) select.value = button.dataset.tier || "";
+      });
+    }
 
-  for (const tier of document.querySelectorAll<HTMLElement>(".pricing-main_tier")) {
-    tier.addEventListener("pointerenter", () =>
-      setFollower({
-        label: tier.dataset.label || "",
-        glyph: tier.dataset.glyph || "page",
-      }),
-    );
-    tier.addEventListener("pointerleave", () => setFollower(null));
-  }
+    for (const tier of document.querySelectorAll<HTMLElement>(
+      ".pricing-main_tier",
+    )) {
+      tier.addEventListener("pointerenter", () =>
+        setFollower({
+          label: tier.dataset.label || "",
+          glyph: tier.dataset.glyph || "page",
+        }),
+      );
+      tier.addEventListener("pointerleave", () => setFollower(null));
+    }
+  });
 </script>
 
 <style is:global>
@@ -153,7 +171,8 @@ const { render = true } = Astro.props;
         /* The one to pick glows, as a card you can play does. */
         &.featured {
           border-color: var(--go-500);
-          box-shadow: 0 0 1.5rem color-mix(in srgb, var(--go-500) 45%, transparent);
+          box-shadow: 0 0 1.5rem
+            color-mix(in srgb, var(--go-500) 45%, transparent);
         }
       }
 

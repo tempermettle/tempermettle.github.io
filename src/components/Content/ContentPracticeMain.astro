@@ -373,95 +373,103 @@ const waiting = all.filter(
 </style>
 
 <script>
+  import { onPage } from "@/scripts/page.ts";
   import { reduced } from "@/scripts/motion.ts";
 
-  interface Round {
-    id: string;
-    you: number;
-    them: number;
-    call: string;
-    zones: Record<string, string[]>;
-  }
-
-  const layout = document.querySelector<HTMLElement>(".practice-main_layout");
-
-  if (layout) {
-    const rounds: Round[] = JSON.parse(layout.dataset.rounds || "[]");
-    const list = layout.querySelector<HTMLElement>(".practice-main_beats")!;
-    const call = layout.querySelector<HTMLElement>(".practice-main_call")!;
-    const zone = (id: string) =>
-      layout.querySelector<HTMLElement>(`[data-zone="${id}"]`)!;
-    const cards = new Map(
-      [...layout.querySelectorAll<HTMLElement>("[data-card]")].map((el) => [
-        el.dataset.card!,
-        el,
-      ]),
-    );
-
-    const show = (id: string, focus = true) => {
-      const round = rounds.find((entry) => entry.id === id);
-      if (!round) return;
-      const before = new Map(
-        [...cards].map(([key, el]) => [key, el.getBoundingClientRect()]),
-      );
-      const placed = new Set<string>();
-      for (const [name, ids] of Object.entries(round.zones)) {
-        for (const key of ids) {
-          zone(name).append(cards.get(key)!);
-          placed.add(key);
-        }
-      }
-      for (const [key, el] of cards) {
-        if (!placed.has(key)) zone("away").append(el);
-      }
-
-      call.textContent = round.call;
-      for (const side of ["you", "them"] as const) {
-        const ring = layout.querySelector<HTMLElement>(
-          `[data-side="${side}"]`,
-        )!;
-        ring.classList.toggle("is-hit", Number(ring.textContent) > round[side]);
-        ring.textContent = String(round[side]);
-      }
-      for (const item of list.children) {
-        item.classList.toggle(
-          "is-now",
-          (item as HTMLElement).dataset.beat === id,
-        );
-      }
-      if (focus) {
-        list
-          .querySelector<HTMLElement>(".is-now .practice-main_title")
-          ?.focus({ preventScroll: true });
-      }
-
-      if (reduced()) return;
-      for (const key of placed) {
-        const el = cards.get(key)!;
-        const from = before.get(key)!;
-        const to = el.getBoundingClientRect();
-        const start = from.width
-          ? {
-              transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)`,
-            }
-          : { transform: "translateY(1.5rem)", opacity: 0 };
-        el.animate([start, { transform: "none", opacity: 1 }], {
-          duration: 420,
-          easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
-        });
-      }
-    };
-
-    list.classList.add("is-live");
-    for (const row of list.querySelectorAll<HTMLElement>(".practice-main_go")) {
-      row.hidden = false;
+  onPage(() => {
+    interface Round {
+      id: string;
+      you: number;
+      them: number;
+      call: string;
+      zones: Record<string, string[]>;
     }
-    list.addEventListener("click", (event) => {
-      const button = (event.target as HTMLElement).closest<HTMLElement>(
-        "[data-to]",
+
+    const layout = document.querySelector<HTMLElement>(".practice-main_layout");
+
+    if (layout) {
+      const rounds: Round[] = JSON.parse(layout.dataset.rounds || "[]");
+      const list = layout.querySelector<HTMLElement>(".practice-main_beats")!;
+      const call = layout.querySelector<HTMLElement>(".practice-main_call")!;
+      const zone = (id: string) =>
+        layout.querySelector<HTMLElement>(`[data-zone="${id}"]`)!;
+      const cards = new Map(
+        [...layout.querySelectorAll<HTMLElement>("[data-card]")].map((el) => [
+          el.dataset.card!,
+          el,
+        ]),
       );
-      if (button) show(button.dataset.to!);
-    });
-    show("start", false);
-  }
+
+      const show = (id: string, focus = true) => {
+        const round = rounds.find((entry) => entry.id === id);
+        if (!round) return;
+        const before = new Map(
+          [...cards].map(([key, el]) => [key, el.getBoundingClientRect()]),
+        );
+        const placed = new Set<string>();
+        for (const [name, ids] of Object.entries(round.zones)) {
+          for (const key of ids) {
+            zone(name).append(cards.get(key)!);
+            placed.add(key);
+          }
+        }
+        for (const [key, el] of cards) {
+          if (!placed.has(key)) zone("away").append(el);
+        }
+
+        call.textContent = round.call;
+        for (const side of ["you", "them"] as const) {
+          const ring = layout.querySelector<HTMLElement>(
+            `[data-side="${side}"]`,
+          )!;
+          ring.classList.toggle(
+            "is-hit",
+            Number(ring.textContent) > round[side],
+          );
+          ring.textContent = String(round[side]);
+        }
+        for (const item of list.children) {
+          item.classList.toggle(
+            "is-now",
+            (item as HTMLElement).dataset.beat === id,
+          );
+        }
+        if (focus) {
+          list
+            .querySelector<HTMLElement>(".is-now .practice-main_title")
+            ?.focus({ preventScroll: true });
+        }
+
+        if (reduced()) return;
+        for (const key of placed) {
+          const el = cards.get(key)!;
+          const from = before.get(key)!;
+          const to = el.getBoundingClientRect();
+          const start = from.width
+            ? {
+                transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)`,
+              }
+            : { transform: "translateY(1.5rem)", opacity: 0 };
+          el.animate([start, { transform: "none", opacity: 1 }], {
+            duration: 420,
+            easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+          });
+        }
+      };
+
+      list.classList.add("is-live");
+      for (const row of list.querySelectorAll<HTMLElement>(
+        ".practice-main_go",
+      )) {
+        row.hidden = false;
+      }
+      list.addEventListener("click", (event) => {
+        const button = (event.target as HTMLElement).closest<HTMLElement>(
+          "[data-to]",
+        );
+        if (button) show(button.dataset.to!);
+      });
+      show("start", false);
+    }
+  });
 </script>

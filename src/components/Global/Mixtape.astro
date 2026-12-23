@@ -1,0 +1,459 @@
+---
+import Icon from "@/components/Media/Icon.astro";
+import arrow from "@/assets/icons/arrow.svg";
+import play from "@/assets/icons/play.svg";
+import pause from "@/assets/icons/pause.svg";
+import skip from "@/assets/icons/skip.svg";
+import sound from "@/assets/icons/sound.svg";
+import soundOff from "@/assets/icons/sound-off.svg";
+import spotifyLogo from "@/assets/shelf/spotify-logo.svg?url";
+import { MIXTAPE_URL } from "@/data/projects.ts";
+
+/**
+ * The mixtape, on every page: a tab in the corner with the song and its keys.
+ * Opening it turns you around to the opposite wall, where the deck is, past the
+ * corner and the window (see turn.ts).
+ *
+ * The deck is its own small site in an iframe. It loads the first time it's
+ * needed, and from then on this element is never moved or replaced (see
+ * router.ts), so turning back or changing page doesn't stop the music. Any
+ * link to /mixtape/ turns to it. Without script, that's its own page.
+ */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+---
+
+{
+  render && (
+    <div class="mixtape_wrap" data-keep="mixtape">
+      <canvas class="mixtape_walls" aria-hidden="true" />
+      <section
+        class="mixtape_panel"
+        id="mixtape-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label="The mixtape"
+        tabindex="-1"
+        inert
+      >
+        <iframe
+          class="mixtape_deck"
+          title="Cassette deck"
+          allow="autoplay; encrypted-media; fullscreen; clipboard-write; web-share"
+          data-src={`${MIXTAPE_URL}index.html`}
+        />
+        <div class="mixtape_bar">
+          <button
+            class="mixtape_mute"
+            type="button"
+            aria-label="Mute the tape"
+            aria-pressed="false"
+            hidden
+          >
+            <Icon src={sound} class="mixtape_sound" />
+            <Icon src={soundOff} class="mixtape_sound-off" />
+          </button>
+          <button class="mixtape_close" type="button">
+            <Icon src={arrow} />
+            <span>Turn around</span>
+          </button>
+        </div>
+      </section>
+      <div class="mixtape_tab" role="group" aria-label="Mixtape">
+        <a class="mixtape_open" href={MIXTAPE_URL} aria-haspopup="dialog">
+          <svg class="mixtape_reels" viewBox="0 0 48 30" aria-hidden="true">
+            <rect width="48" height="30" rx="3" fill="#3a2a20" />
+            <rect x="3" y="3" width="42" height="19" rx="1.5" fill="#eee2c6" />
+            <path d="M3 12h42v3H3z" fill="#b0894a" />
+            <rect x="10" y="9" width="28" height="9" rx="4.5" fill="#1a120d" />
+            <path d="M12 30l2-5h20l2 5z" fill="#5a4334" />
+            {[15.5, 32.5].map((x) => (
+              <g class="mixtape_reel" style={`transform-origin: ${x}px 13.5px`}>
+                <circle cx={x} cy="13.5" r="3" fill="#d9ccb0" />
+                <path
+                  d={`M${x} 10.5v6M${x - 2.6} 12l5.2 3M${x - 2.6} 15l5.2-3`}
+                  stroke="#17100c"
+                  stroke-width=".9"
+                />
+              </g>
+            ))}
+          </svg>
+          <span class="mixtape_words">
+            <span class="mixtape_title">Mixtape</span>
+            <span class="mixtape_artist">Press play</span>
+          </span>
+        </a>
+        <a
+          class="mixtape_spotify"
+          href="https://open.spotify.com/"
+          target="_blank"
+          rel="noopener"
+        >
+          <img
+            src={spotifyLogo}
+            alt="Listen on Spotify"
+            width="70"
+            height="19"
+            loading="lazy"
+          />
+        </a>
+        <div class="mixtape_keys">
+          <button
+            class="mixtape_skip"
+            type="button"
+            data-by="-1"
+            aria-label="Previous song"
+          >
+            <Icon src={skip} />
+          </button>
+          <button class="mixtape_key" type="button" aria-label="Play the tape">
+            <Icon src={play} class="mixtape_play" />
+            <Icon src={pause} class="mixtape_pause" />
+          </button>
+          <button
+            class="mixtape_skip"
+            type="button"
+            data-by="1"
+            aria-label="Next song"
+          >
+            <Icon src={skip} />
+          </button>
+          <button
+            class="mixtape_mute"
+            type="button"
+            aria-label="Mute the tape"
+            aria-pressed="false"
+            hidden
+          >
+            <Icon src={sound} class="mixtape_sound" />
+            <Icon src={soundOff} class="mixtape_sound-off" />
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+<script>
+  import { mixtape } from "@/scripts/mixtape.ts";
+  mixtape();
+</script>
+
+<style is:global>
+  @layer components {
+    .mixtape_wrap {
+      --_paper: #eee2c6;
+      --_case: #3a2a20;
+      --_gold: #b0894a;
+      --_ease: cubic-bezier(0.22, 0.8, 0.25, 1);
+
+      /* Out of sight but still laid out, so the deck keeps its size and its place. */
+      .mixtape_panel {
+        position: fixed;
+        inset: 0;
+        z-index: 1101;
+        overflow: hidden;
+        color: #231b12;
+        background: linear-gradient(#a3ab90, #b4b89e);
+        visibility: hidden;
+        &:focus-visible {
+          outline: none;
+        }
+        /* Its near edge melts into the wall you came along. */
+        .is-turning & {
+          mask-image: linear-gradient(90deg, transparent, #000 1.25rem);
+        }
+      }
+
+      /* The walls to turn past, on a page that doesn't have its own room. */
+      .mixtape_walls {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition:
+          opacity 250ms,
+          visibility 250ms;
+        .is-turning:not(:has(.shelf-main_wrap.is-ready)) & {
+          opacity: 1;
+          visibility: visible;
+        }
+      }
+      .mixtape_deck {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        opacity: 0;
+        transition: opacity 500ms;
+      }
+      &.is-built .mixtape_deck {
+        opacity: 1;
+      }
+
+      /* Two slips of paper. On a phone they sit under the shelf, by your thumb. */
+      .mixtape_bar {
+        position: absolute;
+        right: 0.75rem;
+        bottom: calc(0.5rem + env(safe-area-inset-bottom, 0));
+        display: flex;
+        gap: 0.5rem;
+        @media (width >= 43.75rem) and (orientation: landscape) {
+          top: 1.25rem;
+          right: 1.5rem;
+          bottom: auto;
+        }
+        > * {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.5rem;
+          width: auto;
+          min-width: 2.75rem;
+          height: 2.75rem;
+          color: rgb(35 38 60 / 88%);
+          background: linear-gradient(175deg, #ece0c3, #d6c59c);
+          border-radius: 0.125rem;
+          box-shadow:
+            0 0.25rem 0.75rem #2a1c1040,
+            0 0.0625rem 0.125rem #2a1c1050;
+          transition: transform 200ms ease;
+          @media (hover: hover) {
+            &:hover {
+              background: linear-gradient(175deg, #f4ead0, #dfcfa8);
+              transform: translateY(-0.125rem);
+            }
+          }
+        }
+      }
+      .mixtape_close {
+        padding-inline: 0.875rem 1rem;
+        font: 400 1.5rem/1 var(--font-hand);
+        .icon {
+          width: 0.875rem;
+          height: 0.875rem;
+          rotate: 180deg;
+        }
+      }
+
+      .mixtape_tab {
+        position: fixed;
+        right: max(var(--site-margin) / 2, 0.75rem);
+        bottom: 0;
+        z-index: 950;
+        display: flex;
+        align-items: center;
+        max-width: calc(100vw - 1.5rem);
+        color: var(--_paper);
+        background-color: var(--_case);
+        border: var(--border-width) solid #6b503b;
+        border-bottom: 0;
+        border-radius: var(--radius-main) var(--radius-main) 0 0;
+        box-shadow: 0 -0.25rem 1.25rem rgb(40 30 10 / 28%);
+        padding-bottom: env(safe-area-inset-bottom, 0);
+        transition: transform 320ms var(--_ease);
+      }
+      .mixtape_open {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-width: 0;
+        min-height: 3.25rem;
+        padding: 0.5rem 1rem 0.5rem 0.75rem;
+        color: inherit;
+        text-decoration: none;
+      }
+      .mixtape_reels {
+        flex: none;
+        width: 3rem;
+        transition: transform 320ms var(--_ease);
+      }
+      @media (hover: hover) {
+        .mixtape_open:hover .mixtape_reels {
+          transform: translateY(-0.1875rem) rotate(-3deg);
+        }
+      }
+      .mixtape_words {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        max-width: 13rem;
+        font-size: var(--step--2);
+        line-height: 1.35;
+        > * {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+      }
+      .mixtape_title {
+        font-size: var(--text-small);
+      }
+      .mixtape_artist {
+        color: #c9b894;
+      }
+      .mixtape_spotify {
+        flex: none;
+        padding: 0.5rem 0.75rem;
+        &[hidden] {
+          display: none;
+        }
+        img {
+          display: block;
+          width: 4.375rem;
+          height: auto;
+          /* Spotify's all-white version, for dark backgrounds. */
+          filter: brightness(0) invert(1);
+        }
+        /* No room for the whole logo on a phone, so Spotify's icon stands in. */
+        @media (width < 40rem) {
+          padding-inline: 0.5rem;
+          img {
+            width: 1.375rem;
+            height: 1.375rem;
+            object-fit: cover;
+            object-position: left;
+          }
+        }
+      }
+      .mixtape_keys {
+        display: flex;
+        flex: none;
+        border-left: var(--border-width) solid #6b503b;
+      }
+      .mixtape_ends {
+        display: flex;
+        flex: none;
+      }
+      .mixtape_key,
+      .mixtape_skip,
+      .mixtape_mute {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 2.75rem;
+        height: 3.25rem;
+        color: inherit;
+        .icon {
+          width: 1.0625rem;
+          height: 1.0625rem;
+        }
+        &[hidden] {
+          display: none;
+        }
+        @media (hover: hover) {
+          &:hover {
+            background-color: rgb(238 226 198 / 12%);
+          }
+        }
+      }
+      .mixtape_skip[data-by="-1"] .icon {
+        transform: scaleX(-1);
+      }
+      .mixtape_pause,
+      .mixtape_sound-off {
+        display: none;
+      }
+      &.is-muted {
+        .mixtape_sound {
+          display: none;
+        }
+        .mixtape_sound-off {
+          display: block;
+        }
+      }
+      /* Before the first play there's nothing to skip, mute or credit. */
+      &:not(.has-played) .mixtape_tab {
+        .mixtape_spotify,
+        .mixtape_skip,
+        .mixtape_mute {
+          display: none;
+        }
+      }
+      &.has-played {
+        @media (width < 40rem) {
+          .mixtape_tab {
+            left: 0.75rem;
+            right: 0.75rem;
+          }
+          .mixtape_open {
+            flex: 1;
+            padding-right: 0.25rem;
+          }
+          .mixtape_reels {
+            display: none;
+          }
+        }
+      }
+      :is(
+        .mixtape_open,
+        .mixtape_key,
+        .mixtape_skip,
+        .mixtape_mute,
+        .mixtape_close,
+        .mixtape_spotify
+      ):focus-visible {
+        outline: var(--focus-width) solid #f0c36a;
+        outline-offset: var(--focus-offset-inner);
+      }
+
+      &.is-there .mixtape_panel {
+        visibility: visible;
+      }
+      &.is-open {
+        .mixtape_tab {
+          transform: translateY(110%);
+        }
+      }
+
+      &.is-finding .mixtape_reel {
+        animation: mixtape-reel 0.7s linear infinite;
+      }
+      &.is-playing {
+        .mixtape_play {
+          display: none;
+        }
+        .mixtape_pause {
+          display: block;
+        }
+        .mixtape_reel {
+          animation: mixtape-reel 2.4s linear infinite;
+        }
+      }
+      &.is-plain .mixtape_panel {
+        opacity: 0;
+        transition:
+          opacity 300ms,
+          visibility 300ms;
+      }
+      &.is-plain.is-there .mixtape_panel {
+        opacity: 1;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .mixtape_tab {
+          transition-duration: 1ms;
+        }
+        &.is-playing .mixtape_reel {
+          animation: none;
+        }
+      }
+      @media print {
+        display: none;
+      }
+    }
+
+    @keyframes mixtape-reel {
+      to {
+        transform: rotate(-360deg);
+      }
+    }
+  }
+</style>

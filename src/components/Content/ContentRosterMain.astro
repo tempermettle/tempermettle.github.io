@@ -366,97 +366,100 @@ const elementName = (id: string) =>
 </style>
 
 <script>
+  import { onPage } from "@/scripts/page.ts";
   import { reduced } from "@/scripts/motion.ts";
 
-  const wrap = document.querySelector<HTMLElement>(".roster-main_wrap");
-  const picker = wrap?.querySelector<HTMLElement>(".roster-main_picker");
-  const tabs = [
-    ...(wrap?.querySelectorAll<HTMLButtonElement>(".roster-main_tab") || []),
-  ];
-  const panels = [
-    ...(wrap?.querySelectorAll<HTMLElement>(".roster-main_panel") || []),
-  ];
+  onPage(() => {
+    const wrap = document.querySelector<HTMLElement>(".roster-main_wrap");
+    const picker = wrap?.querySelector<HTMLElement>(".roster-main_picker");
+    const tabs = [
+      ...(wrap?.querySelectorAll<HTMLButtonElement>(".roster-main_tab") || []),
+    ];
+    const panels = [
+      ...(wrap?.querySelectorAll<HTMLElement>(".roster-main_panel") || []),
+    ];
 
-  if (wrap && picker && tabs.length) {
-    const clips = panels.map((panel) =>
-      panel.querySelector<HTMLVideoElement>(".roster-main_video")!,
-    );
-    const toggles = panels.map((panel) =>
-      panel.querySelector<HTMLButtonElement>(".roster-main_toggle")!,
-    );
-    let current = 0;
-    const inView = new Set<Element>();
-    // Once someone presses pause, neither scrolling nor a new hero restarts it.
-    let held = reduced();
+    if (wrap && picker && tabs.length) {
+      const clips = panels.map((panel) =>
+        panel.querySelector<HTMLVideoElement>(".roster-main_video")!,
+      );
+      const toggles = panels.map((panel) =>
+        panel.querySelector<HTMLButtonElement>(".roster-main_toggle")!,
+      );
+      let current = 0;
+      const inView = new Set<Element>();
+      // Once someone presses pause, neither scrolling nor a new hero restarts it.
+      let held = reduced();
 
-    const roll = () => {
-      clips.forEach((clip, i) => {
-        if (i === current && inView.has(clip) && !held)
-          void clip.play().catch(() => {});
-        else clip.pause();
-      });
-    };
-
-    clips.forEach((clip, i) => {
-      clip.controls = false;
-      toggles[i].hidden = false;
-      const label = () => {
-        toggles[i].textContent = clip.paused
-          ? "Play the clip"
-          : "Pause the clip";
+      const roll = () => {
+        clips.forEach((clip, i) => {
+          if (i === current && inView.has(clip) && !held)
+            void clip.play().catch(() => {});
+          else clip.pause();
+        });
       };
-      clip.addEventListener("play", label);
-      clip.addEventListener("pause", label);
-      toggles[i].addEventListener("click", () => {
-        held = !clip.paused;
-        if (held) clip.pause();
-        else void clip.play().catch(() => {});
+
+      clips.forEach((clip, i) => {
+        clip.controls = false;
+        toggles[i].hidden = false;
+        const label = () => {
+          toggles[i].textContent = clip.paused
+            ? "Play the clip"
+            : "Pause the clip";
+        };
+        clip.addEventListener("play", label);
+        clip.addEventListener("pause", label);
+        toggles[i].addEventListener("click", () => {
+          held = !clip.paused;
+          if (held) clip.pause();
+          else void clip.play().catch(() => {});
+        });
       });
-    });
 
-    const show = (index: number, focus = false) => {
-      tabs.forEach((tab, i) => {
-        tab.setAttribute("aria-selected", String(i === index));
-        tab.tabIndex = i === index ? 0 : -1;
-        panels[i].toggleAttribute("data-active", i === index);
-      });
-      if (focus) tabs[index].focus();
-      if (index !== current) clips[index].currentTime = 0;
-      current = index;
-      roll();
-    };
-
-    picker.hidden = false;
-    wrap.classList.add("is-tabs");
-    for (const panel of panels) panel.setAttribute("role", "tabpanel");
-    show(0);
-
-    const watcher = new IntersectionObserver(
-      (entries) => {
-        for (const { target, isIntersecting } of entries) {
-          if (isIntersecting) inView.add(target);
-          else inView.delete(target);
-        }
+      const show = (index: number, focus = false) => {
+        tabs.forEach((tab, i) => {
+          tab.setAttribute("aria-selected", String(i === index));
+          tab.tabIndex = i === index ? 0 : -1;
+          panels[i].toggleAttribute("data-active", i === index);
+        });
+        if (focus) tabs[index].focus();
+        if (index !== current) clips[index].currentTime = 0;
+        current = index;
         roll();
-      },
-      { threshold: 0.35 },
-    );
-    for (const clip of clips) watcher.observe(clip);
+      };
 
-    tabs.forEach((tab, index) => {
-      tab.addEventListener("click", () => show(index));
-      tab.addEventListener("keydown", (event) => {
-        const last = tabs.length - 1;
-        const next = {
-          ArrowRight: index === last ? 0 : index + 1,
-          ArrowLeft: index === 0 ? last : index - 1,
-          Home: 0,
-          End: last,
-        }[event.key];
-        if (next === undefined) return;
-        event.preventDefault();
-        show(next, true);
+      picker.hidden = false;
+      wrap.classList.add("is-tabs");
+      for (const panel of panels) panel.setAttribute("role", "tabpanel");
+      show(0);
+
+      const watcher = new IntersectionObserver(
+        (entries) => {
+          for (const { target, isIntersecting } of entries) {
+            if (isIntersecting) inView.add(target);
+            else inView.delete(target);
+          }
+          roll();
+        },
+        { threshold: 0.35 },
+      );
+      for (const clip of clips) watcher.observe(clip);
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => show(index));
+        tab.addEventListener("keydown", (event) => {
+          const last = tabs.length - 1;
+          const next = {
+            ArrowRight: index === last ? 0 : index + 1,
+            ArrowLeft: index === 0 ? last : index - 1,
+            Home: 0,
+            End: last,
+          }[event.key];
+          if (next === undefined) return;
+          event.preventDefault();
+          show(next, true);
+        });
       });
-    });
-  }
+    }
+  });
 </script>

@@ -210,67 +210,70 @@ const first = hero.name.split(" ")[0];
 </style>
 
 <script>
+  import { onPage } from "@/scripts/page.ts";
   import { reduced } from "@/scripts/motion.ts";
 
-  const wrap = document.querySelector<HTMLElement>(".kit-engine_wrap");
-  const video = wrap?.querySelector<HTMLVideoElement>(".kit-engine_video");
-  const toggle = wrap?.querySelector<HTMLButtonElement>(".kit-engine_toggle");
-  const beats = [
-    ...(wrap?.querySelectorAll<HTMLButtonElement>(".kit-engine_beat") || []),
-  ];
+  onPage(() => {
+    const wrap = document.querySelector<HTMLElement>(".kit-engine_wrap");
+    const video = wrap?.querySelector<HTMLVideoElement>(".kit-engine_video");
+    const toggle = wrap?.querySelector<HTMLButtonElement>(".kit-engine_toggle");
+    const beats = [
+      ...(wrap?.querySelectorAll<HTMLButtonElement>(".kit-engine_beat") || []),
+    ];
 
-  if (video && toggle) {
-    // Once someone presses pause, scrolling past never restarts it.
-    let held = reduced();
-    video.controls = false;
-    toggle.hidden = false;
+    if (video && toggle) {
+      // Once someone presses pause, scrolling past never restarts it.
+      let held = reduced();
+      video.controls = false;
+      toggle.hidden = false;
 
-    const label = () => {
-      toggle.textContent = video.paused ? "Play the clip" : "Pause the clip";
-    };
-    video.addEventListener("play", label);
-    video.addEventListener("pause", label);
-    toggle.addEventListener("click", () => {
-      held = !video.paused;
-      if (held) video.pause();
-      else void video.play().catch(() => {});
-    });
-
-    const mark = () => {
-      const now = beats.findLastIndex(
-        (beat) => Number(beat.dataset.at) <= video.currentTime + 0.05,
-      );
-      beats.forEach((beat, i) => {
-        if (i === now) beat.setAttribute("aria-current", "true");
-        else beat.removeAttribute("aria-current");
+      const label = () => {
+        toggle.textContent = video.paused ? "Play the clip" : "Pause the clip";
+      };
+      video.addEventListener("play", label);
+      video.addEventListener("pause", label);
+      toggle.addEventListener("click", () => {
+        held = !video.paused;
+        if (held) video.pause();
+        else void video.play().catch(() => {});
       });
-    };
-    video.addEventListener("timeupdate", mark);
 
-    for (const beat of beats) {
-      beat.addEventListener("click", () => {
-        const go = () => {
-          video.currentTime = Number(beat.dataset.at);
-          mark();
-        };
-        // Nothing is loaded until someone asks for it, so seek once it is.
-        if (video.readyState > 0) go();
-        else video.addEventListener("loadedmetadata", go, { once: true });
-        if (reduced()) {
-          if (video.readyState === 0) video.load();
-        } else {
-          held = false;
-          void video.play().catch(() => {});
-        }
-      });
+      const mark = () => {
+        const now = beats.findLastIndex(
+          (beat) => Number(beat.dataset.at) <= video.currentTime + 0.05,
+        );
+        beats.forEach((beat, i) => {
+          if (i === now) beat.setAttribute("aria-current", "true");
+          else beat.removeAttribute("aria-current");
+        });
+      };
+      video.addEventListener("timeupdate", mark);
+
+      for (const beat of beats) {
+        beat.addEventListener("click", () => {
+          const go = () => {
+            video.currentTime = Number(beat.dataset.at);
+            mark();
+          };
+          // Nothing is loaded until someone asks for it, so seek once it is.
+          if (video.readyState > 0) go();
+          else video.addEventListener("loadedmetadata", go, { once: true });
+          if (reduced()) {
+            if (video.readyState === 0) video.load();
+          } else {
+            held = false;
+            void video.play().catch(() => {});
+          }
+        });
+      }
+
+      new IntersectionObserver(
+        ([entry]) => {
+          if (!entry.isIntersecting) video.pause();
+          else if (!held) void video.play().catch(() => {});
+        },
+        { threshold: 0.35 },
+      ).observe(video);
     }
-
-    new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) video.pause();
-        else if (!held) void video.play().catch(() => {});
-      },
-      { threshold: 0.35 },
-    ).observe(video);
-  }
+  });
 </script>

@@ -211,24 +211,33 @@ const emblems = import.meta.glob<{ default: ImageMetadata }>(
 </style>
 
 <script>
+  import { onPage } from "@/scripts/page.ts";
   import { lastMatch } from "@/scripts/quiz-nights.ts";
 
-  const wrap = document.querySelector<HTMLElement>(".quiz-invite_wrap");
-  const views = [...(wrap?.querySelectorAll<HTMLElement>("[data-quiz]") ?? [])];
+  onPage((leaving) => {
+    const wrap = document.querySelector<HTMLElement>(".quiz-invite_wrap");
+    const views = [
+      ...(wrap?.querySelectorAll<HTMLElement>("[data-quiz]") ?? []),
+    ];
 
-  const show = () => {
-    const match = lastMatch();
-    const found = views.some((view) => view.dataset.quiz === match?.hero);
-    for (const view of views)
-      view.hidden = view.dataset.quiz !== (found ? match!.hero : "ask");
-    for (const note of wrap?.querySelectorAll<HTMLElement>(
-      "[data-quiz-match]",
-    ) ?? [])
-      note.hidden = (note.dataset.quizMatch === "close") !== !!match?.close;
-  };
-  show();
-  /* Coming back from the quiz with the Back button doesn't reload the page. */
-  window.addEventListener("pageshow", (event) => {
-    if (event.persisted) show();
+    const show = () => {
+      const match = lastMatch();
+      const found = views.some((view) => view.dataset.quiz === match?.hero);
+      for (const view of views)
+        view.hidden = view.dataset.quiz !== (found ? match!.hero : "ask");
+      for (const note of wrap?.querySelectorAll<HTMLElement>(
+        "[data-quiz-match]",
+      ) ?? [])
+        note.hidden = (note.dataset.quizMatch === "close") !== !!match?.close;
+    };
+    show();
+    /* Coming back from the quiz with the Back button doesn't reload the page. */
+    window.addEventListener(
+      "pageshow",
+      (event) => {
+        if (event.persisted) show();
+      },
+      { signal: leaving },
+    );
   });
 </script>

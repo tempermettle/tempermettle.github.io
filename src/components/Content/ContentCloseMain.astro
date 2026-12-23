@@ -101,18 +101,21 @@ const { render = true } = Astro.props;
 </style>
 
 <script>
+  import { onPage } from "@/scripts/page.ts";
   import { reduced } from "@/scripts/motion.ts";
 
-  const wrap = document.querySelector<HTMLElement>(".close-main_wrap");
-  if (wrap && !reduced()) {
-    wrap.setAttribute("data-waiting", "");
-    new IntersectionObserver(
-      ([entry], observer) => {
-        if (!entry.isIntersecting) return;
-        wrap.removeAttribute("data-waiting");
-        observer.disconnect();
-      },
-      { threshold: 0.3 },
-    ).observe(wrap);
-  }
+  onPage(() => {
+    const wrap = document.querySelector<HTMLElement>(".close-main_wrap");
+    if (wrap && !reduced()) {
+      wrap.setAttribute("data-waiting", "");
+      new IntersectionObserver(
+        ([entry], observer) => {
+          if (!entry.isIntersecting) return;
+          wrap.removeAttribute("data-waiting");
+          observer.disconnect();
+        },
+        { threshold: 0.3 },
+      ).observe(wrap);
+    }
+  });
 </script>

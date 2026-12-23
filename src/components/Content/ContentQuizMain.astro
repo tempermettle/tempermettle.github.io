@@ -1,4 +1,5 @@
 ---
+import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import Heading from "@/components/Typography/Heading.astro";
 import Paragraph from "@/components/Typography/Paragraph.astro";
@@ -11,10 +12,15 @@ import {
   SCENES,
   STEPS,
 } from "@/data/quiz.ts";
+import clipboard from "@/assets/shelf/stage-quiz.png";
 
 /**
  * The story quiz. One live scene moves down the page as the night goes on, and
  * every scene already played stays above it in a shorter form.
+ *
+ * It's written on the clipboard from the shelf. The board is the same picture,
+ * cut in nine so that it grows with the story, and the title is where the
+ * drawing on the shelf has it, so one turns into the other.
  */
 interface Props {
   /** Set to `false` to skip rendering this component and its children. */
@@ -33,14 +39,20 @@ const art = Object.fromEntries(
     file.default.src,
   ]),
 );
+const board = await getImage({ src: clipboard, width: 1042, format: "webp" });
 ---
 
 {
   render && (
-    <div class="quiz-main_wrap" data-art={JSON.stringify(art)}>
+    <div
+      class="quiz-main_wrap"
+      data-art={JSON.stringify(art)}
+      data-board={board.src}
+      style={`--_board: url(${board.src})`}
+    >
       <div class="quiz-main_start">
-        <Heading tag="h1" variant="display" maxWidth={14}>
-          Which fighter are you?
+        <Heading tag="h1" variant="inherit" class="quiz-main_title">
+          <span>Which fighter</span> <span>are you?</span>
         </Heading>
         <div class="quiz-main_intro" data-part="intro">
           <Paragraph variant="large" maxWidth={46}>
@@ -214,9 +226,23 @@ const art = Object.fromEntries(
 <style is:global>
   @layer components {
     .quiz-main_wrap {
-      width: 100%;
-      max-width: var(--max-width-small);
-      margin-inline: auto;
+      --_w: var(--clipboard);
+      box-sizing: border-box;
+      width: var(--_w);
+      margin: var(--clipboard-top) calc(50% - var(--_w) / 2) 0;
+      padding: calc(var(--_w) * 0.18) calc(var(--_w) * 0.075)
+        calc(var(--_w) * 0.12);
+      border: solid transparent;
+      border-width: calc(var(--_w) * 0.1183) calc(var(--_w) * 0.07)
+        calc(var(--_w) * 0.0645);
+      background: linear-gradient(170deg, #e2d7bd, #dbcfb2) padding-box;
+      border-image-source: var(--_board);
+      border-image-slice: 15.01% 10.4% 5.76%;
+      border-image-width: calc(var(--_w) * 0.2567) calc(var(--_w) * 0.113)
+        calc(var(--_w) * 0.0985);
+      border-image-outset: calc(var(--_w) * 0.1384) calc(var(--_w) * 0.043)
+        calc(var(--_w) * 0.034);
+      border-image-repeat: round;
       display: flex;
       flex-direction: column;
       gap: var(--space-7);
@@ -230,6 +256,22 @@ const art = Object.fromEntries(
         content: none;
       }
 
+      .quiz-main_title {
+        margin: 0;
+        font-family: var(--display-family);
+        font-size: calc(var(--_w) * 0.1505);
+        font-weight: 400;
+        line-height: 0.964;
+        letter-spacing: 0;
+        span {
+          display: block;
+          white-space: nowrap;
+        }
+        &::before,
+        &::after {
+          content: none;
+        }
+      }
       .quiz-main_start,
       .quiz-main_intro {
         display: flex;
@@ -497,6 +539,7 @@ const art = Object.fromEntries(
 </style>
 
 <script>
+  import { onPage } from "@/scripts/page.ts";
   import { SITE_LOCALE } from "@/consts.ts";
   import { heroPage, printFile } from "@/data/game.ts";
   import {
@@ -520,445 +563,453 @@ const art = Object.fromEntries(
   import { reduced } from "@/scripts/motion.ts";
   import { NIGHTS_KEY, type Night } from "@/scripts/quiz-nights.ts";
 
-  interface Run {
-    picks: Pick[];
-    /** Chosen in the live scene, but not continued from yet. */
-    pending: string | null;
-    /** The live scene's choices, in the order they were dealt. */
-    order: string[];
-    /** Event paths already counted for this run. */
-    sent: string[];
-    shared: boolean;
-    /** Whether this run is on the visitor's own list of nights. */
-    kept: boolean;
-  }
-  interface Counter {
-    count?: (event: {
-      path: string;
-      title: string;
-      referrer: string;
-      event: boolean;
-      no_session: boolean;
-    }) => void;
-  }
-
-  const RUN_KEY = "mm-quiz:run";
-  const COUNTER = "https://temper-titans.goatcounter.com/count";
-  const PREFIX = "mm-quiz/";
-  /** GoatCounter turns away more than four events a second. */
-  const SEND_GAP = 400;
-
-  const read = (store: () => Storage, key: string): unknown => {
-    try {
-      return JSON.parse(store().getItem(key) ?? "null");
-    } catch {
-      return null;
+  onPage((leaving) => {
+    interface Run {
+      picks: Pick[];
+      /** Chosen in the live scene, but not continued from yet. */
+      pending: string | null;
+      /** The live scene's choices, in the order they were dealt. */
+      order: string[];
+      /** Event paths already counted for this run. */
+      sent: string[];
+      shared: boolean;
+      /** Whether this run is on the visitor's own list of nights. */
+      kept: boolean;
     }
-  };
-  const write = (store: () => Storage, key: string, value: unknown) => {
-    try {
-      if (value === null) store().removeItem(key);
-      else store().setItem(key, JSON.stringify(value));
-    } catch {
-      /* The quiz carries on without storage. */
+    interface Counter {
+      count?: (event: {
+        path: string;
+        title: string;
+        referrer: string;
+        event: boolean;
+        no_session: boolean;
+      }) => void;
     }
-  };
-  const session = () => window.sessionStorage;
-  const local = () => window.localStorage;
 
-  const wrap = document.querySelector<HTMLElement>(".quiz-main_wrap");
-  if (wrap) {
-    const part = <T extends HTMLElement = HTMLElement>(name: string) =>
-      wrap.querySelector<T>(`[data-part="${name}"]`)!;
-    const action = (name: string) =>
-      wrap.querySelector<HTMLButtonElement>(`[data-action="${name}"]`)!;
-    const art = JSON.parse(wrap.dataset.art!) as Record<string, string>;
+    const RUN_KEY = "mm-quiz:run";
+    const COUNTER = "https://temper-titans.goatcounter.com/count";
+    const PREFIX = "mm-quiz/";
+    /** GoatCounter turns away more than four events a second. */
+    const SEND_GAP = 400;
 
-    const fresh = (): Run => ({
-      picks: [],
-      pending: null,
-      order: [],
-      sent: [],
-      shared: false,
-      kept: false,
-    });
-    let run = fresh();
-    const save = () => write(session, RUN_KEY, run);
-
-    /* Counting. What a run owes is worked out from its choices, so a refresh
-       can only ever send what hasn't been sent. */
-    let counting = false;
-    let timer = 0;
-    const count = (path: string) => {
-      run.sent.push(path);
+    const read = (store: () => Storage, key: string): unknown => {
       try {
-        (window as { goatcounter?: Counter }).goatcounter?.count?.({
-          path: PREFIX + path,
-          title: path,
-          referrer: "",
-          event: true,
-          no_session: true,
-        });
+        return JSON.parse(store().getItem(key) ?? "null");
       } catch {
-        /* Not being counted never stops the story. */
+        return null;
       }
     };
-    const owed = () =>
-      eventsFor(run.picks, run.shared).filter(
-        (path) => !run.sent.includes(path),
-      );
-    const send = () => {
-      if (!counting || timer) return;
-      const [path] = owed();
-      if (!path) return;
-      count(path);
-      save();
-      timer = window.setTimeout(() => {
-        timer = 0;
-        send();
-      }, SEND_GAP);
-    };
-    const sendRest = () => {
-      if (!counting || !owed().length) return;
-      owed().forEach(count);
-      save();
-    };
-    window.addEventListener("pagehide", sendRest);
-
-    const loadCounter = () => {
-      if (document.querySelector("script[data-goatcounter]")) return;
-      const script = document.createElement("script");
-      script.async = true;
-      script.dataset.goatcounter = COUNTER;
-      /* Page views stay off: "/quiz/" would land in the Titan quiz's numbers. */
-      script.dataset.goatcounterSettings = JSON.stringify({
-        no_onload: true,
-        no_events: true,
-      });
-      script.src = "https://gc.zgo.at/count.js";
-      script.onload = () => {
-        counting = true;
-        send();
-      };
-      document.head.append(script);
-    };
-
-    const shuffle = (ids: string[]) => {
-      for (let i = ids.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [ids[i], ids[j]] = [ids[j], ids[i]];
-      }
-      return ids;
-    };
-    const enter = (el: HTMLElement) => {
-      el.classList.remove("is-entering");
-      void el.offsetWidth;
-      el.classList.add("is-entering");
-    };
-    const say = (...lines: string[]) => {
-      part("say").textContent = lines.filter(Boolean).join(" ");
-    };
-    const glide = (el: HTMLElement) =>
-      el.scrollIntoView({
-        block: "start",
-        behavior: reduced() ? "instant" : "smooth",
-      });
-
-    const addPast = (pick: Pick) => {
-      const item = document.createElement("li");
-      const title = document.createElement("h2");
-      const did = document.createElement("p");
-      const then = document.createElement("p");
-      title.textContent = SCENES[pick.scene].title;
-      did.textContent = `You: ${choiceOf(pick)!.label}`;
-      then.textContent = choiceOf(pick)!.then;
-      item.append(title, did, then);
-      part("past").append(item);
-      part("past").hidden = false;
-    };
-
-    const scene = part("scene");
-    const choices = part("choices");
-    const after = part("after");
-
-    /** Shows what came of the pending choice, or the choices if there is none. */
-    const settle = () => {
-      const picked = run.pending
-        ? choiceOf({ scene: nextScene(run.picks)!, choice: run.pending })
-        : undefined;
-      choices.hidden = !!picked;
-      part("ask").hidden = !!picked;
-      after.hidden = !picked;
-      if (!picked) return;
-      part("did").textContent = `You: ${picked.label}`;
-      part("then").textContent = picked.then;
-      enter(after);
-    };
-
-    const showScene = () => {
-      const id = nextScene(run.picks)!;
-      const { title, text, ask, choices: options } = SCENES[id];
-      const known = options.map((choice) => choice.id);
-      if (
-        run.order.length !== known.length ||
-        !known.every((choice) => run.order.includes(choice))
-      )
-        run.order = shuffle(known);
-
-      const step = run.picks.length;
-      const opener = openerFor(id, run.picks);
-      part("marks").setAttribute("aria-label", `Scene ${step + 1} of ${STEPS}`);
-      [...part("marks").children].forEach((mark, i) => {
-        mark.classList.toggle("is-done", i < step);
-        mark.classList.toggle("is-now", i === step);
-      });
-      part("title").textContent = title;
-      part("opener").textContent = opener;
-      part("opener").hidden = !opener;
-      part("text").textContent = text;
-      part("ask").textContent = ask;
-      choices.replaceChildren(
-        ...run.order.map((choice) => {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "quiz-main_choice";
-          button.dataset.choice = choice;
-          button.textContent = options.find(({ id }) => id === choice)!.label;
-          return button;
-        }),
-      );
-      settle();
-      scene.hidden = false;
-      part("result").hidden = true;
-      enter(scene);
-      part("title").focus({ preventScroll: true });
-      say(opener, text, ask);
-    };
-
-    const showResult = () => {
-      const { outcome, lean, ranked, hero, also, close } = resultOf(run.picks);
-      scene.hidden = true;
-      part("result").hidden = false;
-
-      part<HTMLImageElement>("icon").src = art[outcome.element];
-      part("kind").textContent =
-        `${elementName(outcome.element)} ${archetypeName(outcome.archetype)}`;
-      part("name").textContent = outcome.name;
-      part("line").textContent = outcome.line;
-      part("who").textContent = outcome.who;
-      part("flaw").textContent = outcome.flaw;
-      part("lean").textContent = `With a little of ${lean.name}.`;
-
-      part("bars").replaceChildren(
-        ...ranked.slice(0, 5).map(({ outcome: { name }, share }) => {
-          const row = document.createElement("li");
-          const label = document.createElement("span");
-          const value = document.createElement("span");
-          const bar = document.createElement("i");
-          label.textContent = name;
-          value.textContent =
-            share < 0.01 ? "under 1%" : `${Math.round(share * 100)}%`;
-          bar.style.setProperty("--_share", String(share / ranked[0].share));
-          row.append(label, value, bar);
-          return row;
-        }),
-      );
-
-      part<HTMLAnchorElement>("hero").href = heroPage(hero.id);
-      part<HTMLImageElement>("emblem").src = art[hero.id];
-      part("hero-note").textContent = close
-        ? "Your closest match"
-        : "Nobody on the roster fights like you yet. The closest is";
-      part("hero-name").textContent = hero.name;
-      part("hero-text").textContent = hero.text;
-      const first = hero.name.split(" ")[0];
-      part("hero-how-text").textContent = `How ${first} works`;
-      part<HTMLAnchorElement>("hero-how").href = heroPage(hero.id);
-      part("hero-print-text").textContent = `Print ${first}'s deck`;
-      part<HTMLAnchorElement>("hero-print").href = printFile(hero.id);
-      part("also").hidden = !also;
-      if (also) {
-        const link = document.createElement("a");
-        link.href = heroPage(also.id);
-        link.textContent = also.name;
-        part("also").replaceChildren(link, " is close, too.");
-      }
-      part("night").replaceChildren(
-        ...storyOf(run.picks).map((told) => {
-          const paragraph = document.createElement("p");
-          paragraph.className = "quiz-main_text";
-          paragraph.textContent = told;
-          return paragraph;
-        }),
-      );
-      part("shared").textContent = "";
-
-      if (!run.kept) {
-        run.kept = true;
-        write(
-          local,
-          NIGHTS_KEY,
-          [
-            {
-              outcome: outcome.id,
-              lean: lean.id,
-              date: new Date().toISOString(),
-              hero: hero.id,
-              close,
-            },
-            ...nights(),
-          ].slice(0, 10),
-        );
-      }
-      showNights();
-      enter(part("result"));
-      part("name").focus({ preventScroll: true });
-      say(
-        outcome.line,
-        outcome.who,
-        outcome.flaw,
-        `With a little of ${lean.name}.`,
-        `${part("hero-note").textContent}: ${hero.name}.`,
-      );
-    };
-
-    const nights = () => {
-      const kept = read(local, NIGHTS_KEY);
-      return (Array.isArray(kept) ? (kept as Night[]) : []).filter(
-        (night) =>
-          night &&
-          outcomeById(night.outcome) &&
-          outcomeById(night.lean) &&
-          !Number.isNaN(Date.parse(night.date)),
-      );
-    };
-    const showNights = () => {
-      const kept = nights();
-      part("nights").hidden = !kept.length;
-      part("nights-list").replaceChildren(
-        ...kept.map((night) => {
-          const row = document.createElement("li");
-          const name = document.createElement("span");
-          const date = document.createElement("small");
-          name.textContent = `${outcomeById(night.outcome)!.name}, with a little of ${outcomeById(night.lean)!.name}`;
-          date.textContent = new Date(night.date).toLocaleDateString(
-            SITE_LOCALE,
-            { day: "numeric", month: "long", year: "numeric" },
-          );
-          row.append(name, date);
-          return row;
-        }),
-      );
-    };
-
-    const show = () => {
-      const over = run.picks.length === STEPS;
-      if (over) showResult();
-      else showScene();
-      save();
-      return over ? part("result") : scene;
-    };
-
-    const begin = () => {
-      part("intro").hidden = true;
-      part("past").replaceChildren();
-      part("past").hidden = true;
-      run.picks.forEach(addPast);
-      loadCounter();
-      return show();
-    };
-
-    action("start").addEventListener("click", () => glide(begin()));
-
-    choices.addEventListener("click", (event) => {
-      const button = (event.target as Element).closest<HTMLElement>(
-        "[data-choice]",
-      );
-      if (!button || run.pending) return;
-      run.pending = button.dataset.choice!;
-      save();
-      settle();
-      say(part("then").textContent!);
-      action("continue").focus({ preventScroll: true });
-      glide(scene);
-    });
-
-    action("undo").addEventListener("click", () => {
-      const back = run.pending;
-      run.pending = null;
-      save();
-      settle();
-      choices
-        .querySelector<HTMLElement>(`[data-choice="${back}"]`)
-        ?.focus({ preventScroll: true });
-      glide(scene);
-    });
-
-    action("continue").addEventListener("click", () => {
-      if (!run.pending) return;
-      const pick = { scene: nextScene(run.picks)!, choice: run.pending };
-      const before = scene.getBoundingClientRect().top;
-      run.picks.push(pick);
-      run.pending = null;
-      run.order = [];
-      addPast(pick);
-      const next = show();
-      send();
-      /* Hold the new scene where the old one was, then ease it into place. */
-      window.scrollBy({
-        top: next.getBoundingClientRect().top - before,
-        behavior: "instant",
-      });
-      glide(next);
-    });
-
-    action("again").addEventListener("click", () => {
-      sendRest();
-      run = fresh();
-      glide(begin());
-    });
-
-    action("clear").addEventListener("click", () => {
-      write(local, NIGHTS_KEY, null);
-      showNights();
-      say("Your past nights are cleared.");
-      action("again").focus({ preventScroll: true });
-    });
-
-    action("share").addEventListener("click", async () => {
-      const { outcome } = resultOf(run.picks);
-      const text = shareText(outcome);
-      const url = new URL(outcomePage(outcome.id), location.origin).href;
-      const note = part("shared");
+    const write = (store: () => Storage, key: string, value: unknown) => {
       try {
-        if (navigator.share) await navigator.share({ text, url });
-        else {
-          await navigator.clipboard.writeText(`${text} ${url}`);
-          note.textContent = "Copied. Paste it anywhere.";
-        }
-      } catch (error) {
-        if ((error as Error).name === "AbortError") return;
-        note.textContent = `Copy this: ${text} ${url}`;
+        if (value === null) store().removeItem(key);
+        else store().setItem(key, JSON.stringify(value));
+      } catch {
+        /* The quiz carries on without storage. */
       }
-      run.shared = true;
-      save();
-      send();
-    });
+    };
+    const session = () => window.sessionStorage;
+    const local = () => window.localStorage;
 
-    /* The first choice can be made on the landing page, which links here with
-       it in the address. It's cleared so a refresh doesn't start again. */
-    const opening = location.hash.slice(1);
-    const kept = read(session, RUN_KEY) as Partial<Run> | null;
-    if (choiceOf({ scene: FLOW.start, choice: opening })) {
-      history.replaceState(null, "", location.pathname);
-      run.pending = opening;
-      begin().scrollIntoView({ block: "start", behavior: "instant" });
-    } else if (kept && Array.isArray(kept.picks) && isRoute(kept.picks)) {
-      run = { ...fresh(), ...kept };
-      const id = nextScene(run.picks) ?? FLOW.last;
-      if (run.pending && !choiceOf({ scene: id, choice: run.pending }))
+    const wrap = document.querySelector<HTMLElement>(".quiz-main_wrap");
+    if (wrap) {
+      const part = <T extends HTMLElement = HTMLElement>(name: string) =>
+        wrap.querySelector<T>(`[data-part="${name}"]`)!;
+      const action = (name: string) =>
+        wrap.querySelector<HTMLButtonElement>(`[data-action="${name}"]`)!;
+      const art = JSON.parse(wrap.dataset.art!) as Record<string, string>;
+
+      const fresh = (): Run => ({
+        picks: [],
+        pending: null,
+        order: [],
+        sent: [],
+        shared: false,
+        kept: false,
+      });
+      let run = fresh();
+      const save = () => write(session, RUN_KEY, run);
+
+      /* Counting. What a run owes is worked out from its choices, so a refresh
+         can only ever send what hasn't been sent. */
+      let counting = false;
+      let timer = 0;
+      const count = (path: string) => {
+        run.sent.push(path);
+        try {
+          (window as { goatcounter?: Counter }).goatcounter?.count?.({
+            path: PREFIX + path,
+            title: path,
+            referrer: "",
+            event: true,
+            no_session: true,
+          });
+        } catch {
+          /* Not being counted never stops the story. */
+        }
+      };
+      const owed = () =>
+        eventsFor(run.picks, run.shared).filter(
+          (path) => !run.sent.includes(path),
+        );
+      const send = () => {
+        if (!counting || timer) return;
+        const [path] = owed();
+        if (!path) return;
+        count(path);
+        save();
+        timer = window.setTimeout(() => {
+          timer = 0;
+          send();
+        }, SEND_GAP);
+      };
+      const sendRest = () => {
+        if (!counting || !owed().length) return;
+        owed().forEach(count);
+        save();
+      };
+      window.addEventListener("pagehide", sendRest, { signal: leaving });
+      leaving.addEventListener("abort", sendRest);
+
+      const loadCounter = () => {
+        if (document.querySelector("script[data-goatcounter]")) return;
+        const script = document.createElement("script");
+        script.async = true;
+        script.dataset.goatcounter = COUNTER;
+        /* Page views stay off: "/quiz/" would land in the Titan quiz's numbers. */
+        script.dataset.goatcounterSettings = JSON.stringify({
+          no_onload: true,
+          no_events: true,
+        });
+        script.src = "https://gc.zgo.at/count.js";
+        script.onload = () => {
+          counting = true;
+          send();
+        };
+        document.head.append(script);
+      };
+
+      const shuffle = (ids: string[]) => {
+        for (let i = ids.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [ids[i], ids[j]] = [ids[j], ids[i]];
+        }
+        return ids;
+      };
+      const enter = (el: HTMLElement) => {
+        el.classList.remove("is-entering");
+        void el.offsetWidth;
+        el.classList.add("is-entering");
+      };
+      const say = (...lines: string[]) => {
+        part("say").textContent = lines.filter(Boolean).join(" ");
+      };
+      const glide = (el: HTMLElement) =>
+        el.scrollIntoView({
+          block: "start",
+          behavior: reduced() ? "instant" : "smooth",
+        });
+
+      const addPast = (pick: Pick) => {
+        const item = document.createElement("li");
+        const title = document.createElement("h2");
+        const did = document.createElement("p");
+        const then = document.createElement("p");
+        title.textContent = SCENES[pick.scene].title;
+        did.textContent = `You: ${choiceOf(pick)!.label}`;
+        then.textContent = choiceOf(pick)!.then;
+        item.append(title, did, then);
+        part("past").append(item);
+        part("past").hidden = false;
+      };
+
+      const scene = part("scene");
+      const choices = part("choices");
+      const after = part("after");
+
+      /** Shows what came of the pending choice, or the choices if there is none. */
+      const settle = () => {
+        const picked = run.pending
+          ? choiceOf({ scene: nextScene(run.picks)!, choice: run.pending })
+          : undefined;
+        choices.hidden = !!picked;
+        part("ask").hidden = !!picked;
+        after.hidden = !picked;
+        if (!picked) return;
+        part("did").textContent = `You: ${picked.label}`;
+        part("then").textContent = picked.then;
+        enter(after);
+      };
+
+      const showScene = () => {
+        const id = nextScene(run.picks)!;
+        const { title, text, ask, choices: options } = SCENES[id];
+        const known = options.map((choice) => choice.id);
+        if (
+          run.order.length !== known.length ||
+          !known.every((choice) => run.order.includes(choice))
+        )
+          run.order = shuffle(known);
+
+        const step = run.picks.length;
+        const opener = openerFor(id, run.picks);
+        part("marks").setAttribute(
+          "aria-label",
+          `Scene ${step + 1} of ${STEPS}`,
+        );
+        [...part("marks").children].forEach((mark, i) => {
+          mark.classList.toggle("is-done", i < step);
+          mark.classList.toggle("is-now", i === step);
+        });
+        part("title").textContent = title;
+        part("opener").textContent = opener;
+        part("opener").hidden = !opener;
+        part("text").textContent = text;
+        part("ask").textContent = ask;
+        choices.replaceChildren(
+          ...run.order.map((choice) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "quiz-main_choice";
+            button.dataset.choice = choice;
+            button.textContent = options.find(({ id }) => id === choice)!.label;
+            return button;
+          }),
+        );
+        settle();
+        scene.hidden = false;
+        part("result").hidden = true;
+        enter(scene);
+        part("title").focus({ preventScroll: true });
+        say(opener, text, ask);
+      };
+
+      const showResult = () => {
+        const { outcome, lean, ranked, hero, also, close } = resultOf(
+          run.picks,
+        );
+        scene.hidden = true;
+        part("result").hidden = false;
+
+        part<HTMLImageElement>("icon").src = art[outcome.element];
+        part("kind").textContent =
+          `${elementName(outcome.element)} ${archetypeName(outcome.archetype)}`;
+        part("name").textContent = outcome.name;
+        part("line").textContent = outcome.line;
+        part("who").textContent = outcome.who;
+        part("flaw").textContent = outcome.flaw;
+        part("lean").textContent = `With a little of ${lean.name}.`;
+
+        part("bars").replaceChildren(
+          ...ranked.slice(0, 5).map(({ outcome: { name }, share }) => {
+            const row = document.createElement("li");
+            const label = document.createElement("span");
+            const value = document.createElement("span");
+            const bar = document.createElement("i");
+            label.textContent = name;
+            value.textContent =
+              share < 0.01 ? "under 1%" : `${Math.round(share * 100)}%`;
+            bar.style.setProperty("--_share", String(share / ranked[0].share));
+            row.append(label, value, bar);
+            return row;
+          }),
+        );
+
+        part<HTMLAnchorElement>("hero").href = heroPage(hero.id);
+        part<HTMLImageElement>("emblem").src = art[hero.id];
+        part("hero-note").textContent = close
+          ? "Your closest match"
+          : "Nobody on the roster fights like you yet. The closest is";
+        part("hero-name").textContent = hero.name;
+        part("hero-text").textContent = hero.text;
+        const first = hero.name.split(" ")[0];
+        part("hero-how-text").textContent = `How ${first} works`;
+        part<HTMLAnchorElement>("hero-how").href = heroPage(hero.id);
+        part("hero-print-text").textContent = `Print ${first}'s deck`;
+        part<HTMLAnchorElement>("hero-print").href = printFile(hero.id);
+        part("also").hidden = !also;
+        if (also) {
+          const link = document.createElement("a");
+          link.href = heroPage(also.id);
+          link.textContent = also.name;
+          part("also").replaceChildren(link, " is close, too.");
+        }
+        part("night").replaceChildren(
+          ...storyOf(run.picks).map((told) => {
+            const paragraph = document.createElement("p");
+            paragraph.className = "quiz-main_text";
+            paragraph.textContent = told;
+            return paragraph;
+          }),
+        );
+        part("shared").textContent = "";
+
+        if (!run.kept) {
+          run.kept = true;
+          write(
+            local,
+            NIGHTS_KEY,
+            [
+              {
+                outcome: outcome.id,
+                lean: lean.id,
+                date: new Date().toISOString(),
+                hero: hero.id,
+                close,
+              },
+              ...nights(),
+            ].slice(0, 10),
+          );
+        }
+        showNights();
+        enter(part("result"));
+        part("name").focus({ preventScroll: true });
+        say(
+          outcome.line,
+          outcome.who,
+          outcome.flaw,
+          `With a little of ${lean.name}.`,
+          `${part("hero-note").textContent}: ${hero.name}.`,
+        );
+      };
+
+      const nights = () => {
+        const kept = read(local, NIGHTS_KEY);
+        return (Array.isArray(kept) ? (kept as Night[]) : []).filter(
+          (night) =>
+            night &&
+            outcomeById(night.outcome) &&
+            outcomeById(night.lean) &&
+            !Number.isNaN(Date.parse(night.date)),
+        );
+      };
+      const showNights = () => {
+        const kept = nights();
+        part("nights").hidden = !kept.length;
+        part("nights-list").replaceChildren(
+          ...kept.map((night) => {
+            const row = document.createElement("li");
+            const name = document.createElement("span");
+            const date = document.createElement("small");
+            name.textContent = `${outcomeById(night.outcome)!.name}, with a little of ${outcomeById(night.lean)!.name}`;
+            date.textContent = new Date(night.date).toLocaleDateString(
+              SITE_LOCALE,
+              { day: "numeric", month: "long", year: "numeric" },
+            );
+            row.append(name, date);
+            return row;
+          }),
+        );
+      };
+
+      const show = () => {
+        const over = run.picks.length === STEPS;
+        if (over) showResult();
+        else showScene();
+        save();
+        return over ? part("result") : scene;
+      };
+
+      const begin = () => {
+        part("intro").hidden = true;
+        part("past").replaceChildren();
+        part("past").hidden = true;
+        run.picks.forEach(addPast);
+        loadCounter();
+        return show();
+      };
+
+      action("start").addEventListener("click", () => glide(begin()));
+
+      choices.addEventListener("click", (event) => {
+        const button = (event.target as Element).closest<HTMLElement>(
+          "[data-choice]",
+        );
+        if (!button || run.pending) return;
+        run.pending = button.dataset.choice!;
+        save();
+        settle();
+        say(part("then").textContent!);
+        action("continue").focus({ preventScroll: true });
+        glide(scene);
+      });
+
+      action("undo").addEventListener("click", () => {
+        const back = run.pending;
         run.pending = null;
-      begin().scrollIntoView({ block: "start", behavior: "instant" });
+        save();
+        settle();
+        choices
+          .querySelector<HTMLElement>(`[data-choice="${back}"]`)
+          ?.focus({ preventScroll: true });
+        glide(scene);
+      });
+
+      action("continue").addEventListener("click", () => {
+        if (!run.pending) return;
+        const pick = { scene: nextScene(run.picks)!, choice: run.pending };
+        const before = scene.getBoundingClientRect().top;
+        run.picks.push(pick);
+        run.pending = null;
+        run.order = [];
+        addPast(pick);
+        const next = show();
+        send();
+        /* Hold the new scene where the old one was, then ease it into place. */
+        window.scrollBy({
+          top: next.getBoundingClientRect().top - before,
+          behavior: "instant",
+        });
+        glide(next);
+      });
+
+      action("again").addEventListener("click", () => {
+        sendRest();
+        run = fresh();
+        glide(begin());
+      });
+
+      action("clear").addEventListener("click", () => {
+        write(local, NIGHTS_KEY, null);
+        showNights();
+        say("Your past nights are cleared.");
+        action("again").focus({ preventScroll: true });
+      });
+
+      action("share").addEventListener("click", async () => {
+        const { outcome } = resultOf(run.picks);
+        const text = shareText(outcome);
+        const url = new URL(outcomePage(outcome.id), location.origin).href;
+        const note = part("shared");
+        try {
+          if (navigator.share) await navigator.share({ text, url });
+          else {
+            await navigator.clipboard.writeText(`${text} ${url}`);
+            note.textContent = "Copied. Paste it anywhere.";
+          }
+        } catch (error) {
+          if ((error as Error).name === "AbortError") return;
+          note.textContent = `Copy this: ${text} ${url}`;
+        }
+        run.shared = true;
+        save();
+        send();
+      });
+
+      /* The first choice can be made on the landing page, which links here with
+         it in the address. It's cleared so a refresh doesn't start again. */
+      const opening = location.hash.slice(1);
+      const kept = read(session, RUN_KEY) as Partial<Run> | null;
+      if (choiceOf({ scene: FLOW.start, choice: opening })) {
+        history.replaceState(null, "", location.pathname);
+        run.pending = opening;
+        begin().scrollIntoView({ block: "start", behavior: "instant" });
+      } else if (kept && Array.isArray(kept.picks) && isRoute(kept.picks)) {
+        run = { ...fresh(), ...kept };
+        const id = nextScene(run.picks) ?? FLOW.last;
+        if (run.pending && !choiceOf({ scene: id, choice: run.pending }))
+          run.pending = null;
+        begin().scrollIntoView({ block: "start", behavior: "instant" });
+      }
     }
-  }
+  });
 </script>

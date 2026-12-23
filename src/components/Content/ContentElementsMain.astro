@@ -30,7 +30,9 @@ const icons = import.meta.glob<{ default: ImageMetadata }>(
             data-reveal="row"
           >
             <img
-              src={icons[`/src/assets/game/elements/${element.id}.svg`].default.src}
+              src={
+                icons[`/src/assets/game/elements/${element.id}.svg`].default.src
+              }
               alt=""
               width="48"
               height="48"

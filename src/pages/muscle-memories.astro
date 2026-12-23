@@ -1,0 +1,73 @@
+---
+import Layout from "@/layouts/BaseLayout.astro";
+import Section from "@/components/Wrapper/Section.astro";
+import SectionHeroGame from "@/components/Content/SectionHeroGame.astro";
+import ContentDuelMain from "@/components/Content/ContentDuelMain.astro";
+import ContentJobsMain from "@/components/Content/ContentJobsMain.astro";
+import ContentPracticeMain from "@/components/Content/ContentPracticeMain.astro";
+import ContentAskMain from "@/components/Content/ContentAskMain.astro";
+import ContentElementsMain from "@/components/Content/ContentElementsMain.astro";
+import ContentRosterMain from "@/components/Content/ContentRosterMain.astro";
+import ContentQuizInvite from "@/components/Content/ContentQuizInvite.astro";
+import ContentTableMain from "@/components/Content/ContentTableMain.astro";
+import ContentErasMain from "@/components/Content/ContentErasMain.astro";
+import ContentCloseMain from "@/components/Content/ContentCloseMain.astro";
+---
+
+<Layout
+  title="Muscle Memories, a card game that plays like a fighting game"
+  description="Muscle Memories is a two-player card game that plays like a fighting game. Every card is a move, a resource and a block. Print a deck at home and play it across a table. By Josh Yu."
+  image="/og-muscle-memories.jpg"
+>
+  <SectionHeroGame />
+
+  {/* The page teaches the game in the order you'd teach it at a table. */}
+
+  {/* Who you are, how you win, why it's fun */}
+  <Section id="game" paddingTop="small">
+    <ContentDuelMain />
+  </Section>
+
+  {/* The one idea to hold on to */}
+  <Section id="how" paddingTop="none">
+    <ContentJobsMain />
+  </Section>
+
+  {/* A practice round, hands face up */}
+  <Section id="practice" paddingTop="none">
+    <ContentPracticeMain />
+  </Section>
+
+  {/* Only now, what makes each fighter different */}
+  <Section id="elements" paddingTop="none">
+    <ContentElementsMain />
+  </Section>
+  <Section id="heroes" paddingTop="none">
+    <ContentRosterMain />
+  </Section>
+
+  {/* Which one they are */}
+  <Section id="quiz" paddingTop="none">
+    <ContentQuizInvite />
+  </Section>
+
+  {/* Questions */}
+  <Section id="questions" paddingTop="none">
+    <ContentAskMain />
+  </Section>
+
+  {/* Go and play it */}
+  <Section id="table" paddingTop="none">
+    <ContentTableMain />
+  </Section>
+
+  {/* Timeline */}
+  <Section id="timeline" paddingTop="none">
+    <ContentErasMain />
+  </Section>
+
+  {/* Play */}
+  <Section paddingTop="none" paddingBottom="large">
+    <ContentCloseMain />
+  </Section>
+</Layout>

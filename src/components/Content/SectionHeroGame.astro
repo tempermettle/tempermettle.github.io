@@ -5,11 +5,13 @@ import Paragraph from "@/components/Typography/Paragraph.astro";
 import Button from "@/components/Button.astro";
 import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
 import Img from "@/components/Media/Img.astro";
+import StageProp from "@/components/Item/StageProp.astro";
 import { GAME_URL, HAND, PRINT_URL } from "@/data/game.ts";
 
 /**
  * The opening: the game's name across the whole measure, and a real hand of
- * its cards that hangs over the edge into the section below.
+ * its cards that comes out of the deck box from the shelf and hangs over the
+ * edge into the section below.
  *
  * The fan is plain CSS, so the hand is there with no script. Script only
  * opens it a little wider as the page scrolls.
@@ -57,6 +59,7 @@ const middle = (HAND.length - 1) / 2;
           </ButtonWrapper>
         </div>
       </div>
+      <StageProp object="game" />
       <ul class="hero-game_hand" aria-label="Seven cards from the game">
         {HAND.map((item, index) => (
           <li
@@ -223,42 +226,51 @@ const middle = (HAND.length - 1) / 2;
 </style>
 
 <script>
+  import { onPage } from "@/scripts/page.ts";
   import { clamp, reduced } from "@/scripts/motion.ts";
 
-  const wrap = document.querySelector<HTMLElement>(".hero-game_wrap");
-  const picks = [
-    ...document.querySelectorAll<HTMLButtonElement>(".hero-game_pick"),
-  ];
-  const hold = (held?: HTMLButtonElement) => {
-    for (const pick of picks) {
-      pick.setAttribute("aria-pressed", String(pick === held));
-    }
-  };
-  for (const pick of picks) {
-    pick.addEventListener("click", (event) => {
-      event.stopPropagation();
-      hold(pick.getAttribute("aria-pressed") === "true" ? undefined : pick);
-    });
-  }
-  document.addEventListener("click", () => hold());
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") hold();
-  });
-
-  if (wrap && !reduced()) {
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const open = clamp(-wrap.getBoundingClientRect().top / wrap.offsetHeight);
-      wrap.style.setProperty("--open", open.toFixed(3));
+  onPage((leaving) => {
+    const wrap = document.querySelector<HTMLElement>(".hero-game_wrap");
+    const picks = [
+      ...document.querySelectorAll<HTMLButtonElement>(".hero-game_pick"),
+    ];
+    const hold = (held?: HTMLButtonElement) => {
+      for (const pick of picks) {
+        pick.setAttribute("aria-pressed", String(pick === held));
+      }
     };
-    window.addEventListener(
-      "scroll",
-      () => {
-        if (!frame) frame = requestAnimationFrame(update);
+    for (const pick of picks) {
+      pick.addEventListener("click", (event) => {
+        event.stopPropagation();
+        hold(pick.getAttribute("aria-pressed") === "true" ? undefined : pick);
+      });
+    }
+    document.addEventListener("click", () => hold(), { signal: leaving });
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key === "Escape") hold();
       },
-      { passive: true },
+      { signal: leaving },
     );
-    update();
-  }
+
+    if (wrap && !reduced()) {
+      let frame = 0;
+      const update = () => {
+        frame = 0;
+        const open = clamp(
+          -wrap.getBoundingClientRect().top / wrap.offsetHeight,
+        );
+        wrap.style.setProperty("--open", open.toFixed(3));
+      };
+      window.addEventListener(
+        "scroll",
+        () => {
+          if (!frame) frame = requestAnimationFrame(update);
+        },
+        { passive: true, signal: leaving },
+      );
+      update();
+    }
+  });
 </script>

@@ -482,117 +482,121 @@ const scenes = Object.entries(SCENES).map(([id, scene]) => ({
 </style>
 
 <script>
+  import { onPage } from "@/scripts/page.ts";
   import { SITE_LOCALE } from "@/consts.ts";
   import { OUTCOMES, QUIZ_STATS_URL } from "@/data/quiz.ts";
 
-  /** Fewer finished runs than this and a percentage says nothing. */
-  const ENOUGH = 20;
+  onPage(async () => {
+    /** Fewer finished runs than this and a percentage says nothing. */
+    const ENOUGH = 20;
 
-  const wrap = document.querySelector<HTMLElement>(".quiz-results_wrap");
-  if (wrap) {
-    const status = wrap.querySelector<HTMLElement>("[data-status]")!;
-    const number = new Intl.NumberFormat(SITE_LOCALE);
+    const wrap = document.querySelector<HTMLElement>(".quiz-results_wrap");
+    if (wrap) {
+      const status = wrap.querySelector<HTMLElement>("[data-status]")!;
+      const number = new Intl.NumberFormat(SITE_LOCALE);
 
-    const draw = (counts: Record<string, number>, updated: string | null) => {
-      const of = (key: string) => Number(counts[key]) || 0;
-      const finished = of("complete");
-      if (!finished) {
-        status.textContent =
-          "Nobody has finished a night yet, or the first numbers are still on their way. You could be the first.";
-        return;
-      }
-      const enough = finished >= ENOUGH;
-      status.textContent = enough
-        ? ""
-        : `It's early: ${number.format(finished)} finished ${finished === 1 ? "run" : "runs"} so far. Percentages start at ${ENOUGH}.`;
-
-      for (const el of wrap.querySelectorAll<HTMLElement>("[data-total]"))
-        el.textContent = number.format(of(el.dataset.total!));
-      wrap.querySelector("[data-updated]")!.textContent = updated
-        ? new Date(updated).toLocaleString(SITE_LOCALE, {
-            day: "numeric",
-            month: "long",
-            hour: "numeric",
-            minute: "2-digit",
-          })
-        : "Not yet";
-
-      for (const group of wrap.querySelectorAll("[data-group]")) {
-        const rows = [
-          ...group.querySelectorAll<HTMLElement>("[data-keys]"),
-        ].map((el) => ({
-          el,
-          count: el.dataset
-            .keys!.split(" ")
-            .reduce((sum, key) => sum + of(key), 0),
-        }));
-        const total = rows.reduce((sum, { count }) => sum + count, 0);
-        const most = Math.max(...rows.map(({ count }) => count));
-        for (const { el, count } of rows) {
-          const share = total ? count / total : 0;
-          el.style.setProperty("--_share", String(share));
-          el.style.setProperty("--_level", String(most ? count / most : 0));
-          el.querySelector("[data-count]")!.textContent = number.format(count);
-          el.querySelector("[data-share]")!.textContent =
-            enough && total
-              ? count && share < 0.01
-                ? "under 1%"
-                : `${Math.round(share * 100)}%`
-              : "";
-        }
-      }
-
-      const ranked = (kind: string) =>
-        OUTCOMES.map(({ id, name }) => ({ name, count: of(`${kind}/${id}`) }))
-          .filter(({ count }) => count)
-          .sort((a, b) => b.count - a.count);
-      const tell = (
-        slot: string,
-        found: { name: string; count: number }[],
-        count: number | undefined,
-        extra = "",
-      ) => {
-        const tied = found.filter((entry) => entry.count === count);
-        const note = document.createElement("small");
-        const el = wrap.querySelector<HTMLElement>(slot)!;
-        if (!tied.length) {
-          el.textContent = "Nobody yet";
+      const draw = (counts: Record<string, number>, updated: string | null) => {
+        const of = (key: string) => Number(counts[key]) || 0;
+        const finished = of("complete");
+        if (!finished) {
+          status.textContent =
+            "Nobody has finished a night yet, or the first numbers are still on their way. You could be the first.";
           return;
         }
-        el.textContent = tied[0].name;
-        note.textContent = [
-          `${number.format(tied[0].count)} ${tied[0].count === 1 ? "run" : "runs"}`,
-          tied.length > 1 && `tied with ${tied.length - 1} more`,
-          extra,
-        ]
-          .filter(Boolean)
-          .join(", ");
-        el.append(note);
+        const enough = finished >= ENOUGH;
+        status.textContent = enough
+          ? ""
+          : `It's early: ${number.format(finished)} finished ${finished === 1 ? "run" : "runs"} so far. Percentages start at ${ENOUGH}.`;
+
+        for (const el of wrap.querySelectorAll<HTMLElement>("[data-total]"))
+          el.textContent = number.format(of(el.dataset.total!));
+        wrap.querySelector("[data-updated]")!.textContent = updated
+          ? new Date(updated).toLocaleString(SITE_LOCALE, {
+              day: "numeric",
+              month: "long",
+              hour: "numeric",
+              minute: "2-digit",
+            })
+          : "Not yet";
+
+        for (const group of wrap.querySelectorAll("[data-group]")) {
+          const rows = [
+            ...group.querySelectorAll<HTMLElement>("[data-keys]"),
+          ].map((el) => ({
+            el,
+            count: el.dataset
+              .keys!.split(" ")
+              .reduce((sum, key) => sum + of(key), 0),
+          }));
+          const total = rows.reduce((sum, { count }) => sum + count, 0);
+          const most = Math.max(...rows.map(({ count }) => count));
+          for (const { el, count } of rows) {
+            const share = total ? count / total : 0;
+            el.style.setProperty("--_share", String(share));
+            el.style.setProperty("--_level", String(most ? count / most : 0));
+            el.querySelector("[data-count]")!.textContent =
+              number.format(count);
+            el.querySelector("[data-share]")!.textContent =
+              enough && total
+                ? count && share < 0.01
+                  ? "under 1%"
+                  : `${Math.round(share * 100)}%`
+                : "";
+          }
+        }
+
+        const ranked = (kind: string) =>
+          OUTCOMES.map(({ id, name }) => ({ name, count: of(`${kind}/${id}`) }))
+            .filter(({ count }) => count)
+            .sort((a, b) => b.count - a.count);
+        const tell = (
+          slot: string,
+          found: { name: string; count: number }[],
+          count: number | undefined,
+          extra = "",
+        ) => {
+          const tied = found.filter((entry) => entry.count === count);
+          const note = document.createElement("small");
+          const el = wrap.querySelector<HTMLElement>(slot)!;
+          if (!tied.length) {
+            el.textContent = "Nobody yet";
+            return;
+          }
+          el.textContent = tied[0].name;
+          note.textContent = [
+            `${number.format(tied[0].count)} ${tied[0].count === 1 ? "run" : "runs"}`,
+            tied.length > 1 && `tied with ${tied.length - 1} more`,
+            extra,
+          ]
+            .filter(Boolean)
+            .join(", ");
+          el.append(note);
+        };
+        const outcomes = ranked("outcome");
+        const unseen = OUTCOMES.length - outcomes.length;
+        const leans = ranked("lean");
+        tell("[data-common]", outcomes, outcomes[0]?.count);
+        tell(
+          "[data-rarest]",
+          outcomes,
+          outcomes.at(-1)?.count,
+          unseen ? `and ${unseen} not seen at all` : "",
+        );
+        tell("[data-lean]", leans, leans[0]?.count);
+
+        for (const el of wrap.querySelectorAll<HTMLElement>("[data-numbers]"))
+          el.hidden = false;
       };
-      const outcomes = ranked("outcome");
-      const unseen = OUTCOMES.length - outcomes.length;
-      const leans = ranked("lean");
-      tell("[data-common]", outcomes, outcomes[0]?.count);
-      tell(
-        "[data-rarest]",
-        outcomes,
-        outcomes.at(-1)?.count,
-        unseen ? `and ${unseen} not seen at all` : "",
-      );
-      tell("[data-lean]", leans, leans[0]?.count);
 
-      for (const el of wrap.querySelectorAll<HTMLElement>("[data-numbers]"))
-        el.hidden = false;
-    };
-
-    try {
-      const response = await fetch(QUIZ_STATS_URL, { cache: "no-cache" });
-      if (!response.ok) throw new Error(String(response.status));
-      const { counts, updated } = await response.json();
-      draw(counts ?? {}, updated);
-    } catch {
-      status.textContent =
-        "The numbers didn't load. Try again in a minute or two.";
+      try {
+        const response = await fetch(QUIZ_STATS_URL, { cache: "no-cache" });
+        if (!response.ok) throw new Error(String(response.status));
+        const { counts, updated } = await response.json();
+        draw(counts ?? {}, updated);
+      } catch {
+        status.textContent =
+          "The numbers didn't load. Try again in a minute or two.";
+      }
     }
-  }
+  });
 </script>

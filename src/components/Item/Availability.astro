@@ -9,7 +9,12 @@ interface Props extends HTMLAttributes<"p"> {
   label?: string;
 }
 
-const { render = true, label = AVAILABILITY, class: className, ...rest } = Astro.props;
+const {
+  render = true,
+  label = AVAILABILITY,
+  class: className,
+  ...rest
+} = Astro.props;
 ---
 
 {

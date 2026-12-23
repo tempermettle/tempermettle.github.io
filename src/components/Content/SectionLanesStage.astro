@@ -1,0 +1,74 @@
+---
+import StageProp from "@/components/Item/StageProp.astro";
+
+/**
+ * The record from the shelf, and under it the lanes page, whole. The page sits
+ * in a frame so the mixtape can play on around it, grown to its full height so
+ * that everything scrolls as one.
+ */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+---
+
+{
+  render && (
+    <section class="lanes-stage_wrap">
+      <StageProp object="lanes" />
+      <iframe src="/no-sweat-no-tears/page.html" title="No sweat, no tears" />
+    </section>
+  )
+}
+
+<script>
+  import { onPage } from "@/scripts/page.ts";
+
+  onPage((leaving) => {
+    const wrap = document.querySelector<HTMLElement>(".lanes-stage_wrap");
+    const frame = wrap?.querySelector("iframe");
+    if (!wrap || !frame) return;
+    let watch: ResizeObserver | undefined;
+    const fit = () => {
+      const page = frame.contentDocument?.body;
+      if (!page?.childElementCount) return;
+      watch?.disconnect();
+      watch = new ResizeObserver(() => {
+        frame.style.height = `${Math.ceil(page.getBoundingClientRect().height)}px`;
+      });
+      watch.observe(page);
+      wrap.classList.add("is-in");
+    };
+    if (frame.contentDocument?.readyState === "complete") fit();
+    frame.addEventListener("load", fit, { signal: leaving });
+    leaving.addEventListener("abort", () => watch?.disconnect());
+  });
+</script>
+
+<style is:global>
+  @layer components {
+    .lanes-stage_wrap {
+      position: relative;
+      /* The record stands above the page, as tall as StageProp makes it. */
+      padding-top: calc(
+        var(--nav-height) + 2.5rem + min(20rem, 62vw, 38svh) * 1.346
+      );
+      iframe {
+        display: block;
+        width: 100%;
+        height: 100svh;
+        border: 0;
+        color-scheme: light;
+        @media (scripting: enabled) {
+          opacity: 0;
+          transition: opacity 500ms;
+        }
+      }
+      &.is-in iframe {
+        opacity: 1;
+      }
+    }
+  }
+</style>
