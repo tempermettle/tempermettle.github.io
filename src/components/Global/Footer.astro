@@ -1,5 +1,6 @@
 ---
 import { EMAIL, NAV_LINKS, SOCIAL_LINKS } from "@/data/home.ts";
+import { QUIZ_URL } from "@/data/quiz.ts";
 import LogoPlate from "@/components/Brand/LogoPlate.astro";
 import { LOGO_NAME, SITE_NAME } from "@/consts.ts";
 
@@ -33,6 +34,11 @@ const { render = true } = Astro.props;
                   </a>
                 </li>
               ))}
+              <li>
+                <a class="footer_link" href={QUIZ_URL}>
+                  Which fighter are you?
+                </a>
+              </li>
               {EMAIL && (
                 <li>
                   <a class="footer_link" href={`mailto:${EMAIL}`}>

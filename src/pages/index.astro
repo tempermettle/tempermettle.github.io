@@ -8,6 +8,7 @@ import ContentPracticeMain from "@/components/Content/ContentPracticeMain.astro"
 import ContentAskMain from "@/components/Content/ContentAskMain.astro";
 import ContentElementsMain from "@/components/Content/ContentElementsMain.astro";
 import ContentRosterMain from "@/components/Content/ContentRosterMain.astro";
+import ContentQuizInvite from "@/components/Content/ContentQuizInvite.astro";
 import ContentTableMain from "@/components/Content/ContentTableMain.astro";
 import ContentErasMain from "@/components/Content/ContentErasMain.astro";
 import ContentLessonsMain from "@/components/Content/ContentLessonsMain.astro";
@@ -44,6 +45,11 @@ import ContentCloseMain from "@/components/Content/ContentCloseMain.astro";
   </Section>
   <Section id="heroes" paddingTop="none">
     <ContentRosterMain />
+  </Section>
+
+  {/* Which one they are */}
+  <Section id="quiz" paddingTop="none">
+    <ContentQuizInvite />
   </Section>
 
   {/* Questions */}

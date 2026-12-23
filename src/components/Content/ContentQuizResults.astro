@@ -1,0 +1,598 @@
+---
+import type { ImageMetadata } from "astro";
+import Heading from "@/components/Typography/Heading.astro";
+import Paragraph from "@/components/Typography/Paragraph.astro";
+import Button from "@/components/Button.astro";
+import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
+import { ELEMENTS, HEROES } from "@/data/game.ts";
+import {
+  ARCHETYPES,
+  OUTCOMES,
+  QUIZ_PRIVACY,
+  QUIZ_STATS_URL,
+  QUIZ_URL,
+  SCENES,
+  outcomePage,
+} from "@/data/quiz.ts";
+
+/**
+ * Everyone's results. Every number is written as a row with the counts it adds
+ * up in `data-keys`, and its share is out of the `data-group` around it.
+ */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+const icons = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/game/elements/*.svg",
+  { eager: true },
+);
+const icon = (id: string) =>
+  icons[`/src/assets/game/elements/${id}.svg`].default.src;
+
+const keysWhere = (part: "element" | "archetype", id: string) =>
+  OUTCOMES.filter((outcome) => outcome[part] === id)
+    .map((outcome) => `outcome/${outcome.id}`)
+    .join(" ");
+
+const totals = [
+  {
+    title: "By element",
+    rows: ELEMENTS.map(({ id, name }) => ({
+      name,
+      keys: keysWhere("element", id),
+    })),
+  },
+  {
+    title: "By style",
+    rows: ARCHETYPES.map(({ id, name }) => ({
+      name,
+      keys: keysWhere("archetype", id),
+    })),
+  },
+  {
+    title: "Who they fight like",
+    rows: [
+      ...HEROES.map(({ id, name }) => ({ name, keys: `hero/${id}` })),
+      { name: "Nobody close", keys: "hero/none" },
+    ],
+  },
+];
+const scenes = Object.entries(SCENES).map(([id, scene]) => ({
+  title: scene.title,
+  text: scene.text,
+  rows: scene.choices.map((choice) => ({
+    name: choice.label,
+    keys: `pick/${id}/${choice.id}`,
+  })),
+}));
+---
+
+{
+  render && (
+    <div class="quiz-results_wrap">
+      <div class="quiz-results_intro">
+        <Heading tag="h1" variant="display" maxWidth={16}>
+          How everyone's night went.
+        </Heading>
+        <Paragraph variant="large" maxWidth={54}>
+          Every finished run of the story, added up. The numbers refresh about
+          every 6 hours, so give yours a little while to show up.
+        </Paragraph>
+        <p
+          class="quiz-results_status quiz-results_script"
+          role="status"
+          data-status
+        >
+          Fetching the numbers.
+        </p>
+        <noscript>
+          <p>
+            The numbers need JavaScript to show here. The{" "}
+            <a href={QUIZ_STATS_URL}>raw counts</a> don't.
+          </p>
+        </noscript>
+        <dl class="quiz-results_facts" data-numbers hidden>
+          <div>
+            <dt>Runs started</dt>
+            <dd data-total="start" />
+          </div>
+          <div>
+            <dt>Runs finished</dt>
+            <dd data-total="complete" />
+          </div>
+          <div>
+            <dt>Last updated</dt>
+            <dd data-updated />
+          </div>
+        </dl>
+        <ButtonWrapper>
+          <Button element="link" href={QUIZ_URL} class="lg">
+            Which fighter are you?
+          </Button>
+        </ButtonWrapper>
+      </div>
+
+      <section class="quiz-results_part" data-numbers hidden>
+        <Heading tag="h2" id="outcomes">
+          The 24 fighters
+        </Heading>
+        <Paragraph maxWidth={54}>
+          The bluer the square, the more it came up. Each one opens that
+          fighter's page.
+        </Paragraph>
+        <table
+          class="quiz-results_grid"
+          role="table"
+          aria-labelledby="outcomes"
+          data-group
+        >
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">
+                <span class="sr-only">Element</span>
+              </th>
+              {ARCHETYPES.map((archetype) => (
+                <th role="columnheader" scope="col">
+                  {archetype.name}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            {ELEMENTS.map((element) => (
+              <tr role="row">
+                <th role="rowheader" scope="row">
+                  <img src={icon(element.id)} alt="" width="24" height="24" />
+                  {element.name}
+                </th>
+                {ARCHETYPES.map((archetype) => {
+                  const outcome = OUTCOMES.find(
+                    (other) =>
+                      other.element === element.id &&
+                      other.archetype === archetype.id,
+                  )!;
+                  return (
+                    <td role="cell" data-keys={`outcome/${outcome.id}`}>
+                      <a href={outcomePage(outcome.id)}>
+                        {outcome.name.replace("The ", "")}
+                      </a>
+                      <strong data-count>0</strong>
+                      <small data-share />
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <dl class="quiz-results_facts">
+          <div>
+            <dt>Most common</dt>
+            <dd data-common />
+          </div>
+          <div>
+            <dt>Rarest so far</dt>
+            <dd data-rarest />
+          </div>
+          <div>
+            <dt>Most common lean</dt>
+            <dd data-lean />
+          </div>
+        </dl>
+      </section>
+
+      <div class="quiz-results_totals" data-numbers hidden>
+        {totals.map(({ title, rows }) => (
+          <section class="quiz-results_part">
+            <Heading tag="h2" variant="h3">
+              {title}
+            </Heading>
+            <ul class="quiz-results_rows" data-group>
+              {rows.map(({ name, keys }) => (
+                <li data-keys={keys}>
+                  <span>{name}</span>
+                  <span>
+                    <strong data-count>0</strong> <small data-share />
+                  </span>
+                  <i />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+
+      <section class="quiz-results_part" data-numbers hidden>
+        <Heading tag="h2">What people did</Heading>
+        <Paragraph maxWidth={54}>
+          Each night visits seven of these 20 scenes, so every share is out of
+          the people who were there.
+        </Paragraph>
+        <div class="quiz-results_scenes">
+          {scenes.map(({ title, text, rows }) => (
+            <article>
+              <Heading tag="h3" variant="h4">
+                {title}
+              </Heading>
+              <p>{text}</p>
+              <ul class="quiz-results_rows" data-group>
+                {rows.map(({ name, keys }) => (
+                  <li data-keys={keys}>
+                    <span>{name}</span>
+                    <span>
+                      <strong data-count>0</strong> <small data-share />
+                    </span>
+                    <i />
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <p class="quiz-results_foot">
+        {QUIZ_PRIVACY} <a href={QUIZ_STATS_URL}>See the raw counts</a>.
+      </p>
+    </div>
+  )
+}
+<noscript>
+  <style>
+    .quiz-results_script {
+      display: none !important;
+    }
+  </style>
+</noscript>
+
+<style is:global>
+  @layer components {
+    .quiz-results_wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-8);
+
+      [hidden] {
+        display: none !important;
+      }
+      p::before,
+      p::after {
+        content: none;
+      }
+
+      .quiz-results_intro,
+      .quiz-results_part {
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        gap: var(--space-5);
+        min-width: 0;
+      }
+      .quiz-results_status:empty {
+        display: none;
+      }
+      .button-wrapper {
+        margin-top: 0;
+      }
+
+      .quiz-results_facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-4) var(--space-7);
+        dt {
+          font-size: var(--text-small);
+          line-height: 1.6;
+          color: var(--text-2);
+        }
+        dd {
+          font-family: var(--display-family);
+          font-size: 1.75rem;
+          line-height: 1.15;
+        }
+        small {
+          display: block;
+          margin-top: 0.25rem;
+          font-family: var(--body-family);
+          font-size: var(--text-small);
+          line-height: 1.5;
+          color: var(--text-2);
+        }
+      }
+
+      /* On a phone each element's name sits above its four squares. */
+      .quiz-results_grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        width: 100%;
+        tbody {
+          display: flex;
+          flex-direction: column;
+          gap: 0.75rem;
+          @media (width >= 48rem) {
+            gap: 0.25rem;
+          }
+        }
+        tr {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 0.25rem;
+          @media (width >= 48rem) {
+            grid-template-columns: 7.5rem repeat(4, minmax(0, 1fr));
+          }
+        }
+        th {
+          font-weight: var(--primary-regular);
+          font-size: var(--text-small);
+          text-align: start;
+        }
+        thead th {
+          padding: 0.375rem;
+          font-family: var(--card-family);
+          font-size: 0.75rem;
+          color: var(--text-2);
+          &:first-child {
+            position: absolute;
+            @media (width >= 48rem) {
+              position: static;
+            }
+          }
+        }
+        tbody th {
+          grid-column: 1 / -1;
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          @media (width >= 48rem) {
+            grid-column: auto;
+          }
+          img {
+            width: 1.5rem;
+            height: 1.5rem;
+            padding: 0.125rem;
+            border-radius: 0.25rem;
+            background-color: #fff;
+          }
+        }
+        td {
+          display: flex;
+          flex-direction: column;
+          gap: 0.25rem;
+          min-height: 5rem;
+          padding: 0.5rem 0.375rem;
+          @media (width >= 48rem) {
+            padding-inline: 0.5rem;
+          }
+          border-radius: var(--radius-small);
+          background-color: color-mix(
+            in lab,
+            var(--blue-500) calc(var(--_level, 0) * 60%),
+            var(--background-3)
+          );
+          line-height: 1.2;
+          position: relative;
+        }
+        a {
+          font-family: var(--card-family);
+          font-size: 0.6875rem;
+          letter-spacing: -0.03em;
+          text-decoration: none;
+          @media (width >= 48rem) {
+            font-size: var(--text-small);
+            letter-spacing: 0;
+          }
+          &::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: var(--radius-small);
+          }
+          @media (hover: hover) {
+            &:hover {
+              text-decoration: underline;
+              text-underline-offset: 0.2em;
+            }
+          }
+        }
+        strong {
+          margin-top: auto;
+          font-family: var(--display-family);
+          font-size: 1.5rem;
+          font-weight: var(--primary-regular);
+          line-height: 1;
+        }
+        small {
+          font-family: var(--card-family);
+          font-size: 0.75rem;
+          &:empty {
+            display: none;
+          }
+        }
+      }
+
+      .quiz-results_totals {
+        display: grid;
+        gap: var(--space-8) var(--space-7);
+        @media (width >= 64rem) {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      .quiz-results_rows {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+        li {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: 0.375rem 1rem;
+          line-height: 1.45;
+        }
+        strong {
+          font-weight: var(--primary-bold);
+        }
+        small {
+          font-size: var(--text-small);
+          color: var(--text-2);
+        }
+        i {
+          grid-column: 1 / -1;
+          height: 0.375rem;
+          width: calc(var(--_share, 0) * 100%);
+          border-radius: 0 0.25rem 0.25rem 0;
+          background-color: var(--heading-accent);
+        }
+      }
+
+      .quiz-results_scenes {
+        width: 100%;
+        display: grid;
+        gap: var(--site-gutter);
+        @media (width >= 64rem) {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        article {
+          display: flex;
+          flex-direction: column;
+          gap: var(--space-4);
+          padding: var(--space-5);
+          border: var(--border-width) solid var(--border);
+          border-radius: var(--radius-main);
+          background-color: var(--background-3);
+        }
+        .heading {
+          margin-block: 0;
+        }
+        p {
+          line-height: 1.6;
+          color: var(--text-2);
+        }
+      }
+      .quiz-results_foot {
+        font-size: var(--text-small);
+        line-height: 1.6;
+        color: var(--text-2);
+      }
+    }
+  }
+</style>
+
+<script>
+  import { SITE_LOCALE } from "@/consts.ts";
+  import { OUTCOMES, QUIZ_STATS_URL } from "@/data/quiz.ts";
+
+  /** Fewer finished runs than this and a percentage says nothing. */
+  const ENOUGH = 20;
+
+  const wrap = document.querySelector<HTMLElement>(".quiz-results_wrap");
+  if (wrap) {
+    const status = wrap.querySelector<HTMLElement>("[data-status]")!;
+    const number = new Intl.NumberFormat(SITE_LOCALE);
+
+    const draw = (counts: Record<string, number>, updated: string | null) => {
+      const of = (key: string) => Number(counts[key]) || 0;
+      const finished = of("complete");
+      if (!finished) {
+        status.textContent =
+          "Nobody has finished a night yet, or the first numbers are still on their way. You could be the first.";
+        return;
+      }
+      const enough = finished >= ENOUGH;
+      status.textContent = enough
+        ? ""
+        : `It's early: ${number.format(finished)} finished ${finished === 1 ? "run" : "runs"} so far. Percentages start at ${ENOUGH}.`;
+
+      for (const el of wrap.querySelectorAll<HTMLElement>("[data-total]"))
+        el.textContent = number.format(of(el.dataset.total!));
+      wrap.querySelector("[data-updated]")!.textContent = updated
+        ? new Date(updated).toLocaleString(SITE_LOCALE, {
+            day: "numeric",
+            month: "long",
+            hour: "numeric",
+            minute: "2-digit",
+          })
+        : "Not yet";
+
+      for (const group of wrap.querySelectorAll("[data-group]")) {
+        const rows = [
+          ...group.querySelectorAll<HTMLElement>("[data-keys]"),
+        ].map((el) => ({
+          el,
+          count: el.dataset
+            .keys!.split(" ")
+            .reduce((sum, key) => sum + of(key), 0),
+        }));
+        const total = rows.reduce((sum, { count }) => sum + count, 0);
+        const most = Math.max(...rows.map(({ count }) => count));
+        for (const { el, count } of rows) {
+          const share = total ? count / total : 0;
+          el.style.setProperty("--_share", String(share));
+          el.style.setProperty("--_level", String(most ? count / most : 0));
+          el.querySelector("[data-count]")!.textContent = number.format(count);
+          el.querySelector("[data-share]")!.textContent =
+            enough && total
+              ? count && share < 0.01
+                ? "under 1%"
+                : `${Math.round(share * 100)}%`
+              : "";
+        }
+      }
+
+      const ranked = (kind: string) =>
+        OUTCOMES.map(({ id, name }) => ({ name, count: of(`${kind}/${id}`) }))
+          .filter(({ count }) => count)
+          .sort((a, b) => b.count - a.count);
+      const tell = (
+        slot: string,
+        found: { name: string; count: number }[],
+        count: number | undefined,
+        extra = "",
+      ) => {
+        const tied = found.filter((entry) => entry.count === count);
+        const note = document.createElement("small");
+        const el = wrap.querySelector<HTMLElement>(slot)!;
+        if (!tied.length) {
+          el.textContent = "Nobody yet";
+          return;
+        }
+        el.textContent = tied[0].name;
+        note.textContent = [
+          `${number.format(tied[0].count)} ${tied[0].count === 1 ? "run" : "runs"}`,
+          tied.length > 1 && `tied with ${tied.length - 1} more`,
+          extra,
+        ]
+          .filter(Boolean)
+          .join(", ");
+        el.append(note);
+      };
+      const outcomes = ranked("outcome");
+      const unseen = OUTCOMES.length - outcomes.length;
+      const leans = ranked("lean");
+      tell("[data-common]", outcomes, outcomes[0]?.count);
+      tell(
+        "[data-rarest]",
+        outcomes,
+        outcomes.at(-1)?.count,
+        unseen ? `and ${unseen} not seen at all` : "",
+      );
+      tell("[data-lean]", leans, leans[0]?.count);
+
+      for (const el of wrap.querySelectorAll<HTMLElement>("[data-numbers]"))
+        el.hidden = false;
+    };
+
+    try {
+      const response = await fetch(QUIZ_STATS_URL, { cache: "no-cache" });
+      if (!response.ok) throw new Error(String(response.status));
+      const { counts, updated } = await response.json();
+      draw(counts ?? {}, updated);
+    } catch {
+      status.textContent =
+        "The numbers didn't load. Try again in a minute or two.";
+    }
+  }
+</script>
