@@ -1,11 +1,17 @@
 ---
+import type { ImageMetadata } from "astro";
 import Heading from "@/components/Typography/Heading.astro";
 import Paragraph from "@/components/Typography/Paragraph.astro";
 import Button from "@/components/Button.astro";
 import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
-import { FLOW, QUIZ_RESULTS_URL, QUIZ_URL, SCENES } from "@/data/quiz.ts";
+import { HEROES, heroPage, printFile } from "@/data/game.ts";
+import { FLOW, QUIZ_URL, SCENES } from "@/data/quiz.ts";
 
-/** The way into the story quiz, with its first lines as the hook. */
+/**
+ * Finds a visitor their hero. The story's first choice is made right here and
+ * the quiz carries on from it. Anyone who has already played on this device
+ * sees the hero they matched instead.
+ */
 interface Props {
   /** Set to `false` to skip rendering this component and its children. */
   render?: boolean;
@@ -13,27 +19,82 @@ interface Props {
 
 const { render = true } = Astro.props;
 const door = SCENES[FLOW.start];
+const emblems = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/game/heroes/*.svg",
+  { eager: true },
+);
 ---
 
 {
   render && (
     <div class="quiz-invite_wrap" data-reveal="single">
-      <Heading tag="h2">Which fighter are you?</Heading>
-      <div class="quiz-invite_body">
-        <p class="quiz-invite_scene">{door.text}</p>
-        <Paragraph maxWidth={50}>
-          What do you do? Play one night at a duel tournament. It takes seven
-          choices and about two minutes, and it ends 24 different ways.
-        </Paragraph>
-        <ButtonWrapper>
-          <Button element="link" href={QUIZ_URL}>
-            Find out
-          </Button>
-          <Button element="link" href={QUIZ_RESULTS_URL} emphasis="secondary">
-            See everyone's results
-          </Button>
-        </ButtonWrapper>
+      <div class="quiz-invite_ask" data-quiz="ask">
+        <div class="quiz-invite_intro">
+          <Heading tag="h2">Which fighter are you?</Heading>
+          <Paragraph maxWidth={40}>
+            Can't pick a hero? Spend one night at a duel tournament. It takes
+            seven choices and about two minutes, and at the end you'll know
+            which of the seven fights most like you.
+          </Paragraph>
+        </div>
+        <div class="quiz-invite_scene">
+          <p class="quiz-invite_text">{door.text}</p>
+          <p id="quiz-invite-do">What do you do?</p>
+          <ul aria-labelledby="quiz-invite-do">
+            {door.choices.map((choice) => (
+              <li>
+                <a class="quiz-invite_choice" href={`${QUIZ_URL}#${choice.id}`}>
+                  {choice.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
+
+      {HEROES.map((hero) => {
+        const first = hero.name.split(" ")[0];
+        return (
+          <div class="quiz-invite_match" data-quiz={hero.id} hidden>
+            <img
+              src={
+                emblems[`/src/assets/game/heroes/${hero.id}.svg`].default.src
+              }
+              alt=""
+              width="400"
+              height="500"
+              loading="lazy"
+            />
+            <div class="quiz-invite_intro">
+              <p class="quiz-invite_note" data-quiz-match="close">
+                Your night at the tournament says
+              </p>
+              <p class="quiz-invite_note" data-quiz-match="far">
+                Nobody here fights quite like you. The closest is
+              </p>
+              <Heading tag="h2">{hero.name}</Heading>
+              <p class="quiz-invite_text">{hero.text}</p>
+              <ButtonWrapper>
+                <Button element="link" href={heroPage(hero.id)}>
+                  How {first} works
+                </Button>
+                <Button
+                  element="link"
+                  href={printFile(hero.id)}
+                  target="_blank"
+                  emphasis="secondary"
+                >
+                  Print {first}'s deck
+                </Button>
+              </ButtonWrapper>
+              <p class="quiz-invite_note">
+                Not you? <a href={QUIZ_URL}>Open the quiz</a> and play another
+                night.
+              </p>
+            </div>
+          </div>
+        );
+      })}
     </div>
   )
 }
@@ -42,30 +103,21 @@ const door = SCENES[FLOW.start];
   @layer components {
     .quiz-invite_wrap {
       width: 100%;
-      display: grid;
-      gap: var(--space-5) var(--space-8);
-      align-items: start;
       padding: var(--space-7) var(--space-5);
       border: 0.1875rem solid var(--rule-100);
       border-radius: 0.875rem;
       background-color: var(--background-3);
       box-shadow: var(--shadow-card);
       @media (width >= 64rem) {
-        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
         padding-inline: var(--space-6);
       }
 
-      .quiz-invite_body {
-        display: flex;
-        flex-direction: column;
-        align-items: start;
-        gap: var(--space-5);
+      [hidden] {
+        display: none !important;
       }
-      .quiz-invite_scene {
-        max-width: 32ch;
-        font-family: var(--display-family);
-        font-size: 1.75rem;
-        line-height: 1.2;
+      p::before,
+      p::after {
+        content: none;
       }
       .heading,
       .text {
@@ -74,6 +126,109 @@ const door = SCENES[FLOW.start];
       .button-wrapper {
         margin-top: 0;
       }
+
+      .quiz-invite_ask {
+        display: grid;
+        gap: var(--space-6) var(--space-8);
+        align-items: start;
+        @media (width >= 64rem) {
+          grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        }
+      }
+      .quiz-invite_intro,
+      .quiz-invite_scene {
+        display: flex;
+        flex-direction: column;
+        align-items: start;
+        gap: var(--space-5);
+      }
+      .quiz-invite_scene ul {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 0.625rem;
+      }
+      .quiz-invite_text {
+        max-width: 34ch;
+        font-family: var(--display-family);
+        font-size: 1.75rem;
+        line-height: 1.2;
+      }
+      .quiz-invite_choice {
+        display: block;
+        min-height: 3.25rem;
+        padding: 0.875rem 1.125rem;
+        border: var(--border-width) solid var(--border);
+        border-radius: var(--radius-main);
+        background-color: var(--background-3);
+        color: var(--text);
+        line-height: 1.5;
+        text-decoration: none;
+        transition:
+          border-color var(--hover-duration) var(--hover-ease),
+          translate var(--hover-duration) var(--hover-ease);
+        @media (hover: hover) {
+          &:hover {
+            border-color: var(--focus-ring);
+            translate: 0.25rem 0;
+          }
+        }
+        &:active {
+          border-color: var(--focus-ring);
+        }
+      }
+
+      .quiz-invite_match {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-5) var(--space-7);
+        img {
+          flex: none;
+          width: 7rem;
+          height: auto;
+          border-radius: var(--radius-small);
+          box-shadow: var(--shadow-card);
+        }
+        @media (width >= 48rem) {
+          flex-direction: row;
+          align-items: center;
+          img {
+            width: 14rem;
+          }
+        }
+      }
+      .quiz-invite_note {
+        line-height: 1.6;
+        color: var(--text-2);
+        a {
+          color: var(--text);
+          text-decoration-color: var(--heading-accent);
+          text-underline-offset: 0.4em;
+        }
+      }
     }
   }
 </style>
+
+<script>
+  import { lastMatch } from "@/scripts/quiz-nights.ts";
+
+  const wrap = document.querySelector<HTMLElement>(".quiz-invite_wrap");
+  const views = [...(wrap?.querySelectorAll<HTMLElement>("[data-quiz]") ?? [])];
+
+  const show = () => {
+    const match = lastMatch();
+    const found = views.some((view) => view.dataset.quiz === match?.hero);
+    for (const view of views)
+      view.hidden = view.dataset.quiz !== (found ? match!.hero : "ask");
+    for (const note of wrap?.querySelectorAll<HTMLElement>(
+      "[data-quiz-match]",
+    ) ?? [])
+      note.hidden = (note.dataset.quizMatch === "close") !== !!match?.close;
+  };
+  show();
+  /* Coming back from the quiz with the Back button doesn't reload the page. */
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) show();
+  });
+</script>

@@ -123,11 +123,6 @@ const art = Object.fromEntries(
         </div>
 
         <section>
-          <Heading tag="h3">What you're made of</Heading>
-          <ol class="quiz-main_bars" data-part="bars" />
-        </section>
-
-        <section>
           <Heading tag="h3">Who fights like you</Heading>
           <a class="quiz-main_hero" data-part="hero">
             <img data-part="emblem" alt="" width="400" height="500" />
@@ -137,6 +132,25 @@ const art = Object.fromEntries(
               <span data-part="hero-text" />
             </span>
           </a>
+          <p class="quiz-main_also" data-part="also" />
+          <ButtonWrapper>
+            <Button element="link" data-part="hero-how">
+              <span data-part="hero-how-text" />
+            </Button>
+            <Button
+              element="link"
+              target="_blank"
+              emphasis="secondary"
+              data-part="hero-print"
+            >
+              <span data-part="hero-print-text" />
+            </Button>
+          </ButtonWrapper>
+        </section>
+
+        <section>
+          <Heading tag="h3">What you're made of</Heading>
+          <ol class="quiz-main_bars" data-part="bars" />
         </section>
 
         <section>
@@ -420,6 +434,11 @@ const art = Object.fromEntries(
         }
       }
 
+      .quiz-main_also a {
+        text-decoration-color: var(--heading-accent);
+        text-underline-offset: 0.3em;
+      }
+
       .quiz-main_shared {
         margin-top: var(--space-3);
         font-size: var(--text-small);
@@ -465,7 +484,7 @@ const art = Object.fromEntries(
 
 <script>
   import { SITE_LOCALE } from "@/consts.ts";
-  import { heroPage } from "@/data/game.ts";
+  import { heroPage, printFile } from "@/data/game.ts";
   import {
     FLOW,
     SCENES,
@@ -485,6 +504,7 @@ const art = Object.fromEntries(
     type Pick,
   } from "@/data/quiz.ts";
   import { reduced } from "@/scripts/motion.ts";
+  import { NIGHTS_KEY, type Night } from "@/scripts/quiz-nights.ts";
 
   interface Run {
     picks: Pick[];
@@ -498,11 +518,6 @@ const art = Object.fromEntries(
     /** Whether this run is on the visitor's own list of nights. */
     kept: boolean;
   }
-  interface Night {
-    outcome: string;
-    lean: string;
-    date: string;
-  }
   interface Counter {
     count?: (event: {
       path: string;
@@ -514,7 +529,6 @@ const art = Object.fromEntries(
   }
 
   const RUN_KEY = "mm-quiz:run";
-  const NIGHTS_KEY = "mm-quiz:nights";
   const COUNTER = "https://temper-titans.goatcounter.com/count";
   const PREFIX = "mm-quiz/";
   /** GoatCounter turns away more than four events a second. */
@@ -706,7 +720,7 @@ const art = Object.fromEntries(
     };
 
     const showResult = () => {
-      const { outcome, lean, ranked, hero, close } = resultOf(run.picks);
+      const { outcome, lean, ranked, hero, also, close } = resultOf(run.picks);
       scene.hidden = true;
       part("result").hidden = false;
 
@@ -741,6 +755,18 @@ const art = Object.fromEntries(
         : "Nobody on the roster fights like you yet. The closest is";
       part("hero-name").textContent = hero.name;
       part("hero-text").textContent = hero.text;
+      const first = hero.name.split(" ")[0];
+      part("hero-how-text").textContent = `How ${first} works`;
+      part<HTMLAnchorElement>("hero-how").href = heroPage(hero.id);
+      part("hero-print-text").textContent = `Print ${first}'s deck`;
+      part<HTMLAnchorElement>("hero-print").href = printFile(hero.id);
+      part("also").hidden = !also;
+      if (also) {
+        const link = document.createElement("a");
+        link.href = heroPage(also.id);
+        link.textContent = also.name;
+        part("also").replaceChildren(link, " is close, too.");
+      }
       part("night").textContent = storyOf(run.picks);
       part("shared").textContent = "";
 
@@ -754,6 +780,8 @@ const art = Object.fromEntries(
               outcome: outcome.id,
               lean: lean.id,
               date: new Date().toISOString(),
+              hero: hero.id,
+              close,
             },
             ...nights(),
           ].slice(0, 10),
@@ -767,6 +795,7 @@ const art = Object.fromEntries(
         outcome.who,
         outcome.flaw,
         `With a little of ${lean.name}.`,
+        `${part("hero-note").textContent}: ${hero.name}.`,
       );
     };
 
@@ -893,8 +922,15 @@ const art = Object.fromEntries(
       send();
     });
 
+    /* The first choice can be made on the landing page, which links here with
+       it in the address. It's cleared so a refresh doesn't start again. */
+    const opening = location.hash.slice(1);
     const kept = read(session, RUN_KEY) as Partial<Run> | null;
-    if (kept && Array.isArray(kept.picks) && isRoute(kept.picks)) {
+    if (choiceOf({ scene: FLOW.start, choice: opening })) {
+      history.replaceState(null, "", location.pathname);
+      run.pending = opening;
+      begin().scrollIntoView({ block: "start", behavior: "instant" });
+    } else if (kept && Array.isArray(kept.picks) && isRoute(kept.picks)) {
       run = { ...fresh(), ...kept };
       const id = nextScene(run.picks) ?? FLOW.last;
       if (run.pending && !choiceOf({ scene: id, choice: run.pending }))

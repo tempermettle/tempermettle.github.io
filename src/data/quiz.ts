@@ -65,6 +65,8 @@ export interface Result {
   /** All 24, highest first. */
   ranked: Ranked[];
   hero: Hero;
+  /** The next closest hero, when they're a match as well. */
+  also: Hero | null;
   /** False when nobody on the roster is close. `hero` is still the closest. */
   close: boolean;
 }
@@ -223,23 +225,22 @@ export const heroesFor = (outcome: Outcome) =>
 
 export function resultOf(picks: readonly Pick[]): Result {
   const ranked = rank(picks);
-  let hero: Hero = HEROES[0];
-  let best = -1;
-  for (const candidate of HEROES) {
-    const total = ranked
-      .filter(({ outcome }) => covers(candidate, outcome))
-      .reduce((sum, { share }) => sum + share, 0);
-    if (total > best + 1e-12) {
-      best = total;
-      hero = candidate;
-    }
-  }
+  /* Heroes who tie stay in roster order. */
+  const [first, second] = HEROES.map((hero) => ({
+    hero,
+    total: ranked
+      .filter(({ outcome }) => covers(hero, outcome))
+      .reduce((sum, { share }) => sum + share, 0),
+  })).sort((a, b) =>
+    Math.abs(a.total - b.total) < 1e-12 ? 0 : b.total - a.total,
+  );
   return {
     outcome: ranked[0].outcome,
     lean: ranked[1].outcome,
     ranked,
-    hero,
-    close: best >= HERO_FLOOR,
+    hero: first.hero,
+    also: second.total >= HERO_FLOOR ? second.hero : null,
+    close: first.total >= HERO_FLOOR,
   };
 }
 
