@@ -1,7 +1,8 @@
 ---
 /**
- * The ground is ruled with the game's Memory mark, a small gold diamond. Near
- * a pointer the diamonds grow, turn over and take an element's colour.
+ * The ground is ruled with the game's Memory mark, a small gold diamond. Close
+ * to a pointer the diamonds turn over and take a little of an element's colour,
+ * and more of them come up in the gaps.
  */
 interface Props {
   /** Set to `false` to skip rendering this component and its children. */
@@ -37,8 +38,8 @@ const { render = true } = Astro.props;
   const ctx = canvas?.getContext("2d");
 
   if (canvas && ctx) {
-    const GRID = 44; // spacing between marks
-    const REACH = 170; // how far the pointer's influence carries
+    const STEP = 22; // spacing near the pointer; at rest only every other mark shows
+    const REACH = 95; // how far the pointer's influence carries
     const TURN = reduced() ? 0 : Math.PI; // how far a mark turns at full reach
     // One element per mark, scattered but fixed: fire, earth, air, water, void, plasma.
     const ELEMENTS = ["#c8402f", "#4d8a3a", "#2f6db5", "#7d8792", "#1f1f1f", "#7a4bb3"];
@@ -110,21 +111,23 @@ const { render = true } = Astro.props;
       dirty = strength > 0;
 
       ctx.clearRect(0, 0, width, height);
-      for (let row = 0; row * GRID < height; row++) {
-        for (let col = 0; col * GRID < width; col++) {
-          const markX = (col + 0.5) * GRID;
-          const markY = (row + 0.5) * GRID;
+      for (let row = 1; row * STEP < height + STEP; row++) {
+        for (let col = 1; col * STEP < width + STEP; col++) {
+          const markX = col * STEP;
+          const markY = row * STEP;
           const distance = Math.hypot(markX - x, markY - y);
           const force =
             distance < REACH && strength > 0
               ? smoothstep(1 - distance / REACH) * strength
               : 0;
-          const side = 2.4 + 7 * force;
+          const resting = row % 2 === 1 && col % 2 === 1;
+          if (!resting && force === 0) continue;
+          const side = (resting ? 2.4 : 0) + (resting ? 2.6 : 4.4) * force;
 
           ctx.save();
           ctx.translate(markX, markY);
           ctx.rotate(Math.PI / 4 + TURN * force);
-          ctx.globalAlpha = 0.26 + 0.6 * force;
+          ctx.globalAlpha = 0.26 + 0.22 * force;
           ctx.fillStyle =
             force > 0.04 ? ELEMENTS[(col * 5 + row * 7) % 6] : "#8a7a55";
           ctx.fillRect(-side / 2, -side / 2, side, side);
