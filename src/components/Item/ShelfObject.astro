@@ -273,6 +273,78 @@ const top = (index: number) =>
           <path d="M264 100h6v240h-6z" fill="#000" opacity=".22" />
         </Fragment>
       )}
+      {object === "grudge" && (
+        <Fragment>
+          <g class="shelf-object_lift">
+            <rect
+              x="48"
+              y="88"
+              width="204"
+              height="252"
+              rx="6"
+              fill="#8a5a36"
+            />
+            <rect
+              x="49"
+              y="89"
+              width="202"
+              height="250"
+              rx="5"
+              fill="none"
+              stroke="#5f3b20"
+              stroke-width="2"
+            />
+            <rect
+              x="62"
+              y="102"
+              width="176"
+              height="224"
+              rx="2"
+              fill="#23262b"
+            />
+            <text x="150" y="164" class="shelf-object_chalk">
+              Grudge
+            </text>
+            <path
+              d="M92 178q58-6 118 2"
+              fill="none"
+              stroke="#f1ebdc"
+              stroke-width="2.6"
+              stroke-linecap="round"
+            />
+            <circle
+              cx="150"
+              cy="250"
+              r="50"
+              fill="none"
+              stroke="#f1ebdc"
+              stroke-width="3"
+            />
+            <path
+              d="M150 300l43.3-75h-86.6z"
+              fill="none"
+              stroke="#ff8f6b"
+              stroke-width="2.6"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M126.3 197l-5.7-12.8M150 192v-14M173.7 197l5.7-12.8"
+              stroke="#f1ebdc"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+          </g>
+          <rect
+            x="232"
+            y="327"
+            width="56"
+            height="13"
+            rx="5"
+            fill="#e9e2d2"
+            transform="rotate(-4 260 340)"
+          />
+        </Fragment>
+      )}
     </svg>
   )
 }
@@ -299,6 +371,12 @@ const top = (index: number) =>
         font-family: var(--font-hand);
         font-size: 33px;
         fill: #2b2420;
+        text-anchor: middle;
+      }
+      .shelf-object_chalk {
+        font-family: var(--font-hand);
+        font-size: 60px;
+        fill: #f1ebdc;
         text-anchor: middle;
       }
       .shelf-object_sheet {

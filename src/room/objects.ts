@@ -609,6 +609,127 @@ function sleeve(m: Materials, fonts: Fonts): Thing {
   };
 }
 
+/** A framed slate with the game's name chalked on it, and the chalk beside it. */
+function slate(m: Materials): Thing {
+  const group = new T.Group();
+  const W = 204;
+  const H = 252;
+  const RIM = 14;
+  const lean = new T.Group();
+  const outer = { x: -W / 2, y: 0, w: W, h: H };
+  const inner = { x: -W / 2 + RIM, y: RIM, w: W - RIM * 2, h: H - RIM * 2 };
+  const rim = rounded(new T.Shape(), outer, 6);
+  rim.holes.push(rounded(new T.Path(), inner, 2));
+  add(lean, slab(rim, 13, 2.5), m.wood, [0, 0, 6]);
+  add(lean, new T.BoxGeometry(W - 6, H - 6, 3), m.dark, [0, H / 2, -5.5]);
+
+  const CHALK = "#f1ebdc";
+  const drawn = picture(
+    paint(
+      inner.w,
+      inner.h,
+      (c) => {
+        c.fillStyle = "#23262b";
+        c.fillRect(0, 0, inner.w, inner.h);
+        // Wiped with a sleeve more than once.
+        for (let i = 0; i < 26; i++) {
+          const x = Math.random() * inner.w;
+          const y = Math.random() * inner.h;
+          const smear = c.createRadialGradient(x, y, 2, x, y, 30 + (i % 5) * 9);
+          smear.addColorStop(0, "rgb(241 235 220 / 5%)");
+          smear.addColorStop(1, "rgb(241 235 220 / 0%)");
+          c.fillStyle = smear;
+          c.fillRect(0, 0, inner.w, inner.h);
+        }
+        c.fillStyle = c.strokeStyle = CHALK;
+        c.lineCap = c.lineJoin = "round";
+        c.textAlign = "center";
+        c.font = "400 60px Hand";
+        c.fillText("Grudge", inner.w / 2, 62);
+        c.lineWidth = 2.6;
+        c.beginPath();
+        c.moveTo(30, 76);
+        c.quadraticCurveTo(inner.w / 2, 70, inner.w - 28, 78);
+        c.stroke();
+        // A summoning circle, drawn twice because the first one wobbled.
+        const cx = inner.w / 2;
+        const cy = 148;
+        c.lineWidth = 3;
+        c.beginPath();
+        c.arc(cx, cy, 50, 0.2, PI * 2 + 0.05);
+        c.stroke();
+        c.globalAlpha = 0.55;
+        c.lineWidth = 1.6;
+        c.beginPath();
+        c.ellipse(cx + 1.5, cy - 1, 52.5, 51, 0.3, 0, PI * 2);
+        c.stroke();
+        c.globalAlpha = 1;
+        c.strokeStyle = "#ff8f6b";
+        c.lineWidth = 2.6;
+        c.beginPath();
+        for (let k = 0; k < 3; k++) {
+          const a = PI / 2 + (k * PI * 2) / 3;
+          c[k ? "lineTo" : "moveTo"](cx + cos(a) * 50, cy + sin(a) * 50);
+        }
+        c.closePath();
+        c.stroke();
+        c.strokeStyle = CHALK;
+        for (const turn of [-0.42, 0, 0.42]) {
+          const a = -PI / 2 + turn;
+          c.beginPath();
+          c.moveTo(cx + cos(a) * 58, cy + sin(a) * 58);
+          c.lineTo(cx + cos(a) * 72, cy + sin(a) * 72);
+          c.stroke();
+        }
+      },
+      4,
+    ),
+  );
+  add(
+    lean,
+    new T.PlaneGeometry(inner.w, inner.h),
+    print(drawn, 0.95),
+    [0, H / 2, -3.6],
+    false,
+  );
+  lean.rotation.x = -0.14;
+  group.add(lean);
+
+  const stick = new T.Group();
+  const white = new T.MeshStandardMaterial({ color: "#e9e2d2", roughness: 1 });
+  add(
+    stick,
+    new T.CylinderGeometry(6.5, 6, 58, 14).rotateZ(PI / 2),
+    white,
+    [0, 6.5, 0],
+  );
+  stick.position.set(74, 0, 26);
+  stick.rotation.y = 0.5;
+  group.add(stick);
+  group.rotation.y = 0.07;
+
+  return {
+    group,
+    depth: -150,
+    size: { w: W, top: H, turn: 0 },
+    // On its page the slate stands square, and the chalk stays on the shelf.
+    pose(a) {
+      this.lift(1 - a);
+      lean.rotation.x *= 1 - a;
+      lean.position.z *= 1 - a;
+      stick.position.y = -420 * a;
+      stick.visible = a < 0.995;
+    },
+    lift(a) {
+      lean.rotation.x = -0.14 + a * 0.1;
+      lean.position.z = a * 24;
+      // The chalk rolls a little when the slate moves.
+      stick.position.x = 74 + a * 16;
+      stick.rotation.y = 0.5 - a * 0.35;
+    },
+  };
+}
+
 export const makeThings = (
   m: Materials,
   fonts: Fonts,
@@ -619,4 +740,5 @@ export const makeThings = (
   tape: cassette(m, title),
   quiz: clipboard(m, fonts),
   lanes: sleeve(m, fonts),
+  grudge: slate(m),
 });

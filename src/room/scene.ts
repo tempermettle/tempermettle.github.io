@@ -646,6 +646,7 @@ export async function createRoom(
         tape: [330, 90],
         quiz: [270, 50],
         lanes: [300, 50],
+        grudge: [250, 110],
       }[spot.id];
       const k = spot.w / 268;
       add(

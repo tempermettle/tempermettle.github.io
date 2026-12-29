@@ -1,0 +1,70 @@
+---
+import StageProp from "@/components/Item/StageProp.astro";
+
+/**
+ * The slate from the shelf, and under it the game, whole. The game sits in a
+ * frame so the mixtape can play on around it. It is a table, not a page, so
+ * the frame stays one screen tall and the game scrolls inside it.
+ */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+---
+
+{
+  render && (
+    <section class="grudge-stage_wrap">
+      <StageProp object="grudge" />
+      <iframe src="/grudge/table/index.html" title="Grudge, the card game" />
+    </section>
+  )
+}
+
+<script>
+  import { onPage } from "@/scripts/page.ts";
+
+  onPage((leaving) => {
+    const wrap = document.querySelector<HTMLElement>(".grudge-stage_wrap");
+    const frame = wrap?.querySelector("iframe");
+    if (!wrap || !frame) return;
+    // An invite link carries its code after the #. Hand it on to the game.
+    if (location.hash.startsWith("#join-"))
+      frame.src = `/grudge/table/index.html${location.hash}`;
+    const show = () => wrap.classList.add("is-in");
+    if (frame.contentDocument?.readyState === "complete") show();
+    frame.addEventListener("load", show, { signal: leaving });
+  });
+</script>
+
+<style is:global>
+  @layer components {
+    .grudge-stage_wrap {
+      position: relative;
+      /* The slate stands above the game, as tall as StageProp makes it. */
+      padding: calc(
+          var(--nav-height) + 2.5rem + min(15rem, 48vw, 30svh) * 1.235
+        )
+        var(--site-margin) 6rem;
+      iframe {
+        display: block;
+        width: 100%;
+        height: max(100svh - 2rem, 47.5rem);
+        border: 0;
+        border-radius: 0.75rem;
+        background: #23262b;
+        box-shadow: 0 1.25rem 2.5rem rgb(30 24 8 / 30%);
+        color-scheme: dark;
+        @media (scripting: enabled) {
+          opacity: 0;
+          transition: opacity 500ms;
+        }
+      }
+      &.is-in iframe {
+        opacity: 1;
+      }
+    }
+  }
+</style>

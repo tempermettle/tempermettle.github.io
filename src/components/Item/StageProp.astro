@@ -91,6 +91,16 @@ const shot = shots[`/src/assets/shelf/stage-${object}.png`]?.default;
           width: 108.33%;
         }
       }
+      &.is-grudge {
+        --_w: min(15rem, 48vw, 30svh);
+        top: calc(var(--nav-height) + 1.5rem);
+        aspect-ratio: 204 / 252;
+        img {
+          left: -3.54%;
+          top: -3.37%;
+          width: 107.08%;
+        }
+      }
       &.is-marker {
         visibility: hidden;
         &.is-shown {

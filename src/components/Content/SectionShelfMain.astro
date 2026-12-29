@@ -112,6 +112,7 @@ const cards = await Promise.all(
       <StageProp object="game" marker />
       <StageProp object="quiz" marker />
       <StageProp object="lanes" marker />
+      <StageProp object="grudge" marker />
     </section>
   )
 }
@@ -334,7 +335,7 @@ const cards = await Promise.all(
         margin-top: 1.5rem;
         transform-style: preserve-3d;
         @media (width >= 43.75rem) {
-          grid-template-columns: repeat(4, minmax(0, 1fr));
+          grid-template-columns: repeat(5, minmax(0, 1fr));
           margin-top: auto;
         }
         @media (width >= 85rem) {
