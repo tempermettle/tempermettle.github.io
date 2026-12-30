@@ -7,8 +7,8 @@ import type { HEROES } from "@/data/game.ts";
 import type { Kit } from "@/data/kits.ts";
 
 /**
- * The words that make the kit: the hero's own rules first, then every keyword
- * in their deck, each beside a card that uses it.
+ * The words that make the kit: the hero's own rules first, then the keywords
+ * that matter most in their deck, each beside a card that uses it.
  */
 interface Props {
   /** Set to `false` to skip rendering this component and its children. */
@@ -37,9 +37,14 @@ const others = (word: string, show: string) =>
               <h3 class="kit-words_name">{entry.name}</h3>
               <p class="kit-words_say">{entry.text}</p>
               <div class="kit-words_print">
-                {entry.rule.map((start) => (
-                  <p set:html={heroRule(hero.id, start)} />
-                ))}
+                {entry.rule.map((name) => {
+                  const rule = heroRule(hero.id, name);
+                  return (
+                    <p>
+                      <b>{rule.name}.</b> {rule.text}
+                    </p>
+                  );
+                })}
               </div>
             </article>
           ))}
@@ -50,8 +55,8 @@ const others = (word: string, show: string) =>
         <div class="kit-words_intro" data-reveal="single">
           <Heading tag="h2">Words on the cards</Heading>
           <Paragraph maxWidth={48}>
-            Every keyword in {first}'s first deck: what it means, and why this
-            hero wants it.
+            The keywords that do the most for {first}: what each one means, and
+            why this hero wants it.
           </Paragraph>
         </div>
         <div class="kit-words_grid">
@@ -64,7 +69,9 @@ const others = (word: string, show: string) =>
                 </div>
                 <div class="kit-words_text">
                   <h3 class="kit-words_name">{entry.word}</h3>
-                  <p class="kit-words_meaning">{meaning(entry.word)}</p>
+                  <p class="kit-words_meaning">
+                    {meaning(entry.word, entry.show)}
+                  </p>
                   <p class="kit-words_say">{entry.text}</p>
                   {rest.length > 0 && (
                     <p class="kit-words_also">

@@ -8,7 +8,8 @@ import Button from "@/components/Button.astro";
 import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
 import ContentFormatsMain from "@/components/Content/ContentFormatsMain.astro";
 import ContentFormatsHeroes from "@/components/Content/ContentFormatsHeroes.astro";
-import { GAME_URL, PRINT_URL } from "@/data/game.ts";
+import { PRINT_VERSION } from "@/data/classic.ts";
+import { CLASSIC_URL, GAME_URL, PRINT_URL } from "@/data/game.ts";
 ---
 
 <Layout
@@ -25,6 +26,11 @@ import { GAME_URL, PRINT_URL } from "@/data/game.ts";
         The heroes stay the same, and so do the rules. What changes is how many
         cards you bring and how much punishment you can take. Not sure? Play
         Memento.
+      </Paragraph>
+      <Paragraph maxWidth={50}>
+        This page is for the printed edition, {PRINT_VERSION}. The{" "}
+        <a href={GAME_URL} target="_blank" rel="noopener">current game</a>{" "}
+        plays one format, Instinct, and everyone in it starts with 24 Mettle.
       </Paragraph>
     </ContentWrapper>
   </Section>
@@ -53,13 +59,13 @@ import { GAME_URL, PRINT_URL } from "@/data/game.ts";
         </Button>
         <Button
           element="link"
-          href={GAME_URL}
+          href={CLASSIC_URL}
           target="_blank"
           rel="noopener"
           emphasis="secondary"
           class="lg"
         >
-          Try them in a browser
+          Play this edition in a browser
         </Button>
       </ButtonWrapper>
     </ContentWrapper>

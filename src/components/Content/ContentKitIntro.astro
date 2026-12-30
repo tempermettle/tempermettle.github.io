@@ -5,6 +5,7 @@ import Paragraph from "@/components/Typography/Paragraph.astro";
 import Button from "@/components/Button.astro";
 import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
 import { heroData } from "@/data/cards.ts";
+import { PRINT_VERSION } from "@/data/classic.ts";
 import { QUIZ_URL } from "@/data/quiz.ts";
 import { ELEMENTS, GAME_URL, printFile, type HEROES } from "@/data/game.ts";
 
@@ -21,7 +22,6 @@ const files = import.meta.glob<{ default: ImageMetadata }>(
   "/src/assets/game/{heroes,elements}/*.svg",
   { eager: true },
 );
-const first = hero.name.split(" ")[0];
 const stats = [
   { label: "Style", value: hero.style },
   { label: "Difficulty", value: `${hero.stars} of 3` },
@@ -73,21 +73,21 @@ const stats = [
         <ButtonWrapper>
           <Button
             element="link"
-            href={printFile(hero.id)}
-            target="_blank"
-            class="lg"
-          >
-            Print {first}'s deck
-          </Button>
-          <Button
-            element="link"
             href={GAME_URL}
             target="_blank"
             rel="noopener"
+            class="lg"
+          >
+            Play in a browser
+          </Button>
+          <Button
+            element="link"
+            href={printFile(hero.id)}
+            target="_blank"
             emphasis="secondary"
             class="lg"
           >
-            Try it in a browser
+            Print the {PRINT_VERSION} deck
           </Button>
         </ButtonWrapper>
         <p class="kit-intro_quiz">

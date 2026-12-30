@@ -1,9 +1,9 @@
 /**
  * Why each arena belongs to the hero who brings it, for /arenas/. Names and
- * rules come from cards.json. Every reason here points at a card or a power
+ * rules come from classic.json. Every reason here points at a card or a power
  * that hero really has (rules v24.13).
  */
-import { heroData } from "@/data/cards.ts";
+import { classicHero } from "@/data/classic.ts";
 import { HEROES } from "@/data/game.ts";
 
 export const ARENAS_URL = "/arenas/";
@@ -70,7 +70,7 @@ const NOTES: Record<string, { why: string; also: string }> = {
 };
 
 export const ARENAS = HEROES.flatMap((hero) =>
-  heroData(hero.id).arenas.map((arena) => {
+  classicHero(hero.id).arenas.map((arena) => {
     const note = NOTES[arena.id];
     if (!note) throw new Error(`No reason written for ${arena.name}`);
     return { ...arena, ...note, hero };

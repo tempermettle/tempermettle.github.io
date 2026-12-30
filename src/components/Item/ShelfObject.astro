@@ -17,7 +17,7 @@ interface Props {
 const { render = true, object } = Astro.props;
 
 const faces = import.meta.glob<{ default: ImageMetadata }>(
-  "/src/assets/game/cards/{gale-strike,crimson-cleave,magnetar-drop}.png",
+  "/src/assets/game/cards/{gale-strike,crimson-cleave,magnetar-drop}.webp",
   { eager: true },
 );
 const cards =
@@ -31,7 +31,7 @@ const cards =
           ...spot,
           src: (
             await getImage({
-              src: faces[`/src/assets/game/cards/${spot.name}.png`].default,
+              src: faces[`/src/assets/game/cards/${spot.name}.webp`].default,
               width: 320,
               format: "webp",
             })

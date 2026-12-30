@@ -1,6 +1,6 @@
 ---
 import Heading from "@/components/Typography/Heading.astro";
-import { heroData } from "@/data/cards.ts";
+import { classicHero, PRINT_VERSION } from "@/data/classic.ts";
 import { CHANGES, COMPARE, FORMATS } from "@/data/formats.ts";
 import { HEROES } from "@/data/game.ts";
 
@@ -20,9 +20,11 @@ const rows = [
   ...COMPARE.slice(0, 2),
   {
     label: "Starting Mettle",
-    memento: span(HEROES.map((hero) => heroData(hero.id).mettle)),
-    instinct: span(HEROES.map((hero) => heroData(hero.id).instinct.mettle)),
-    nostalgia: span(HEROES.map((hero) => heroData(hero.id).nostalgia.mettle)),
+    memento: span(HEROES.map((hero) => classicHero(hero.id).mettle)),
+    instinct: span(HEROES.map((hero) => classicHero(hero.id).instinct.mettle)),
+    nostalgia: span(
+      HEROES.map((hero) => classicHero(hero.id).nostalgia.mettle),
+    ),
   },
   ...COMPARE.slice(2),
 ];
@@ -81,7 +83,8 @@ const rows = [
           Everything else stays put. You pay the same way, a Chain Link is 3
           Memory, a super is 3 Memory, and every card says what it always said.
           Learn one format and you know all three. Just make sure you've both
-          brought the same one.
+          brought the same one, and that it's {PRINT_VERSION}. The browser game
+          is a newer edition, with its own numbers.
         </p>
       </section>
 

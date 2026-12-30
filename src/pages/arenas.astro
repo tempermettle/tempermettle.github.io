@@ -8,6 +8,7 @@ import Button from "@/components/Button.astro";
 import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
 import ContentArenasMain from "@/components/Content/ContentArenasMain.astro";
 import { FORMATS_URL } from "@/data/formats.ts";
+import { PRINT_VERSION } from "@/data/classic.ts";
 import { PRINT_URL } from "@/data/game.ts";
 ---
 
@@ -26,6 +27,10 @@ import { PRINT_URL } from "@/data/game.ts";
         and the top one changes a rule for both of you. When somebody defends
         until their hand is empty, it goes to the bottom and you're somewhere
         new.
+      </Paragraph>
+      <Paragraph maxWidth={54}>
+        Arenas belong to the printed edition, {PRINT_VERSION}. The browser game
+        doesn't use them right now.
       </Paragraph>
     </ContentWrapper>
   </Section>

@@ -1,11 +1,11 @@
 ---
-import type { ImageMetadata } from "astro";
 import Heading from "@/components/Typography/Heading.astro";
 import Paragraph from "@/components/Typography/Paragraph.astro";
 import Button from "@/components/Button.astro";
 import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
 import Img from "@/components/Media/Img.astro";
 import StageProp from "@/components/Item/StageProp.astro";
+import { cardFace } from "@/data/cards.ts";
 import { GAME_URL, HAND, PRINT_URL } from "@/data/game.ts";
 
 /**
@@ -23,10 +23,6 @@ interface Props {
 
 const { render = true } = Astro.props;
 
-const faces = import.meta.glob<{ default: ImageMetadata }>(
-  "/src/assets/game/cards/*.png",
-  { eager: true },
-);
 const middle = (HAND.length - 1) / 2;
 ---
 
@@ -39,22 +35,26 @@ const middle = (HAND.length - 1) / 2;
         </Heading>
         <div class="hero-game_row">
           <Paragraph variant="large" maxWidth={40} class="hero-game_lead">
-            A card game that plays like a fighting game, made for two people and
-            a table. By Josh Yu. Go on, pick a card up.
+            A card game that plays like a fighting game, made for two people. By
+            Josh Yu. Go on, pick a card up.
           </Paragraph>
           <ButtonWrapper>
-            <Button element="link" href={PRINT_URL} class="lg">
-              Print and play
-            </Button>
             <Button
               element="link"
               href={GAME_URL}
               target="_blank"
               rel="noopener"
+              class="lg"
+            >
+              Play in a browser
+            </Button>
+            <Button
+              element="link"
+              href={PRINT_URL}
               emphasis="secondary"
               class="lg"
             >
-              Try it in a browser
+              Print and play
             </Button>
           </ButtonWrapper>
         </div>
@@ -68,7 +68,7 @@ const middle = (HAND.length - 1) / 2;
           >
             <button type="button" class="hero-game_pick" aria-pressed="false">
               <Img
-                src={faces[`/src/assets/game/cards/${item.card}.png`].default}
+                src={cardFace(item.card)}
                 alt={item.alt}
                 variant="constrained"
                 sizes="(width >= 48rem) 15rem, 30vw"

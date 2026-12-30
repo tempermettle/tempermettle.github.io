@@ -1,93 +1,84 @@
 /**
- * Copies the rules and cards the hero pages need out of the game's own data.
+ * Copies the cards and hero rules the site needs out of the current game.
  *
  *   node scripts/sync-cards.mjs ../../muscle-memories-web
  *
- * The argument is a checkout of the Muscle Memories web app. Only the cards in
- * the seven Memento decks are kept, plus what each hero changes in the longer
- * formats and the arenas they bring. Writes src/data/cards.json and
- * copies the cards' and arenas' pictures. Run it again whenever the cards change, then read
- * src/data/kits.ts and src/data/arenas.ts against the result.
+ * The argument is a checkout of the Muscle Memories web app. Writes
+ * src/data/cards.json. Run it again whenever the cards change, then
+ * scripts/render-cards.mjs for the pictures, and read src/data/kits.ts,
+ * src/data/practice.ts and src/data/game.ts against the result.
  */
-import { cpSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-const game = resolve(process.argv[2] ?? "../../muscle-memories-web");
+const game = resolve(process.argv[2] ?? "../../muscle-memories-web", "game");
 const out = join(
   dirname(fileURLToPath(import.meta.url)),
   "../src/data/cards.json",
 );
-const data = JSON.parse(readFileSync(join(game, "src/cards/mm.json"), "utf8"));
-const letters = Object.fromEntries(
-  Object.entries(data.elements).map(([name, el]) => [
-    el.letter,
-    name.toLowerCase(),
-  ]),
-);
+const load = (file) => import(pathToFileURL(join(game, file)).href);
+const { CARDS, HEROES, ELEMENTS, KINDS, METTLE, WALL } = await load("cards.js");
+const { POWERS } = await load("engine.js");
+const { explain } = await load("rules.js");
+const ui = readFileSync(join(game, "ui.js"), "utf8");
+const version = /VERSION = '([^']+)'/.exec(
+  readFileSync(join(game, "match.js"), "utf8"),
+)[1];
+
+const slug = (name) =>
+  name
+    .toLowerCase()
+    .replace(/’/g, "")
+    .replace(/[^a-z0-9]+/g, "-");
+const straight = (text) => text.replace(/’/g, "'");
+const element = (letter) => ELEMENTS[letter].toLowerCase();
+
+/** The rule each hero lives by. The game keeps these in its hero sheet. */
+const sheet = ui.slice(ui.indexOf("function heroSheet"));
+const passive = (id) => {
+  const found =
+    new RegExp(`h === '${id}' \\? '<p>(.*?)</p>'`).exec(sheet) ??
+    /: '<p>(<b>Tether.*?)<\/p>'/.exec(sheet);
+  return straight(found[1].replace(/<[^>]+>/g, ""));
+};
 
 const heroes = {};
-const used = new Set();
-for (const hero of data.heroes) {
-  const { mettle, grasp, wall, rules, deck } = hero.memento;
-  const ids = deck.map(([id]) => id);
-  for (const id of ids) used.add(id);
-  const full = hero.nostalgia;
-  const names = (list) =>
-    list.map((id) => data.cards.find((card) => card.id === id).name);
-  heroes[hero.id] = {
-    mettle,
-    grasp,
-    wall,
-    rules: [...rules, ...hero.special],
-    deck: ids,
-    arenas: hero.arenas,
-    instinct: {
-      mettle: hero.instinct.mettle,
-      grasp: hero.instinct.grasp,
-      wall: hero.instinct.wall,
-    },
-    nostalgia: {
-      mettle: full.mettle,
-      grasp: full.grasp,
-      wall: full.wall,
-      size: full.deck.reduce((total, [, copies]) => total + copies, 0),
-      // Rules worded differently from Memento's, and cards Memento leaves out.
-      rules: full.rules.filter((rule) => !rules.includes(rule)),
-      extra: names(
-        full.deck.map(([id]) => id).filter((id) => !ids.includes(id)),
-      ),
-    },
+for (const [id, hero] of Object.entries(HEROES)) {
+  heroes[slug(hero.n)] = {
+    mettle: METTLE,
+    grasp: hero.grasp,
+    wall: WALL,
+    passive: passive(id),
+    powers: POWERS[id].map((power) => ({
+      name: power.n,
+      super: Boolean(power.sup),
+      text: straight(power.t),
+    })),
+    deck: hero.deck.map(slug),
   };
 }
 
 const cards = {};
-for (const card of data.cards) {
-  if (!used.has(card.id)) continue;
-  cards[card.id] = {
-    name: card.name,
-    type: card.typeLine,
-    icons: card.icons.map((icon) => icon.toLowerCase()),
-    element: card.element.toLowerCase(),
-    startup: card.startupPips.map((pip) => letters[pip]),
-    recovery: card.recovery,
-    atk: card.atk ?? null,
-    def: card.def ?? null,
-    fuse: card.fuse ?? null,
-    text: card.text,
-    memory: card.memoryAbility,
+for (const [name, card] of Object.entries(CARDS)) {
+  // A Generic card's cost is a number that any card can pay.
+  const startup = Array.from({ length: card.s }, (_, i) =>
+    card.c === "G" ? "any" : element(card.e[i % card.e.length]),
+  );
+  cards[slug(name)] = {
+    name: straight(name),
+    type: KINDS[card.k],
+    element: element(card.e[0]),
+    startup,
+    recovery: card.r === "X" ? 0 : card.r,
+    atk: card.a ?? null,
+    block: card.b,
+    text: straight(card.t.replace(/ ?[¶•] ?/g, " ").trim()),
+    words: explain(name).map(([word, meaning]) => [word, straight(meaning)]),
   };
 }
 
-writeFileSync(
-  out,
-  `${JSON.stringify({ version: data.rulesVersion, keywords: data.keywords, heroes, cards }, null, 2)}\n`,
-);
-const art = join(game, "src/cards/art");
-const pictures = join(dirname(out), "../assets/game");
-cpSync(join(art, "arenas"), join(pictures, "arenas"), { recursive: true });
-for (const id of Object.keys(cards))
-  cpSync(join(art, `${id}.svg`), join(pictures, `art/${id}.svg`));
+writeFileSync(out, `${JSON.stringify({ version, heroes, cards }, null, 2)}\n`);
 console.log(
-  `${Object.keys(heroes).length} heroes, ${Object.keys(cards).length} cards, rules ${data.rulesVersion}`,
+  `${Object.keys(heroes).length} heroes, ${Object.keys(cards).length} cards, rules ${version}`,
 );

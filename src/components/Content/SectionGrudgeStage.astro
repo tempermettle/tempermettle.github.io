@@ -33,11 +33,27 @@ const PLAY_URL = "/Grudge/";
           whoever answers and settle it in the street.
         </Paragraph>
         <Paragraph maxWidth={46}>
-          It's a card game for two. Play a practice rival, or send somebody an
-          invite.
+          It's a card game for two. Each night you send your familiars out to
+          fight over a motive: Revenge, Love, Money, Jealousy or Fear. Win a
+          fight you started and the track moves your way. Three spots and the
+          game's yours, or you can run them out of lives instead.
+        </Paragraph>
+        <Paragraph maxWidth={46}>
+          Start with the story and it'll teach you in three short games. After
+          that there are ten heroes, each with a deck ready to play. Build your
+          own if you'd rather, then take on a practice rival or send somebody an
+          invite. It's new, so the numbers may still move.
         </Paragraph>
         <ButtonWrapper>
-          <Button element="link" href={PLAY_URL} data-astro-reload>
+          <Button element="link" href={`${PLAY_URL}#story`} data-astro-reload>
+            Start the story
+          </Button>
+          <Button
+            element="link"
+            href={PLAY_URL}
+            emphasis="secondary"
+            data-astro-reload
+          >
             Play Grudge
           </Button>
           <Button

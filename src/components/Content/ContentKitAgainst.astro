@@ -5,7 +5,8 @@ import Paragraph from "@/components/Typography/Paragraph.astro";
 import Button from "@/components/Button.astro";
 import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
 import { ARENAS, arenaPage } from "@/data/arenas.ts";
-import { HEROES, heroPage, PRINT_URL } from "@/data/game.ts";
+import { PRINT_VERSION } from "@/data/classic.ts";
+import { GAME_URL, HEROES, heroPage, PRINT_URL } from "@/data/game.ts";
 import type { Kit } from "@/data/kits.ts";
 
 /** The view from the other chair, and a way to every other fighter. */
@@ -19,7 +20,6 @@ interface Props {
 const { render = true, hero, kit } = Astro.props;
 const first = hero.name.split(" ")[0];
 const [one, two] = ARENAS.filter((arena) => arena.hero.id === hero.id);
-const rival = HEROES.find((other) => other.name === hero.rival)!;
 const emblems = import.meta.glob<{ default: ImageMetadata }>(
   "/src/assets/game/heroes/*.svg",
   { eager: true },
@@ -34,17 +34,23 @@ const emblems = import.meta.glob<{ default: ImageMetadata }>(
         <div class="kit-against_body">
           <Paragraph maxWidth={58}>{kit.against}</Paragraph>
           <Paragraph maxWidth={58}>
-            For a first game, {rival.name} is the closest match. Once you're
-            both comfortable, add the arenas. {first} brings{" "}
+            Playing the printed {PRINT_VERSION} decks instead? {first}'s cards
+            are different there, and so are some of the powers. That edition has
+            arenas too. {first} brings{" "}
             <a href={arenaPage(one.id)}>{one.name}</a> and{" "}
             <a href={arenaPage(two.id)}>{two.name}</a>.
           </Paragraph>
           <ButtonWrapper>
-            <Button element="link" href={heroPage(rival.id)}>
-              How {rival.name.split(" ")[0]} works
+            <Button
+              element="link"
+              href={GAME_URL}
+              target="_blank"
+              rel="noopener"
+            >
+              Practise against {first}
             </Button>
             <Button element="link" href={PRINT_URL} emphasis="secondary">
-              Print two decks
+              See the printed decks
             </Button>
           </ButtonWrapper>
         </div>

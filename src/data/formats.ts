@@ -1,6 +1,7 @@
 /**
  * The three ways to play, for /formats/. Mettle, hand and wall sizes come from
- * cards.json. Deck limits match the web app's deckbuilder (rules v24.13).
+ * classic.json. This is the printed edition, v24.13: the current game plays
+ * Instinct only, with its own numbers.
  */
 import type { HEROES } from "@/data/game.ts";
 
@@ -23,7 +24,7 @@ export const FORMATS = [
     tag: "The middle game",
     size: 40,
     text: "The same twenty cards, and two of each. You've seen everything your deck can do, and now you'll see it twice. Every hero's health, hand and wall is set for this length, so check your hero card.",
-    pick: "Pick this when Memento ends just as it's getting good. It's new, so the numbers may still move.",
+    pick: "Pick this when Memento ends just as it's getting good. The browser game grew out of this one.",
   },
   {
     id: "nostalgia",
