@@ -19,7 +19,7 @@ interface Props {
 const { render = true, hero } = Astro.props;
 const { mettle, grasp, wall } = heroData(hero.id);
 const files = import.meta.glob<{ default: ImageMetadata }>(
-  "/src/assets/game/{heroes,elements}/*.svg",
+  "/src/assets/game/{portraits,elements}/*.svg",
   { eager: true },
 );
 const stats = [
@@ -35,8 +35,8 @@ const stats = [
   render && (
     <div class="kit-intro_wrap">
       <img
-        class="kit-intro_emblem"
-        src={files[`/src/assets/game/heroes/${hero.id}.svg`].default.src}
+        class="kit-intro_portrait"
+        src={files[`/src/assets/game/portraits/${hero.id}.svg`].default.src}
         alt=""
         width="400"
         height="500"
@@ -109,7 +109,7 @@ const stats = [
         grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
       }
 
-      .kit-intro_emblem {
+      .kit-intro_portrait {
         display: block;
         width: 100%;
         max-width: 26rem;

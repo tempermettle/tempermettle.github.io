@@ -43,8 +43,8 @@ const { PI, cos, sin } = Math;
 const ELEMENTS = [
   "#c8402f",
   "#4d8a3a",
-  "#2f6db5",
   "#7d8792",
+  "#2f6db5",
   "#1f1f1f",
   "#7a4bb3",
 ];
@@ -609,8 +609,8 @@ function sleeve(m: Materials, fonts: Fonts): Thing {
   };
 }
 
-/** A framed slate with the game's name chalked on it, and the chalk beside it. */
-function slate(m: Materials): Thing {
+/** A framed slate with the game's name and mark chalked on it, and the chalk beside it. */
+function slate(m: Materials, mark: CanvasImageSource): Thing {
   const group = new T.Group();
   const W = 204;
   const H = 252;
@@ -623,7 +623,6 @@ function slate(m: Materials): Thing {
   add(lean, slab(rim, 13, 2.5), m.wood, [0, 0, 6]);
   add(lean, new T.BoxGeometry(W - 6, H - 6, 3), m.dark, [0, H / 2, -5.5]);
 
-  const CHALK = "#f1ebdc";
   const drawn = picture(
     paint(
       inner.w,
@@ -641,46 +640,15 @@ function slate(m: Materials): Thing {
           c.fillStyle = smear;
           c.fillRect(0, 0, inner.w, inner.h);
         }
-        c.fillStyle = c.strokeStyle = CHALK;
-        c.lineCap = c.lineJoin = "round";
+        c.fillStyle = "#f1ebdc";
         c.textAlign = "center";
-        c.font = "400 60px Hand";
-        c.fillText("Grudge", inner.w / 2, 62);
-        c.lineWidth = 2.6;
-        c.beginPath();
-        c.moveTo(30, 76);
-        c.quadraticCurveTo(inner.w / 2, 70, inner.w - 28, 78);
-        c.stroke();
-        // A summoning circle, drawn twice because the first one wobbled.
-        const cx = inner.w / 2;
-        const cy = 148;
-        c.lineWidth = 3;
-        c.beginPath();
-        c.arc(cx, cy, 50, 0.2, PI * 2 + 0.05);
-        c.stroke();
-        c.globalAlpha = 0.55;
-        c.lineWidth = 1.6;
-        c.beginPath();
-        c.ellipse(cx + 1.5, cy - 1, 52.5, 51, 0.3, 0, PI * 2);
-        c.stroke();
-        c.globalAlpha = 1;
-        c.strokeStyle = "#ff8f6b";
-        c.lineWidth = 2.6;
-        c.beginPath();
-        for (let k = 0; k < 3; k++) {
-          const a = PI / 2 + (k * PI * 2) / 3;
-          c[k ? "lineTo" : "moveTo"](cx + cos(a) * 50, cy + sin(a) * 50);
-        }
-        c.closePath();
-        c.stroke();
-        c.strokeStyle = CHALK;
-        for (const turn of [-0.42, 0, 0.42]) {
-          const a = -PI / 2 + turn;
-          c.beginPath();
-          c.moveTo(cx + cos(a) * 58, cy + sin(a) * 58);
-          c.lineTo(cx + cos(a) * 72, cy + sin(a) * 72);
-          c.stroke();
-        }
+        c.font = "700 51px Chalk";
+        c.fillText("Grudge", inner.w / 2, 60);
+        // The vampire in the summoning ring, off the game's own icon. Its
+        // ground is slate too, so only the chalk is kept.
+        c.globalCompositeOperation = "lighten";
+        c.drawImage(mark, 13, 66, 150, 150);
+        c.globalCompositeOperation = "source-over";
       },
       4,
     ),
@@ -735,10 +703,11 @@ export const makeThings = (
   fonts: Fonts,
   cards: T.Texture[],
   title: string,
+  mark: CanvasImageSource,
 ): Made => ({
   game: deckBox(m, fonts, cards),
   tape: cassette(m, title),
   quiz: clipboard(m, fonts),
   lanes: sleeve(m, fonts),
-  grudge: slate(m),
+  grudge: slate(m, mark),
 });

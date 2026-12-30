@@ -65,6 +65,13 @@ export default defineConfig({
       options: { variants: [face("covered-by-your-grace", 400)] },
     },
     {
+      // Grudge's own lettering, chalked on its slate.
+      name: "Cabin Sketch",
+      cssVariable: "--font-chalk",
+      provider: fontProviders.local(),
+      options: { variants: [face("cabin-sketch-700", 700)] },
+    },
+    {
       // Stamped on the mixtape's machine, and used all through its room.
       name: "Barlow Condensed",
       cssVariable: "--font-plate",

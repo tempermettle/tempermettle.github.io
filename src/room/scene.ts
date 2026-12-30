@@ -5,7 +5,9 @@ import wood from "./textures/wood.webp?url";
 import woodNormal from "./textures/wood-normal.webp?url";
 import woodRough from "./textures/wood-rough.webp?url";
 import hand from "@/assets/fonts/covered-by-your-grace.woff2?url";
+import chalk from "@/assets/fonts/cabin-sketch-700.woff2?url";
 import plate from "@/assets/fonts/barlow-600.woff2?url";
+import markUrl from "@/assets/grudge/mark.webp?url";
 import type { ObjectId } from "@/data/projects.ts";
 import { PATTERNS, roomFor, SHELF } from "./mixtape/rooms.js";
 import { createWall } from "./mixtape/wall.js";
@@ -69,6 +71,12 @@ export async function createRoom(
     new FontFace(name, `url(${url})`, { weight })
       .load()
       .then((font) => document.fonts.add(font));
+  // Only the font itself. The stand-in listed after it borrows Arial, and a
+  // device without Arial would fail the load and never see the room.
+  const ready = (size: string, family: string) =>
+    document.fonts.load(`${size} ${family.split(",")[0]}`);
+  const mark = new Image();
+  mark.src = markUrl;
   const [wallN, grain, grainN, grainR, ...cards] = await Promise.all([
     photo(wallNormal, 900),
     photo(wood, 760, true),
@@ -79,9 +87,11 @@ export async function createRoom(
           photo(woodRough, 760),
           ...options.cards.map((url) => photo(url, 1, true)),
           named("Hand", hand, "400"),
+          named("Chalk", chalk, "700"),
+          mark.decode(),
           named("Plate", plate, "600"),
-          document.fonts.load(`40px ${options.fonts.display}`),
-          document.fonts.load(`800 27px ${options.fonts.card}`),
+          ready("40px", options.fonts.display),
+          ready("800 27px", options.fonts.card),
         ]),
   ]).then((all) => all.filter((t) => t instanceof T.Texture));
 
@@ -211,7 +221,7 @@ export async function createRoom(
   };
   const things = bare
     ? null
-    : makeThings(materials, options.fonts, cards, options.title);
+    : makeThings(materials, options.fonts, cards, options.title, mark);
 
   const wall = createWall(wallN);
   const lamp = new T.SpotLight("#ffd9a6", 5, 0, 0.72, 0.9, 0);
