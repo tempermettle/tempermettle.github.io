@@ -2,7 +2,7 @@
  * How each hero's kit works, for the pages under /heroes/.
  *
  * Rules, keyword meanings and card faces come from the game's data, so only
- * the explaining is written here. Rules v24.13: when cards.json changes, read
+ * the explaining is written here. Rules v26-1: when cards.json changes, read
  * this against it.
  */
 import type { HEROES } from "@/data/game.ts";
@@ -14,9 +14,9 @@ export interface Kit {
   loop: { title: string; text: string }[];
   /** What happens in the hero's clip, and when, in seconds. */
   beats: { at: number; title: string; text: string }[];
-  /** The hero's own words. `rule` is how the printed rule starts. */
+  /** The hero's own words. `rule` lists powers by name, or "passive". */
   rules: { name: string; rule: string[]; text: string }[];
-  /** Keywords on their cards, most important first. `show` is the card pictured. */
+  /** The keywords that matter most, in that order. `show` is the card pictured. */
   words: { word: string; show: string; text: string }[];
   /** For whoever is sitting across from them. */
   against: string;
@@ -27,71 +27,76 @@ export const KITS: Record<HeroId, Kit> = {
     loop: [
       {
         title: "Fill",
-        text: "Open with something cheap. The cards you pay with land in your Memory, and every card there is a point of Blood.",
+        text: "Attack with something cheap. The card you pay with lands in your Memory, and at 3 cards your bigger attacks get 1 more ATK.",
       },
       {
         title: "Step",
-        text: "If that attack had no Recovery and it connected, Shadowstep. Your deck's top card drops into Memory and you stand up to swing again.",
+        text: "If that attack had no Recovery, Shadowstep. You stand up and swing again, and it doesn't cost you any Memory.",
       },
       {
         title: "Cash in",
-        text: "At 4 Blood your swords hit for 4 more and Remnant Edge is ready. Swing, empty the Memory, and get out before the rage costs you.",
+        text: "A fourth card starts Blood Rage, and that's what Remnant Edge has been waiting for. Swing for 10 and the Memory empties itself.",
       },
     ],
     beats: [
       {
-        at: 0,
-        title: "Vaulting Kick",
-        text: "7 ATK, because Anne has a full wall. 1 damage gets through.",
-      },
-      {
-        at: 1.6,
-        title: "Shadowstep",
-        text: "The deck's top card goes into Memory and Drew stands.",
-      },
-      {
-        at: 3.3,
+        at: 0.9,
         title: "Rushing Fang",
-        text: "Fully blocked. It still connected, and that's all Shadowstep asks for.",
+        text: "4 ATK, and Anne spends two cards to stop all of it.",
       },
       {
-        at: 5.8,
-        title: "Shadowstep again",
-        text: "That's 4 cards in Memory. Blood Rage.",
+        at: 4.4,
+        title: "Shadowstep",
+        text: "It never had to land. The attack is over, so Drew stands.",
       },
       {
-        at: 7,
+        at: 5.7,
+        title: "Hunger",
+        text: "Two cards go from hand to Memory. That makes 4, and Blood Rage.",
+      },
+      {
+        at: 8.5,
         title: "Remnant Edge",
-        text: "10 ATK, and Anne has no cards left to block with.",
+        text: "10 ATK into one blocker. 7 gets through.",
+      },
+      {
+        at: 13.6,
+        title: "Fade Strike",
+        text: "One card stayed in Memory, and it buys a Chain Link. 5 more, and Anne is at 2.",
       },
     ],
     rules: [
       {
         name: "Blood",
-        rule: ["Blood is"],
-        text: "Your Memory is a weapon as well as a wallet. Spend it on a second attack and the next sword is weaker, so every turn you pick one.",
+        rule: ["passive"],
+        text: "Your Memory is a weapon as well as a wallet. At 3 cards you hit harder. At 4 you start paying 2 Mettle a turn for it, so get in, hit hard and get out.",
       },
       {
         name: "Shadowstep",
-        rule: ["Shadowstep -"],
-        text: "A second attack that feeds your Blood instead of spending it. It only follows cards without Recovery, so the light attack always comes first.",
-      },
-      {
-        name: "Blood Rage",
-        rule: ["Blood Rage ("],
-        text: "The top of the meter has a price: 2 Mettle at the start of every turn, no Shadowstep, and nothing without Recovery. Get in, hit hard, get out.",
+        rule: ["Shadowstep"],
+        text: "A second attack for free, once a turn. It only follows cards without Recovery, so the light attack always comes first.",
       },
       {
         name: "Remnant Edge",
-        rule: ["Super: Remnant"],
-        text: "The finisher. At most two cards can block it, and it leaves you with 1 card in Memory, so the rage ends too.",
+        rule: ["Remnant Edge"],
+        text: "The finisher. It costs 2 Memory and only works during Blood Rage. At most two cards from hand can block it, and it leaves you with 1 in Memory, so the rage ends too.",
       },
     ],
     words: [
       {
+        word: "Bank",
+        show: "ashen-edge",
+        text: "How the meter fills without your hand emptying. Land Ashen Edge and two cards come off your deck into Memory.",
+      },
+      {
         word: "Follow-up",
         show: "frenzied-slash",
-        text: "Frenzied Slash goes from 6 ATK to 8 if you already attacked this turn. Shadowstep gets you there.",
+        text: "Frenzied Slash gets 2 more ATK if you've already attacked this turn, and it Banks for every hit that lands. Shadowstep into it.",
+      },
+      {
+        word: "Multi-hit",
+        show: "frenzied-slash",
+        text: "Three small hits, and each blocking card only stops one of them. It's hard to block cheaply.",
       },
       {
         word: "Guard Crush",
@@ -100,29 +105,28 @@ export const KITS: Record<HeroId, Kit> = {
       },
       {
         word: "Null",
-        show: "phantom-clone",
-        text: "Land Phantom Clone and a card in their Memory is gone. Their meter shrinks while yours grows.",
+        show: "hollow-fang",
+        text: "Land Hollow Fang and a card in their Memory is gone. Their next Chain Link may go with it.",
       },
       {
-        word: "Rattle",
-        show: "fade-strike",
-        text: "Fade Strike knocks a card out of their hand and into their wall, where it can't block. Vaulting Kick likes a full wall.",
+        word: "From Memory",
+        show: "heavy-slash",
+        text: "Some cards still work after you've paid with them. Use Heavy Slash out of your Memory and the next attack gets 2 more ATK. It also takes you down a card, if the rage is close.",
       },
       {
-        word: "Adapt",
-        show: "long-slash",
-        text: "Long Slash asks you to choose as you play it: more damage now, or a cheaper light attack if it hits.",
+        word: "Grab",
+        show: "bite",
+        text: "Bite only works if they have 1 card or fewer in the wall. When it does, it heals you and makes the rest of the turn cheaper.",
       },
       {
         word: "Perfect Guard",
-        show: "clotting-guard",
-        text: "Meet the attack's number and your guard pays you back: 2 damage, a Null, or a card for your own Memory.",
+        show: "nightfall-guard",
+        text: "Stop an attack completely and your guard pays you back: 1 damage, a Null or a card for your own Memory.",
       },
     ],
     against:
-      "Drew needs cards in Memory, so make Drew spend them or lose them. Null takes Blood away directly. Countering the light attack stops Shadowstep, because it never connected. And once the Blood Rage starts, the clock is yours: every turn it lasts costs Drew 2.",
+      "Watch Drew's Memory. At 3 the swords get sharper, and at 4 Remnant Edge is ready, so hold back two blockers and a Defence Reaction. Null takes cards out of there and spoils the count. If the Blood Rage does start and you live through it, every turn it lasts costs Drew 2.",
   },
-
   "anne-kerr": {
     loop: [
       {
@@ -131,67 +135,62 @@ export const KITS: Record<HeroId, Kit> = {
       },
       {
         title: "Chain",
-        text: "Attack, then Chain Link for 2 Memory instead of 3. They get the discount too, so make your turn the bigger one.",
+        text: "Attack, then Chain Link. It usually costs 1 Memory, and while you're tethered it costs nothing. They get the discount too, so make your turn the bigger one.",
       },
       {
-        title: "Surprise",
-        text: "Finish with something they can't plan for: an attack that can't be countered, a card waiting in your wall, or three quick hits of Sanzu Crossing.",
+        title: "Tighten",
+        text: "Half your deck gets better on a tethered fighter. Cloud Splitter hits for 13, and Sanzu Crossing hits five times instead of three.",
       },
     ],
     beats: [
       {
-        at: 1.7,
+        at: 0.9,
         title: "Hook Throw",
-        text: "One card pitched. The tether goes on Drew.",
+        text: "One Air card pitched, and the tether goes on Drew.",
       },
       {
-        at: 3,
-        title: "Tether Hook",
-        text: "7 ATK, straight from the wall. Fully blocked, but it connected.",
+        at: 2.6,
+        title: "Ankle Cutter",
+        text: "8 ATK, and on a tethered fighter only one card can block it. 5 gets through.",
       },
       {
-        at: 5.7,
-        title: "Chain Link",
-        text: "2 Memory instead of 3, thanks to the tether.",
+        at: 6.6,
+        title: "Cloud Splitter",
+        text: "The Chain Link is free. 11 ATK, plus 2 for the tether, into two blockers. 7 lands.",
       },
       {
-        at: 8.6,
-        title: "Gust Strike",
-        text: "6 ATK into one blocker. 2 gets through.",
-      },
-      {
-        at: 11.2,
+        at: 10.5,
         title: "Sanzu Crossing",
-        text: "1 damage, three times. Drew goes from 14 to 9 in one turn.",
+        text: "2 Memory. 1 damage, five times, and Drew has no hand left. 20 down to 3 in one turn.",
       },
     ],
     rules: [
       {
         name: "Hook Throw",
         rule: ["Hook Throw"],
-        text: "One small payment opens the whole kit. Throw it before you swing, so every Chain Link that turn is cheaper.",
+        text: "One small payment opens the whole kit. Throw it before you swing, so every Chain Link that turn is free.",
       },
       {
         name: "Tether",
-        rule: ["Tether:"],
+        rule: ["passive"],
         text: "It ties you both. They get the same discount on their turn, which is the risk you take for using it on yours.",
       },
       {
         name: "Sanzu Crossing",
-        rule: ["Super: Sanzu"],
-        text: "Three separate hits that can't be blocked, played as a Reaction. Save it for the last few points.",
+        rule: ["Sanzu Crossing"],
+        text: "2 Memory, and you choose when. On your turn it's an attack. On theirs it's a Reaction they can't block. Save it for the last few points.",
       },
     ],
     words: [
       {
         word: "Tethered",
-        show: "full-draw",
-        text: "This is the payoff. Full Draw jumps from 8 ATK to 13, Ankle Cutter lets only two cards block, and Thorn Catch hits back for 3.",
+        show: "cloud-splitter",
+        text: "This is the payoff. Cloud Splitter goes from 11 ATK to 13, Ankle Cutter lets only one card block, and Thorn Catch stops an attack outright.",
       },
       {
-        word: "Claw",
-        show: "claw-hook",
-        text: "Claw Hook lets you pick when it hits: tether them, or give your next attack Undertow.",
+        word: "Tether",
+        show: "tether-hook",
+        text: "More ways to get the hook in. Tether Hook only has to connect, Claw Hook has to land, and Cloud Splitter can do it from your Memory.",
       },
       {
         word: "Undertow",
@@ -201,27 +200,17 @@ export const KITS: Record<HeroId, Kit> = {
       {
         word: "Skim",
         show: "iron-fan",
-        text: "A Chain Link into Iron Fan costs 1 less. With the tether on, that's 1 Memory instead of 3.",
+        text: "A Chain Link into Iron Fan costs 1 less. That makes it free, tether or no tether.",
       },
       {
         word: "Tatami",
-        show: "tatami-flip",
-        text: "Tatami Flip and Tatami Screen stay face up in your wall once they've resolved, and each can block once more.",
-      },
-      {
-        word: "Sprung",
-        show: "hidden-blade",
-        text: "Set Hidden Blade in your wall and let them swing. Played from there, it deals 2 back.",
-      },
-      {
-        word: "Poke",
-        show: "sleeve-blade",
-        text: "The catch on Sleeve Blade and Ankle Cutter. You can only Chain Link after them if they hit.",
+        show: "tatami-screen",
+        text: "Tatami Flip and Tatami Screen stay face up in your wall once they've resolved. From there each can help block one more attack, stopping up to two hits.",
       },
       {
         word: "Swap",
         show: "ripple-strike",
-        text: "Trade cards in hand for cards in Memory. Pay with something good now, then take it back.",
+        text: "Trade a card in hand for one in Memory. Pay with something good now, then take it back.",
       },
       {
         word: "Guard Crush",
@@ -231,298 +220,324 @@ export const KITS: Record<HeroId, Kit> = {
       {
         word: "Perfect Guard",
         show: "sidestep",
-        text: "Meet the attack's number with Sidestep and you draw a card.",
+        text: "Stop the whole attack with Sidestep and you draw a card.",
       },
     ],
     against:
-      "The tether has two ends. Your Chain Links are 1 cheaper as well, so save your big turn for when you're tied together. Block the pokes completely and they end there. And treat every face-down card as a trap, because some of them are.",
+      "The tether has two ends. Your Chain Links are 1 cheaper as well, so save your big turn for when you're tied together. Keep a few points of Mettle spare, because Sanzu Crossing can hit for 5 on your own turn. And block small hits fully when you can. A lot of what Anne does only happens if something lands.",
   },
-
   "art-tillery": {
     loop: [
       {
-        title: "Set",
-        text: "At the end of your turn, put a bomb in your own wall. It costs nothing to leave it there.",
+        title: "Throw",
+        text: "Throw a bomb on your turn like any other card. It lands in front of their wall with a fuse on it, face up, where they can see it.",
       },
       {
-        title: "Plant",
-        text: "Attack next turn. If it connects, blocked or not, the bomb crosses the table to their wall for free.",
+        title: "Swing",
+        text: "Then Chain Link and attack. If it connects, blocked or not, you can plant another bomb from your own wall for free.",
       },
       {
-        title: "Wait",
-        text: "Each bomb loses a fuse counter at the start of your turn. At 0 it goes off as an attack, and they need cards to block it. That's when you swing.",
+        title: "Boom",
+        text: "Each fuse loses a counter at the start of your turn. At 0 the bomb goes off as an attack, and they need cards to block it. That's when you swing again.",
       },
     ],
     beats: [
       {
-        at: 0.3,
+        at: 0.9,
         title: "Firestorm",
-        text: "3 Memory. Powder Keg and Firecracker land in Arielle's wall for free.",
+        text: "2 Memory. Powder Keg and Firecracker are thrown for free, and both go off.",
       },
       {
-        at: 3.3,
-        title: "Firecracker",
-        text: "Goes off for 5. Arielle blocks 4 of it, and Art draws a card.",
-      },
-      {
-        at: 4.7,
+        at: 2.2,
         title: "Powder Keg",
-        text: "Goes off for 11. Arielle spends three cards to get it down to 2.",
+        text: "11 ATK. Arielle spends two cards, and 5 still gets through.",
       },
       {
-        at: 7,
-        title: "Squall Strike",
-        text: "There isn't much left to block with. 4 gets through.",
+        at: 5.6,
+        title: "Firecracker",
+        text: "5 ATK into one blocker for 2. It connected, so Art draws a card.",
       },
       {
-        at: 9.4,
+        at: 8.8,
+        title: "Blast Radius",
+        text: "8 ATK, plus 2 because a bomb went off this turn. 7 gets through.",
+      },
+      {
+        at: 12.4,
         title: "Plant",
         text: "The attack connected, so Sticky Bomb crosses the table for free.",
       },
       {
-        at: 11.1,
+        at: 13.7,
         title: "Short Fuse",
-        text: "1 Memory takes off the last counter, and it goes off right away.",
+        text: "1 Memory takes off the last counter, and it goes off right away. Arielle is down from 24 to 5.",
       },
     ],
     rules: [
       {
         name: "Bombs",
-        rule: ["Bombs stick"],
-        text: "An attack on a timer. Everyone can see it, so they hold cards back to block it, and those are cards they aren't hitting you with.",
-      },
-      {
-        name: "Throw, plant, pass back",
-        rule: ["Throw (an Action)"],
-        text: "Throwing one costs your Action and its price. Planting one is free if you connect. And if they hit you, one can come back.",
+        rule: ["passive"],
+        text: "An attack on a timer. Everyone can see it coming, so they hold cards back to block it, and those are cards they aren't hitting you with. If they hit you, one can come back.",
       },
       {
         name: "Short Fuse",
         rule: ["Short Fuse"],
-        text: "1 Memory makes the timing yours. Set a bomb off after they've used their blockers on something else.",
+        text: "1 Memory, once a turn, and the timing is yours. Set a bomb off after they've used their blockers on something else.",
       },
       {
         name: "Firestorm",
-        rule: ["Super: Firestorm"],
-        text: "Two bombs from hand for free, then everything in their wall goes off in the same turn.",
+        rule: ["Firestorm"],
+        text: "2 Memory. Two bombs from hand for free, then every bomb you have over there goes off in the same turn.",
       },
       {
         name: "Eye of the Storm",
-        rule: ["Super: Eye"],
-        text: "Your way out. Take 4 off an attack and send one of your bombs back where it belongs.",
+        rule: ["Eye of the Storm"],
+        text: "Your way out, also for 2 Memory. Take 4 off an attack and send a bomb back the other way.",
       },
     ],
     words: [
       {
+        word: "Bomb",
+        show: "powder-keg",
+        text: "Powder Keg is the big one: 11 ATK, with a fuse of 2. The rest go off after 1. Sticky Bomb can't be passed back.",
+      },
+      {
         word: "Guard Crush",
         show: "pinwheel",
-        text: "Pinwheel and Downdraft let one card block, Storm Front two. Best right after a bomb has eaten their hand.",
+        text: "Pinwheel lets one card block it, even as a bomb. Storm Front lets two. Both are best once something else has eaten their hand.",
       },
       {
-        word: "Rattle",
+        word: "Multi-hit",
+        show: "cluster-bomb",
+        text: "Cluster Bomb hits three times, and each hit that lands takes a counter off your other bombs. One goes off, then they all do.",
+      },
+      {
+        word: "On connect",
         show: "smoke-bomb",
-        text: "Smoke Bomb knocks a card out of their hand when it connects, even if they block it. One less card for the next bomb.",
-      },
-      {
-        word: "Teleport",
-        show: "downdraft",
-        text: "Hit with Downdraft and you stand up for free. No Chain Link needed.",
+        text: "Connecting is all Art needs. Smoke Bomb shuts their wall for the turn, even if they block it. Any attack that connects can plant a bomb.",
       },
       {
         word: "Burn",
-        show: "cinder-toss",
-        text: "Cinder Toss gets 2 more ATK if you destroy a card in your own Memory. Meter for damage.",
+        show: "cinder-kick",
+        text: "Cinder Kick gets 3 more ATK if you give up a card in your own Memory. Meter for damage.",
+      },
+      {
+        word: "Static",
+        show: "pilot-light",
+        text: "Pay with Pilot Light and leave it in your Memory. While it's there, Short Fuse is free.",
       },
       {
         word: "Perfect Guard",
         show: "backdraft",
-        text: "Backdraft plants a bomb when your DEF meets the attack. Updraft takes a counter off one instead.",
+        text: "Stop an attack completely with Backdraft and you plant a bomb. Updraft takes a counter off one instead.",
       },
     ],
     against:
-      "Hit Art. When your attack lands you can hand a live bomb back, unless it's Sticky Bomb, and only a full block stops you. Count the fuses out loud at the start of each turn, and keep a card or two for the one that's about to go off.",
+      "Hit Art. When your attack lands you can hand a live bomb back, unless it's Sticky Bomb. Count the fuses out loud at the start of each turn, and keep a card or two for the one that's about to go off.",
   },
-
   "arielle-salt": {
     loop: [
       {
-        title: "Fill the tank",
-        text: "Your wall is your gas tank. It holds four cards, and the more of them there are, the longer your turn can run.",
+        title: "Load the wall",
+        text: "Your wall is fuel. It holds four cards, and the more of them there are, the longer your turn can run.",
       },
       {
         title: "Burn it",
-        text: "Attack, then Anchor: one wall card goes under your deck, and you stand up and attack again. No Memory spent.",
+        text: "Attack, then Latch: one wall card goes under your deck, and you stand up and attack again. No Memory spent.",
       },
       {
         title: "Refuel",
-        text: "When the tank is low, put up to two cards from hand into your wall. Your blades come back with them.",
+        text: "When the wall is low, set up to two cards from hand into it. Your blade comes back with them.",
       },
     ],
     beats: [
       {
-        at: 0.3,
-        title: "Gale Force",
-        text: "3 Memory. Anchor is free for the turn, and the blades come back.",
-      },
-      {
-        at: 1.7,
-        title: "Anchor",
-        text: "Arielle stands, and no gas is spent.",
-      },
-      {
-        at: 3.2,
+        at: 0.9,
         title: "Swoop",
-        text: "5 ATK plus 1 for the blades, from the wall. Fully blocked, so the blades come off.",
+        text: "4 ATK, plus 1 for the blade. One blocker, so 2 gets through and the next attack gets 3 more.",
       },
       {
-        at: 5.8,
-        title: "Anchor again",
-        text: "A full block doesn't stop the turn.",
+        at: 4.2,
+        title: "Latch",
+        text: "One card out of the wall, and Arielle stands.",
       },
       {
-        at: 6.9,
+        at: 5.7,
+        title: "Gale Strike",
+        text: "4, plus 3 for the hit, plus 3 from Swoop, plus the blade. That's 11, and 8 lands.",
+      },
+      {
+        at: 9,
+        title: "Latch again",
+        text: "Another wall card. Still no Memory spent.",
+      },
+      {
+        at: 10.5,
         title: "Cyclone Cut",
-        text: "A second super. Only two cards can block, and 2 damage gets through.",
-      },
-      {
-        at: 9.5,
-        title: "Stand and Refuel",
-        text: "One more free Anchor, then Refuel to fill the tank for next turn.",
+        text: "2 Memory. The last two wall cards go into it for 11 ATK, and 5 gets through two blockers.",
       },
     ],
     rules: [
       {
-        name: "Gas, Vent and Anchor",
-        rule: ["Gas is"],
-        text: "Standing up normally costs 3 Memory. For you it's one wall card. Count your wall and you know how many attacks you have left.",
+        name: "Blade",
+        rule: ["passive"],
+        text: "1 more ATK on every attack, until one of them is fully blocked. Then you have to go and get it back.",
       },
       {
-        name: "Blades",
-        rule: ["Blades:"],
-        text: "1 more ATK on every attack, until one of them is fully blocked. Then it's one gas to get them back.",
+        name: "Latch",
+        rule: ["Latch"],
+        text: "Going again normally costs Memory. For you it's one wall card. Count your wall and you know how many attacks you have left.",
       },
       {
-        name: "Refuel",
-        rule: ["Action - Refuel"],
-        text: "It uses your Action, so it's usually how a turn ends. With gas to spare you can still Anchor and swing again.",
+        name: "Swap Blades and Refuel",
+        rule: ["Swap Blades", "Refuel"],
+        text: "Two ways to get the blade back. One spends a wall card, and the other puts two in. Refuel uses your action, so it's usually how a turn ends.",
       },
       {
         name: "Cyclone Cut",
-        rule: ["Super: Cyclone"],
-        text: "Empty the tank into one swing: 6 ATK, plus 2 for every card you vent, and at most two cards can block it.",
+        rule: ["Cyclone Cut"],
+        text: "Empty the wall into one swing: 4 ATK, plus 3 for every card you burn, and at most two cards from hand can block it.",
       },
       {
         name: "Gale Force",
-        rule: ["Super: Gale"],
-        text: "One turn of free Anchors. You keep going for as long as you can pay for the attacks.",
+        rule: ["Gale Force"],
+        text: "One turn of free Latches for 2 Memory. You keep going for as long as you can pay for the attacks.",
       },
     ],
     words: [
       {
         word: "Opening",
         show: "gale-strike",
-        text: "Gale Strike goes from 7 ATK to 10 if one of your attacks already dealt damage this turn. Land a light one first.",
+        text: "Gale Strike goes from 4 ATK to 7 if one of your attacks already dealt damage this turn. Land a light one first.",
+      },
+      {
+        word: "On hit",
+        show: "swoop",
+        text: "Swoop is that light one. If it gets through, your next attack hits for 3 more.",
+      },
+      {
+        word: "On connect",
+        show: "flyby",
+        text: "Flyby puts a card from hand into your wall, even if they block it. That's another Latch.",
       },
       {
         word: "Guard Crush",
-        show: "thermal",
-        text: "Plunge lets one card block and Spiral Rend two. Thermal adds it to whatever you're already swinging.",
+        show: "spiral-rend",
+        text: "Plunge lets one card block and Spiral Rend two, so they can't throw their whole hand at it.",
       },
       {
-        word: "Rattle",
+        word: "Multi-hit",
+        show: "whirl-cut",
+        text: "Whirl Cut hits three times, or four if it's your third attack of the turn.",
+      },
+      {
+        word: "Bank",
         show: "plunge",
-        text: "When Plunge hits, a random card leaves their hand for their wall. That's one less block for your next attack.",
+        text: "Land Plunge and two cards go into your Memory. That's a super paid for.",
       },
       {
         word: "Perfect Guard",
         show: "ground-brace",
-        text: "Ground Brace puts a card from your hand into your wall, so good defence refuels you. Tailspin powers up your next turn.",
+        text: "Stop the whole attack with Ground Brace and a card from hand goes into your wall, so good defence refuels you. Barrel Roll powers up your next turn.",
       },
     ],
     against:
-      "Count the wall. That's how many times Arielle can stand. Block one attack completely and the blades come off, which beats taking a little off all three. And hold a card back, because the last attack is often the big one.",
+      "Count the wall. That's how many times Arielle can stand. Block one attack completely and the blade comes off, which beats taking a little off all three. And hold a card back, because the last attack is often the big one.",
   },
-
   "brie-auche": {
     loop: [
       {
         title: "Prep",
-        text: "Get minions into your graveyard. Block with them, or use Prep to put them there straight from your hand.",
+        text: "Get minions into your graveyard. Block with them, or Prep them there straight from your hand.",
       },
       {
         title: "Rise",
-        text: "Once a turn, 1 Memory brings a minion back from the graveyard into your wall. It attacks at once, for free.",
+        text: "Once a turn, 1 Memory brings a minion back from the graveyard into your wall. It gets up swinging, and that attack is free.",
       },
       {
-        title: "Keep baking",
-        text: "Every minion attack puts a card into your Memory, and that pays for the next Rise. They get staler every turn, so use them while they're fresh.",
+        title: "Send them in",
+        text: "A minion that's already standing can attack for 1 Memory, and it doesn't use your action. They get staler every turn, so use them while they're fresh.",
       },
     ],
     beats: [
       {
-        at: 0,
-        title: "Knead",
-        text: "Prep 1 puts Hot Cross Bun into the graveyard, ready to come back.",
-      },
-      {
-        at: 3.4,
+        at: 0.9,
         title: "Fresh Batch",
-        text: "3 Memory for three Rises this turn, all free.",
+        text: "2 Memory for two extra Rises this turn, both free.",
       },
       {
-        at: 5.7,
+        at: 2.2,
         title: "Crown Loaf",
-        text: "Rises and attacks. While it's here the other minions get 1 more ATK.",
+        text: "The first Rise. It's blocked, but while it's here the others get 2 more ATK.",
       },
       {
-        at: 9.4,
+        at: 6.1,
         title: "Hot Cross Bun",
-        text: "Back from the graveyard for 4 damage. Paul has no cards left to block with.",
+        text: "6 ATK, and only one card can block it. 3 gets through.",
       },
-      { at: 11.8, title: "Twist Roll", text: "The third Rise, also for 4." },
+      {
+        at: 9.7,
+        title: "Rye Roll",
+        text: "The third Rise. Nothing in front of it, so 4 lands, and Brie gets 1 Mettle back.",
+      },
+      {
+        at: 13.1,
+        title: "Hearth Strike",
+        text: "Brie still has an action. 5 ATK into one blocker, and Paul is down from 22 to 13.",
+      },
     ],
     rules: [
       {
         name: "Minions",
-        rule: ["Playing a minion"],
-        text: "They live in your wall and fight for you. They can't block, but attacks aimed at them are attacks that aren't aimed at you.",
+        rule: ["passive"],
+        text: "They live in your wall and fight for you. Your rival can attack them, and every hit aimed at a loaf is one that isn't aimed at you.",
+      },
+      {
+        name: "Send a minion",
+        rule: ["Send a minion"],
+        text: "1 Memory each, and every minion attack puts your deck's top card back into Memory, so one pays for the next. Your own attack is still there afterwards.",
       },
       {
         name: "Rise",
-        rule: ["Rise -"],
-        text: "Dying is part of the plan. A minion you blocked with last turn comes back swinging on this one.",
-      },
-      {
-        name: "Leaven and Stale",
-        rule: ["Leaven:"],
-        text: "Each minion attack gives you a card of Memory back. Each End step costs every minion a crumb, and when the crumbs reach its DEF it's gone. Until you Rise it again.",
+        rule: ["Rise"],
+        text: "Dying is part of the plan. A minion you blocked with last turn comes back swinging on this one, for 1 Memory.",
       },
       {
         name: "Fresh Batch",
-        rule: ["Super: Fresh"],
-        text: "Three Rises in one turn, all free. Fill the graveyard first, or there's nothing to bake.",
+        rule: ["Fresh Batch"],
+        text: "Two more Rises in the same turn, and those are free. Fill the graveyard first, or there's nothing to bake.",
       },
       {
         name: "Peace Offering",
-        rule: ["Super: Peace"],
-        text: "Give up a minion to shrink an attack by its DEF. It lands in the graveyard, which is where Rise wants it.",
+        rule: ["Peace Offering"],
+        text: "Give up a minion to take 4 off an attack. It lands in the graveyard, which is where Rise wants it.",
       },
     ],
     words: [
       {
-        word: "Prep",
-        show: "knead",
-        text: "Put a minion from your hand into the graveyard, ready to Rise. Knead and Sift do it on your turn, Oven Mitt on theirs.",
+        word: "Minion",
+        show: "crown-loaf",
+        text: "Five kinds of bread, each with a job. Crown Loaf makes the others hit harder, and Mother Dough makes Rise free.",
       },
       {
-        word: "Bank",
-        show: "yeast",
-        text: "Yeast puts your deck's top card into your Memory. That's a Rise paid for.",
+        word: "Prep",
+        show: "knead",
+        text: "Put a card from your hand into the graveyard, ready to Rise. Knead and Sift do it on your turn, Oven Mitt on theirs.",
+      },
+      {
+        word: "Rise",
+        show: "preheat",
+        text: "Preheat gives you one more Rise this turn, and so does landing Baker's Dozen.",
+      },
+      {
+        word: "On hit",
+        show: "twice-baked",
+        text: "Land Twice Baked and every minion you have stands up again.",
       },
       {
         word: "Momentum",
         show: "hearth-strike",
-        text: "Hearth Strike goes from 6 ATK to 8 while they have less Mettle than you. It keeps you in front.",
+        text: "Hearth Strike goes from 5 ATK to 7 while they have less Mettle than you. It keeps you in front.",
       },
       {
         word: "Guard Crush",
@@ -530,125 +545,133 @@ export const KITS: Record<HeroId, Kit> = {
         text: "Only one card can block Hot Cross Bun, and only two can block Baker's Dozen.",
       },
       {
-        word: "Teleport",
-        show: "knead",
-        text: "Hit with Knead and you stand up for free, so it's a good way to start a turn.",
+        word: "Static",
+        show: "yeast",
+        text: "Leave Yeast in your Memory and one minion a turn doesn't go stale.",
       },
       {
         word: "Perfect Guard",
         show: "hard-crust",
-        text: "Hard Crust takes a minion back from your graveyard into your hand. Oven Mitt sends one the other way.",
+        text: "Stop the whole attack with Hard Crust and a minion comes back from your graveyard to your hand. Oven Mitt sends one the other way.",
       },
     ],
     against:
-      "Hit the minions. An attack aimed at one can't be blocked and counts as a hit, so whatever your card does on hit still happens. The damage stays on them as crumbs, and they go stale by themselves, so you rarely have to finish the job.",
+      "Hit the minions. Left alone they come at you every turn, and Crown Loaf makes all of them worse. They go stale by themselves, so you rarely have to finish the job. Watch the graveyard too, because that's where the next ones are coming from.",
   },
-
   "paul-ariety": {
     loop: [
       {
         title: "Strike",
-        text: "Attack to make them spend. Every card they block or answer with is one less Reaction waiting for your Grab.",
+        text: "Attack to make them block. When they do it with a card from hand, a lot of your attacks Reel a card out of their wall.",
       },
       {
-        title: "Magnetize",
-        text: "In your End step, pay 1 Memory. They take 1 damage and a magnet goes on their hero.",
+        title: "Empty the wall",
+        text: "A Grab only works if their wall is small enough. Every card you pull out, and every Step In, gets you closer.",
       },
       {
         title: "Grab",
-        text: "Next turn, play a Grab. It can't be blocked, only countered, and the magnet adds 6 damage.",
+        text: "Then grab them. It can't be blocked, and it can't be countered.",
       },
     ],
     beats: [
       {
-        at: 0.4,
-        title: "Paul's turn",
-        text: "Brie is already wearing the magnet from last turn.",
+        at: 0.9,
+        title: "Breaker Lariat",
+        text: "5 ATK into one blocker for 2. It connected, so Brie's wall counts 1 smaller.",
       },
       {
-        at: 1.6,
+        at: 4.2,
+        title: "Maglev Step",
+        text: "1 smaller again. Brie has two cards in the wall, and for Paul that's none.",
+      },
+      {
+        at: 5.5,
+        title: "Deluge Drop",
+        text: "Grab 0, and the wall counts as empty. 6 damage, and a card comes out of it.",
+      },
+      {
+        at: 7.8,
         title: "Tidal Breaker",
-        text: "Grab 6, plus 6 for the magnet. Only a Reaction could stop it.",
+        text: "2 Memory. Another Grab, for 5.",
       },
       {
-        at: 3,
-        title: "Grabbed",
-        text: "Brie drops from 18 to 6, and the magnet comes off.",
-      },
-      {
-        at: 5.2,
+        at: 10,
         title: "Magnetize",
-        text: "End step: 1 Memory, 1 damage, and the magnet is back on.",
+        text: "The turn ends with 1 more damage, and the wall counts smaller for the next one.",
       },
     ],
     rules: [
       {
         name: "Magnetize",
-        rule: ["Magnetize -"],
-        text: "It happens as your turn ends, so they get a whole turn to worry about it. They can counter it with a Reaction, but then that card isn't there for your Grab.",
-      },
-      {
-        name: "The magnet",
-        rule: ["While they are", "Remove the"],
-        text: "6 more damage turns a small Grab into a disaster. It comes off once your Grab lands or gets countered, or when they hit you, so defend well while it's on.",
+        rule: ["passive"],
+        text: "It happens as your turn ends, for 1 Memory. A point of damage now, and an easier Grab next turn.",
       },
       {
         name: "Tidal Breaker",
-        rule: ["Super: Tidal"],
-        text: "A Grab you don't need a card for. On a magnetized fighter it deals 12.",
+        rule: ["Tidal Breaker"],
+        text: "A Grab you don't need a card for, for 2 Memory. Their wall has to count as empty, so do the pulling first.",
       },
     ],
     words: [
       {
         word: "Grab",
-        show: "magnetar-drop",
-        text: "Damage that ignores blocks. Coil Slam and Whirlpool Throw deal 3, Magnetar Drop and Deluge Drop 6. Add 6 with the magnet on.",
+        show: "deluge-drop",
+        text: "The number is how many cards they can have in the wall before it fails. Coil Slam allows 1. Deluge Drop allows none, and deals 6.",
+      },
+      {
+        word: "Reel",
+        show: "maelstrom-suplex",
+        text: "A card comes out of their wall and into their hand. They get something to block with, and you get something to grab.",
+      },
+      {
+        word: "Step In",
+        show: "maglev-step",
+        text: "For the rest of the turn their wall counts 1 card smaller. Maglev Step costs nothing.",
+      },
+      {
+        word: "On block",
+        show: "riptide-chop",
+        text: "They're in trouble if they don't block, and in trouble if they do. Riptide Chop Reels a card when they block it from hand.",
       },
       {
         word: "Arc",
         show: "surge-breaker",
-        text: "Surge Breaker counters the Reaction that was about to counter your Grab.",
-      },
-      {
-        word: "Grip",
-        show: "riptide-hold",
-        text: "Riptide Hold and Drag Under pay off when they block with a card from hand. Either the hit lands or you get a card back.",
-      },
-      {
-        word: "Recall",
-        show: "drag-under",
-        text: "Take a card from your Memory back into your hand. Pay with a Grab, then pick it up again.",
-      },
-      {
-        word: "Flowing",
-        show: "tidewall",
-        text: "A reward for holding 3 or more cards. Rip Current hits for 2 more, and Tidewall stops 2 more.",
-      },
-      {
-        word: "Swap",
-        show: "slack-water",
-        text: "Trade cards in hand for cards in Memory. Pitch a Grab early, then Swap for it once the magnet is on.",
+        text: "Counter an Action, a super or a Reaction. Breaker Lariat can do it from your Memory.",
       },
       {
         word: "Bank",
         show: "charge-cycle",
-        text: "Your deck's top card goes into your Memory. Charge Cycle costs nothing, and that card pays for Magnetize.",
+        text: "Charge Cycle costs nothing. It draws you a card and puts another into Memory, and that pays for Magnetize.",
+      },
+      {
+        word: "Swap",
+        show: "slack-water",
+        text: "Trade cards in hand for cards in Memory. Pitch a Grab early, then Swap for it once their wall is empty.",
+      },
+      {
+        word: "Recall",
+        show: "swell",
+        text: "If they block the attack you play Swell on, you take a card back out of Memory.",
       },
       {
         word: "Guard Crush",
         show: "polar-palm",
-        text: "Only one card can block Polar Palm. When it connects you also get to look at their hand, so you know if a Reaction is waiting.",
+        text: "Only one card can block Polar Palm. If it comes from their hand, you Reel.",
+      },
+      {
+        word: "Flowing",
+        show: "tidewall",
+        text: "A reward for holding 3 or more cards. Tidewall stops 6 instead of 4.",
       },
       {
         word: "Perfect Guard",
         show: "faraday-guard",
-        text: "Meet the number with Faraday Guard and the attacker can't stand up again that turn.",
+        text: "Stop the whole attack with Faraday Guard and the attacker can't stand again that turn.",
       },
     ],
     against:
-      "Keep a Reaction. It's the only thing that stops a Grab, and countering one takes the magnet off as well. If you don't have one, land a hit, because that takes it off too. The worst thing you can do is spend your whole hand blocking.",
+      "Keep your wall full. A Grab that finds too many cards there does nothing, so setting a card every turn is your best defence. Paul pulls them out when you block from hand, which means letting a small hit through is sometimes the safer choice.",
   },
-
   "cass-cade": {
     loop: [
       {
@@ -657,68 +680,67 @@ export const KITS: Record<HeroId, Kit> = {
       },
       {
         title: "Charge",
-        text: "Pay with your ◆ Static cards. While they sit in your Memory they stay on: free Chain Links, extra cards, more damage.",
+        text: "Pay with your ◆ Static cards and leave them in your Memory. While they're there they keep working: free Chain Links, extra cards, more damage.",
       },
       {
         title: "Let go",
-        text: "Attack from the wall. Each orb costs 1 less from there, brings another card with it, and stands you back up when it hits.",
+        text: "Attack from the wall. Orbs hit harder from there, bring another card with them, and stand you back up when they land.",
       },
     ],
     beats: [
       {
-        at: 0.5,
-        title: "Chain Link",
-        text: "Cold Storage is in Memory, so standing up costs nothing.",
+        at: 0.9,
+        title: "Charged Orb",
+        text: "5 ATK, plus 3 because it came from the wall. 5 gets through, so Cass stands.",
       },
       {
-        at: 1.7,
-        title: "Tesla Barrage",
-        text: "Sprung from the wall for 1 less. Only two cards can block it.",
+        at: 4.4,
+        title: "Place",
+        text: "It connected too, so Singularity goes from hand into the wall.",
       },
-      {
-        at: 3.4,
-        title: "Teleport",
-        text: "1 damage got through. That's a hit, so Cass draws 2 and stands.",
-      },
-      { at: 4.6, title: "Ion Probe", text: "Paul's hand is already empty." },
       {
         at: 5.9,
-        title: "Rewrite",
-        text: "In the middle of the attack, three cards go from hand to wall and three more are drawn.",
-      },
-      {
-        at: 8.2,
-        title: "Null Bolt",
-        text: "Another 6 damage and another Teleport.",
+        title: "Ion Probe",
+        text: "7 ATK for 4 damage. Cass draws a card and stands again.",
       },
       {
         at: 10.9,
-        title: "Dark Current",
-        text: "8 ATK, because Paul has almost nothing in Memory.",
+        title: "Null Bolt",
+        text: "7 more ATK, and a card in Paul's Memory is destroyed. 4 gets through.",
+      },
+      {
+        at: 18.6,
+        title: "Singularity",
+        text: "10 ATK, and Paul has nothing left to block with. That's the duel.",
       },
     ],
     rules: [
       {
+        name: "Blackout",
+        rule: ["passive"],
+        text: "Your one weak spot. End a turn with nothing in Memory and every attack against you gets 3 more ATK, so keep a card back.",
+      },
+      {
         name: "Case Swap",
         rule: ["Case Swap"],
-        text: "Don't like what's loaded? Once a turn, trade a wall card for your deck's top card. It lands face up, so you both see it.",
+        text: "Don't like what's loaded? Once a turn, trade a wall card for the next Void or Plasma card in your deck. It lands face up, so you both see it.",
       },
       {
-        name: "Rewrite",
-        rule: ["Super: Rewrite"],
-        text: "It's an Instant, so it works in the middle of a string. Load the wall from your hand, then draw your hand back.",
+        name: "Recharge",
+        rule: ["Recharge"],
+        text: "The way out of a Blackout. It costs 4 Mettle, so it's cheaper not to need it.",
       },
       {
-        name: "Test Case",
-        rule: ["Super: Test Case"],
-        text: "Three cards off the top of your deck, straight into the wall. A full reload when your hand is empty.",
+        name: "Deep Scan and Test Case",
+        rule: ["Deep Scan", "Test Case"],
+        text: "Two supers, 2 Memory each. One finds the ◆ Static card you want. The other puts two cards straight into the wall.",
       },
     ],
     words: [
       {
         word: "Sprung",
         show: "charged-orb",
-        text: "The heart of the deck. Played from the wall, every orb costs 1 less, and some do more: Null Bolt destroys Memory, Charged Orb hits for 2 more.",
+        text: "The heart of the deck. Played from the wall, Charged Orb, Ion Probe and Null Bolt all get 3 more ATK, and Singularity costs 1 less.",
       },
       {
         word: "Place",
@@ -726,14 +748,19 @@ export const KITS: Record<HeroId, Kit> = {
         text: "Each orb brings a friend. When one connects, put an attack from your hand face up into your wall, ready to go next.",
       },
       {
-        word: "Teleport",
+        word: "On hit",
         show: "ion-probe",
         text: "Hit with an orb and you stand up for free. That's how one attack becomes four.",
       },
       {
-        word: "Reload",
-        show: "capacitor",
-        text: "Capacitor and Static Field let you take cards out of your wall and set new ones while you defend.",
+        word: "Static",
+        show: "cold-storage",
+        text: "Cold Storage makes every Chain Link free for as long as it stays in your Memory. Autoload draws a card each time you play one from the wall.",
+      },
+      {
+        word: "Staff",
+        show: "accelerator",
+        text: "A card that stays out until your next turn. With Accelerator there, they can't use Defence Reactions against anything you fire from the wall.",
       },
       {
         word: "Null",
@@ -743,35 +770,35 @@ export const KITS: Record<HeroId, Kit> = {
       {
         word: "Barren",
         show: "dark-current",
-        text: "Dark Current goes from 6 ATK to 8 if they have 3 or fewer cards in Memory. Null keeps them there.",
+        text: "Dark Current goes from 5 ATK to 7 if they have 3 or fewer cards in Memory.",
       },
       {
-        word: "Rattle",
+        word: "Flinch",
+        show: "fade-strike",
+        text: "Land Fade Strike and a card leaves their hand until the end of the turn. That's one less block for the next orb.",
+      },
+      {
+        word: "Multi-hit",
         show: "gravity-well",
-        text: "Gravity Well sends a random card from their hand to their wall, where it can't block the next orb.",
+        text: "Three hits, and each blocking card only stops one. From the wall, the first is 2 stronger.",
       },
       {
-        word: "Guard Crush",
-        show: "static-field",
-        text: "With Static Field in your Memory, only two cards can block any attack from your wall.",
+        word: "Reload",
+        show: "stasis-field",
+        text: "Take cards out of your wall and set new ones while you defend.",
       },
       {
         word: "Arc",
         show: "short-circuit",
-        text: "Short Circuit counters a Reaction or a non-attack Action from your hand, and can do it again from your Memory.",
-      },
-      {
-        word: "Parry",
-        show: "afterimage",
-        text: "With Afterimage in your Memory you can counter an attack outright, if you can pay 2 Memory for each Startup it has.",
+        text: "Short Circuit counters an Action, a super or a Reaction from your hand, and can do it again from your Memory.",
       },
       {
         word: "Perfect Guard",
-        show: "hollow-guard",
-        text: "Meet the number with Hollow Guard and a card in their Memory is destroyed.",
+        show: "feedback",
+        text: "Stop the whole attack with Feedback and it deals 2 back.",
       },
     ],
     against:
-      "Cass hates being attacked, because most orbs only block for 1. When the orbs come at you, block one completely and there's no Teleport, which can end the string right there. Placed cards are face up, so read the wall before you decide what to save. And Null the ◆ Static cards when you can.",
+      "When the orbs come at you, block one completely. It can't stand Cass up if it does no damage, and that can end the string right there. Placed cards are face up, so read the wall before you decide what to save. Null the ◆ Static cards when you can. And if Cass ends a turn with no Memory, hit with everything.",
   },
 };

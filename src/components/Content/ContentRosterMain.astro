@@ -4,7 +4,7 @@ import Heading from "@/components/Typography/Heading.astro";
 import Paragraph from "@/components/Typography/Paragraph.astro";
 import Button from "@/components/Button.astro";
 import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
-import { ELEMENTS, HEROES, heroPage, printFile } from "@/data/game.ts";
+import { ELEMENTS, GAME_URL, HEROES, heroPage } from "@/data/game.ts";
 
 /**
  * Character select. With no script every hero is simply listed; with it the
@@ -39,8 +39,8 @@ const elementName = (id: string) =>
         <Heading tag="h2">Pick a fighter.</Heading>
         <Paragraph maxWidth={46}>
           Each hero has their own engine and their own cards. Watch it run once,
-          then say the moves out loud. It helps. Every clip is a real duel
-          between two bots. Can't decide?{" "}
+          then say the moves out loud. It helps. Every clip is a turn from the
+          browser game, with the hands picked to show it off. Can't decide?{" "}
           <a href="#quiz">Let the quiz choose.</a>
         </Paragraph>
       </div>
@@ -134,11 +134,12 @@ const elementName = (id: string) =>
                 </Button>
                 <Button
                   element="link"
-                  href={printFile(hero.id)}
+                  href={GAME_URL}
                   target="_blank"
+                  rel="noopener"
                   emphasis="secondary"
                 >
-                  Print {hero.name.split(" ")[0]}'s deck
+                  Play {hero.name.split(" ")[0]} in a browser
                 </Button>
               </ButtonWrapper>
             </div>

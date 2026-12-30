@@ -4,7 +4,7 @@ import Heading from "@/components/Typography/Heading.astro";
 import Paragraph from "@/components/Typography/Paragraph.astro";
 import Button from "@/components/Button.astro";
 import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
-import { HEROES, heroPage, printFile } from "@/data/game.ts";
+import { GAME_URL, HEROES, heroPage } from "@/data/game.ts";
 import { FLOW, QUIZ_URL, SCENES } from "@/data/quiz.ts";
 
 /**
@@ -80,11 +80,12 @@ const emblems = import.meta.glob<{ default: ImageMetadata }>(
                 </Button>
                 <Button
                   element="link"
-                  href={printFile(hero.id)}
+                  href={GAME_URL}
                   target="_blank"
+                  rel="noopener"
                   emphasis="secondary"
                 >
-                  Print {first}'s deck
+                  Play {first} in a browser
                 </Button>
               </ButtonWrapper>
               <p class="quiz-invite_note">

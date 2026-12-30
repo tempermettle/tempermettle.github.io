@@ -1,14 +1,20 @@
 /**
  * Copy and facts for Muscle Memories, the focus of the home page.
  *
- * Numbers and rules match the public web app (rules v24.13). When the app's
- * card data changes, check HAND, JOBS, HEROES and FACTS against it.
+ * Numbers and rules match the public web app (rules v26-1). When the app's
+ * card data changes, run scripts/sync-cards.mjs and scripts/render-cards.mjs,
+ * then check HAND, JOBS, HEROES and FACTS against it.
  */
 
-/** The web app: lessons and bots, for when there is nobody to sit across from. */
+/** The current game: a story that teaches it, three rivals, and a friend's code. */
 export const GAME_URL = "https://tempermettle.github.io/muscle-memories-web/";
+/** The edition before it, with Memento, Nostalgia and the arenas. */
+export const CLASSIC_URL = `${GAME_URL}classic/`;
 
-/** Where the decks are. The PDFs come from scripts/build-print-and-play.mjs. */
+/**
+ * Where the decks are. The PDFs come from scripts/build-print-and-play.mjs and
+ * are still the edition in classic.ts.
+ */
 export const PRINT_URL = "/print-and-play/";
 export const printFile = (id: string) =>
   `${PRINT_URL}muscle-memories-${id}.pdf`;
@@ -24,7 +30,7 @@ export const FIRST = [
   },
   {
     q: "How do you win?",
-    a: "Everyone has health, and here it's called Mettle. You each start with about 20. Get theirs to 0 before they get yours there.",
+    a: "Everyone has health, and here it's called Mettle. You each start with 24. Get theirs to 0 before they get yours there.",
   },
   {
     q: "Why is it fun?",
@@ -36,31 +42,40 @@ export const FIRST = [
 export const FACTS = [
   { value: "7", label: "heroes, each with an engine" },
   { value: "6", label: "elements" },
-  { value: "134", label: "different cards" },
-  { value: "20", label: "cards in a first deck" },
+  { value: "135", label: "different cards" },
+  { value: "40", label: "cards in a deck, two of each" },
 ] as const;
 
 /** The opening hand, left to right. `card` is the file name in assets/game/cards. */
 export const HAND = [
-  { card: "magnetar-drop", alt: "Magnetar Drop, a Plasma grab" },
+  {
+    card: "magnetar-drop",
+    alt: "Magnetar Drop, a Plasma Grab",
+  },
   {
     card: "iron-strike",
-    alt: "Iron Strike, an Earth attack with 7 ATK and 3 DEF",
+    alt: "Iron Strike, an Earth attack with 6 ATK that blocks 3",
   },
   {
     card: "tether-hook",
-    alt: "Tether Hook, a Water attack with 7 ATK and 3 DEF",
+    alt: "Tether Hook, a Water attack with 4 ATK that blocks 3",
   },
   {
     card: "crimson-cleave",
-    alt: "Crimson Cleave, a Fire attack with 9 ATK and 4 DEF",
+    alt: "Crimson Cleave, a Fire attack with 10 ATK that blocks 3",
   },
   {
     card: "gale-strike",
-    alt: "Gale Strike, an Air attack with 7 ATK and 3 DEF",
+    alt: "Gale Strike, an Air attack with 4 ATK that blocks 3",
   },
-  { card: "null-bolt", alt: "Null Bolt, a Void attack with 6 ATK and 1 DEF" },
-  { card: "swoop", alt: "Swoop, an Air attack with 5 ATK and 2 DEF" },
+  {
+    card: "null-bolt",
+    alt: "Null Bolt, a Void attack with 4 ATK that blocks 3",
+  },
+  {
+    card: "swoop",
+    alt: "Swoop, an Air attack with 4 ATK that blocks 3",
+  },
 ] as const;
 
 /** One card, used three ways. `id` picks the scene the table plays out. */
@@ -68,17 +83,17 @@ export const JOBS = [
   {
     id: "attack",
     name: "Swing with it",
-    text: "Gale Strike hits for 7. Playing it costs two more Air cards from your hand, so the bigger you swing, the less you're holding when it's over.",
+    text: "Full Weight hits for 9. Playing it costs two Earth cards from your hand, so the bigger you swing, the less you're holding when it's over.",
   },
   {
     id: "pay",
     name: "Pay with it",
-    text: "Pitch it and it pays for one Air. It doesn't leave the table. It waits face up in your Memory, and three cards there buy a second attack or a super.",
+    text: "Pitch it and it pays for one Earth. It doesn't leave the table. It waits face up in your Memory. Once an attack connects, one card from there buys you another, and two buy a super.",
   },
   {
     id: "block",
     name: "Block with it",
-    text: "Hold on to it and it stops 3. If an 8 is coming, five still get through, unless you can bear to give up another card.",
+    text: "Hold on to it and it stops 3, like nearly every card in the game. If a 9 is coming, six still get through, unless you can bear to give up another card.",
   },
 ] as const;
 
@@ -96,7 +111,8 @@ export type ElementId = (typeof ELEMENTS)[number]["id"];
 
 /**
  * The roster. `id` is the emblem's file name in assets/game/heroes, and the
- * clip's in public/media/heroes. `clip` says what happens in it.
+ * clip's in public/media/heroes. `clip` says what happens in it. `rival` is the
+ * closest match in the printed edition.
  */
 export const HEROES = [
   {
@@ -104,10 +120,10 @@ export const HEROES = [
     name: "Arielle Salt",
     elements: ["air", "earth"],
     style: "Rushdown",
-    stars: 3,
-    text: "Attacks, stands up, and attacks again, for as long as there's gas in the tank.",
-    line: "Strike, Anchor, Strike.",
-    clip: "Gale Force makes Anchor free. Arielle stands, attacks from the wall, stands again and swings Cyclone Cut.",
+    stars: 2,
+    text: "Spends the cards in the wall to stand up and swing again, for as long as there's wall left.",
+    line: "Attack, Latch, attack again. Land the light one first.",
+    clip: "Swoop lands, Latch stands Arielle up, and Gale Strike hits for 11. Another Latch, then Cyclone Cut burns the rest of the wall.",
     rival: "Art Tillery",
   },
   {
@@ -116,9 +132,9 @@ export const HEROES = [
     elements: ["fire", "void"],
     style: "Midrange",
     stars: 2,
-    text: "Hits harder for every card in Memory. Past a point the rage wants paying too, and it takes health.",
+    text: "Hits harder as Memory fills up. Fill it too far and the rage starts taking Mettle.",
     line: "A cheap attack, Shadowstep, then swing a sword.",
-    clip: "Two Shadowsteps push Drew to four cards in Memory. That's Blood Rage, and Remnant Edge hits for 10.",
+    clip: "Rushing Fang is blocked, so Drew Shadowsteps. Hunger fills the Memory, Blood Rage starts, and Remnant Edge swings for 10.",
     rival: "Anne Kerr",
   },
   {
@@ -127,9 +143,9 @@ export const HEROES = [
     elements: ["air", "water"],
     style: "Midrange",
     stars: 2,
-    text: "Throws a hook, and now you're tied together. Every follow-up gets cheaper, for both of you.",
-    line: "Hook Throw, attack, then go again for less.",
-    clip: "Hook Throw tethers Drew Blood, so the Chain Link costs 1 less. Anne attacks twice, then adds Sanzu Crossing.",
+    text: "Throws a hook, and now you're tied together. Going again gets cheaper, for both of you.",
+    line: "Hook Throw, attack, then go again for free.",
+    clip: "Hook Throw tethers Drew Blood, so every Chain Link is free. Two attacks land, and Sanzu Crossing hits five more times.",
     rival: "Drew Blood",
   },
   {
@@ -138,9 +154,9 @@ export const HEROES = [
     elements: ["fire", "air"],
     style: "Zoner",
     stars: 2,
-    text: "Sticks bombs to your side of the table and waits. Land a hit and you can hand one back.",
-    line: "Set a bomb, attack next turn, plant it when you connect.",
-    clip: "Firestorm throws two bombs and sets them off. An attack lands, plants a third, and Short Fuse blows that one too.",
+    text: "Throws bombs in front of your wall and waits. Hit back and you can hand one over.",
+    line: "Throw a bomb, keep swinging, and let it go off next turn.",
+    clip: "Firestorm throws two bombs and sets them both off. Blast Radius hits, plants a third, and Short Fuse blows that one too.",
     rival: "Arielle Salt",
   },
   {
@@ -149,9 +165,9 @@ export const HEROES = [
     elements: ["earth", "fire"],
     style: "Midrange",
     stars: 3,
-    text: "Bakes minions that fight for a while, go stale, and get up again.",
-    line: "Block with a minion, raise it next turn, then Strike.",
-    clip: "Fresh Batch lets Brie Rise three times in one turn. Each minion gets up and attacks at once.",
+    text: "Bakes a small army. Each loaf fights, goes stale, and gets up again.",
+    line: "Block with a minion, then Rise it and send it at them.",
+    clip: "Fresh Batch lets Brie Rise three times in one turn. Each minion gets up and attacks at once, then Hearth Strike follows.",
     rival: "Paul Ariety",
   },
   {
@@ -160,9 +176,9 @@ export const HEROES = [
     elements: ["water", "plasma"],
     style: "Grappler",
     stars: 2,
-    text: "Puts a magnet on you and lets you think about it. The grab comes next turn.",
-    line: "Strike, Magnetize, then Grab next turn.",
-    clip: "Brie Auche is already magnetized, so Tidal Breaker grabs for 12 instead of 6. Then the magnet goes back on.",
+    text: "Drags cards out of your wall, then grabs you. A Grab can't be blocked.",
+    line: "Hit them, pull their wall apart, then Grab.",
+    clip: "Breaker Lariat and Maglev Step make Brie's wall count for less. Deluge Drop grabs for 6, and Tidal Breaker grabs again for 5.",
     rival: "Brie Auche",
   },
   {
@@ -171,9 +187,9 @@ export const HEROES = [
     elements: ["void", "plasma"],
     style: "Zoner",
     stars: 3,
-    text: "Loads the wall with orbs, one quiet turn at a time, then lets them all go in one long string.",
-    line: "Set an orb every turn. Attack with it on the next.",
-    clip: "Cass attacks out of the wall, teleports back to standing, and uses Rewrite to reload the wall mid-string.",
+    text: "Loads the wall with orbs, then fires them one after another. Each one that lands puts her back on her feet.",
+    line: "Set an orb at the end of every turn. Fire them from the wall.",
+    clip: "Three orbs come out of the wall in a row, and each one that lands stands Cass up again. Then Singularity hits for 10.",
     rival: "Paul Ariety",
   },
 ] as const;
@@ -255,13 +271,34 @@ export const ERAS = [
     version: "v24.13",
     title: "Seven heroes",
     text: "The heroes return, each with an engine. They all sit the same test: ignoring the engine must never win more.",
-    cut: ["Parry cards"],
+    cut: ["Parry cards", "Pokes", "Arenas"],
+  },
+  {
+    date: "December 2026",
+    version: "v25",
+    title: "Cheaper play",
+    text: "Every card costs one less, going again costs one Memory instead of three, and a super costs two. Turns get longer. Grabs change too: now they check how many cards are in your wall.",
+    cut: ["Rattle"],
+  },
+  {
+    date: "December 2026",
+    version: "v26-0",
+    title: "Back to four and three",
+    text: "I rebuilt every card around the same two numbers: hit for 4, block 3. Blocking is flat now, and all seven heroes start with the same 24 Mettle.",
+    cut: ["The same ATK for everybody"],
+  },
+  {
+    date: "December 2026",
+    version: "v26-1",
+    title: "A 4, a 5 and a 6",
+    text: "With the numbers that even, every attack asked the same question. So now they vary. Two cards stop a 4, a 5 or a 6. Block with one and you take 1, 2 or 3.",
+    cut: [],
   },
   {
     date: "Today",
-    version: "Print and play",
-    title: "Ready for your table",
-    text: "Seven decks to print and cut at home. A web app teaches the rules, and it has three bots for the nights nobody's around.",
+    version: "Online",
+    title: "Drew wakes up with a belt",
+    text: "The game moves to the browser with painted cards. A story in three parts teaches you to play it, three rivals are there to practise on, and a code gets you a duel with a friend. It's new, so the numbers may still move.",
     cut: [],
   },
 ] as const;
@@ -278,35 +315,43 @@ export const TABLE = [
   },
   {
     title: "The pieces are real",
-    text: "Art's bombs sit on top of your cards. Anne's tether is a coin on your hero. You pick them up, you move them, and now and then you get to hand one back.",
+    text: "Art's bombs sit in front of your wall. Anne's tether is a coin on your hero. You pick them up, you move them, and now and then you get to hand one back.",
   },
 ] as const;
 
-/** Questions from the first game. Rules answers match the printed rules page. */
+/** Questions from the first game. Rules answers match the web app. */
 export const ASKED = [
   {
     q: "Do I need to be good at fighting games?",
-    a: "No. The ideas come with you, and the reflexes can stay home. If you can take 3 away from 7, you're ready.",
+    a: "No. The ideas come with you, and the reflexes can stay home. If you can take 3 away from 9, you're ready.",
   },
   {
     q: "How much do I have to remember?",
-    a: "Attack, block, and spend 3 Memory to go again. That's all you have to carry. The rest is printed on the cards, and every deck comes with the rules on one page.",
+    a: "Attack, block, and spend 1 Memory to go again. That's all you have to carry. The rest is printed on the cards, and the browser game will explain any of them while you play.",
   },
   {
     q: "Can I block only part of a hit?",
-    a: "Yes. Block with as many cards as you like, add up the blue numbers, and whatever's left gets through. Some attacks do something extra if any damage lands, and some limit how many cards can block. The card will always tell you.",
+    a: "Yes. Block with as many cards as you like. Nearly every one stops 3, and whatever's left gets through. Some attacks do something extra if any damage lands, and some limit how many cards can block. The card will always tell you.",
   },
   {
     q: "What's the wall?",
-    a: "It's where you put a card you'll want later. At the end of your turn you can set one there, face down. You can play it from the wall, but it can't block or pay for anything while it's in there.",
+    a: "It's where you put a card you'll want later. At the end of your turn you can set one there, face down. You can play it from the wall, but it can't block or pay for anything while it's in there. There's room for four.",
   },
   {
     q: "What if I run out of cards?",
-    a: "Shuffle your graveyard into a new deck and keep going. Only Nostalgia, the longest format, ends when the cards do.",
+    a: "Shuffle your graveyard into a new deck and keep going. What you've kept in Memory stays where it is.",
   },
   {
     q: "Who should I play first?",
-    a: "Whoever looks like fun. Then give your friend that hero's closest match. You'll find the name on the hero's page.",
+    a: "Whoever looks like fun. The story starts you off as Drew Blood, and anyone marked 2 of 3 is a fair place to begin.",
+  },
+  {
+    q: "Can I play a friend who isn't here?",
+    a: "Yes. Pick Play a person in the browser game, and it gives you a code to send them. You both need to be there at the same time. This part's new, so be patient with it.",
+  },
+  {
+    q: "Are the printed decks the same game?",
+    a: "Not quite. They're an earlier edition, v24.13, where cards cost more and going again takes 3 Memory. It still plays from start to finish on its own. Just make sure you've both brought the same one.",
   },
 ] as const;
 
@@ -323,7 +368,7 @@ export const TEACHING = [
 export const PRINT_STEPS = [
   {
     title: "Pick two heroes",
-    text: "One each. Every deck names its closest match, and that makes the best first game. Start with Memento, the 20-card format.",
+    text: "One each. Every deck names its closest match, and that makes the best first game. Start with Memento, the 20-card format, and go by the rules page in the PDF.",
   },
   {
     title: "Print at 100%",

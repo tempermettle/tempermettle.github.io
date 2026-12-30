@@ -24,22 +24,21 @@ const { render = true } = Astro.props;
         <span>Your turn</span>
       </Heading>
       <Paragraph variant="large" maxWidth={40}>
-        Print two decks and find someone to sit across from. If it's only you
-        tonight, the browser version has lessons and three bots.
+        Start the story and it'll teach you as you go. After that, pick one of
+        three rivals, or send a friend a code.
       </Paragraph>
       <ButtonWrapper>
-        <Button element="link" href={PRINT_URL} class="lg">
-          Print and play
-        </Button>
         <Button
           element="link"
           href={GAME_URL}
           target="_blank"
           rel="noopener"
-          emphasis="secondary"
           class="lg"
         >
           Play in a browser
+        </Button>
+        <Button element="link" href={PRINT_URL} emphasis="secondary" class="lg">
+          Print and play
         </Button>
       </ButtonWrapper>
     </div>

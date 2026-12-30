@@ -2,7 +2,7 @@
 import type { ImageMetadata } from "astro";
 import { card as find } from "@/data/cards.ts";
 
-/** A card at table size: name, cost, element, ATK and DEF, and no rules text. */
+/** A card at table size: name, cost, element, ATK and block, and no rules text. */
 interface Props {
   /** Set to `false` to skip rendering this component and its children. */
   render?: boolean;
@@ -33,7 +33,7 @@ const icons = import.meta.glob<{ default: ImageMetadata }>(
         {card.startup.map((element) => (
           <span
             class="mini-card_pip"
-            style={`--_pip: var(--element-${element})`}
+            style={`--_pip: ${element === "any" ? "#9a9384" : `var(--element-${element})`}`}
           />
         ))}
       </span>
@@ -44,7 +44,7 @@ const icons = import.meta.glob<{ default: ImageMetadata }>(
         height="24"
       />
       <span class="mini-card_atk">{card.atk}</span>
-      <span class="mini-card_def">{card.def}</span>
+      <span class="mini-card_block">{card.block}</span>
     </div>
   )
 }
@@ -105,7 +105,7 @@ const icons = import.meta.glob<{ default: ImageMetadata }>(
         }
       }
       .mini-card_atk,
-      .mini-card_def {
+      .mini-card_block {
         font-size: 1.125rem;
         font-weight: 700;
         line-height: 1;
@@ -117,7 +117,7 @@ const icons = import.meta.glob<{ default: ImageMetadata }>(
       .mini-card_atk {
         grid-area: 3 / 1;
       }
-      .mini-card_def {
+      .mini-card_block {
         grid-area: 3 / 3;
         justify-self: end;
         color: var(--element-air);

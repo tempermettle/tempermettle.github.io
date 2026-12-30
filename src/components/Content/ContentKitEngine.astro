@@ -4,7 +4,7 @@ import type { HEROES } from "@/data/game.ts";
 import type { Kit } from "@/data/kits.ts";
 
 /**
- * How the kit works: the engine in three moves, then a real turn of it. Each
+ * How the kit works: the engine in three moves, then one turn of it. Each
  * moment beside the clip jumps the clip to that point.
  */
 interface Props {
@@ -49,7 +49,9 @@ const first = hero.name.split(" ")[0];
             aria-label={hero.clip}
           />
           <figcaption class="kit-engine_caption">
-            <span>A real turn, played by two bots in the web app.</span>
+            <span>
+              A turn from the browser game, with the hands picked for it.
+            </span>
             <button type="button" class="kit-engine_toggle" hidden>
               Play the clip
             </button>
