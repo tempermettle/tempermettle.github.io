@@ -29,7 +29,7 @@ const { render = true } = Astro.props;
 
 {
   render && (
-    <div class="mixtape_wrap" data-keep="mixtape">
+    <div class="mixtape_wrap is-tucked" data-keep="mixtape">
       <canvas class="mixtape_walls" aria-hidden="true" />
       <section
         class="mixtape_panel"
@@ -411,6 +411,25 @@ const { render = true } = Astro.props;
       &.is-open {
         .mixtape_tab {
           transform: translateY(110%);
+        }
+      }
+      /* On a small screen it would cover the words, so it ducks out of the way. */
+      @media (width < 48rem) or (height < 30rem) {
+        &.is-tucked .mixtape_tab:not(:has(:focus-visible)) {
+          transform: translateY(110%);
+        }
+        /* Only the cassette and its key, until there's a song to name. */
+        &:not(.has-played, .is-finding) {
+          .mixtape_open {
+            padding-right: 0.75rem;
+          }
+          .mixtape_words {
+            position: absolute;
+            width: 0.0625rem;
+            height: 0.0625rem;
+            overflow: hidden;
+            clip-path: inset(50%);
+          }
         }
       }
 

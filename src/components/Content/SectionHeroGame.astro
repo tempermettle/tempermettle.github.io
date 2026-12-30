@@ -98,6 +98,12 @@ const middle = (HAND.length - 1) / 2;
       min-height: 100svh;
       margin-bottom: var(--_over);
       padding-top: clamp(5.75rem, 12svh, 7.5rem);
+      /* The deck box stands above the words, as tall as StageProp makes it. */
+      @media (width < 48rem) or (height < 30rem) {
+        padding-top: calc(
+          var(--nav-height) + 2.5rem + min(17rem, 34vw, 20svh) * 1.105
+        );
+      }
       overflow-x: clip;
 
       /* One pool of light under the hand, across both sections. */
@@ -192,6 +198,10 @@ const middle = (HAND.length - 1) / 2;
           translate: calc(var(--i) * -14%) -30%;
           rotate: calc(var(--i) * (-4.5deg - var(--open) * 1.5deg));
           scale: 1.4;
+          /* Not up over the buttons, which are right above it on a phone. */
+          @media (width < 48rem) or (height < 30rem) {
+            translate: calc(var(--i) * -14%) 0;
+          }
         }
       }
       .hero-game_card {

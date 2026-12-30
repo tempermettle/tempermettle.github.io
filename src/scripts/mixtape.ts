@@ -170,7 +170,10 @@ export function mixtape(): void {
     key.setAttribute("aria-label", on ? "Pause the tape" : "Play the tape");
 
     // Until it has played once, the tab is only a way in.
-    if (on) wrap.classList.add("has-played");
+    if (on && !wrap.classList.contains("has-played")) {
+      wrap.classList.add("has-played");
+      wrap.classList.remove("is-tucked");
+    }
     if (!wrap.classList.contains("has-played")) return;
     title.textContent = song;
     // The deck only gives up like this when Spotify never loaded.
@@ -231,6 +234,7 @@ export function mixtape(): void {
         return void setTimeout(started, 100);
       ready = true;
       wrap.classList.add("is-built");
+      wrap.classList.remove("is-finding");
       pace();
       showMuted();
       if (asked) {
@@ -249,6 +253,7 @@ export function mixtape(): void {
   key.addEventListener("click", () => {
     if (!ready) {
       artist.textContent = "Finding the tape";
+      wrap.classList.add("is-finding");
       asked = Date.now();
       fetchDeck();
     } else if (playing || asked) {
@@ -276,6 +281,29 @@ export function mixtape(): void {
     move?.stop();
     move = null;
   });
+
+  // A small screen has no corner to spare. The tab waits for the end of the
+  // page, where the footer leaves it room. Once there's music, it also comes up
+  // when you scroll back, and goes again as you read on.
+  let last = window.scrollY;
+  let touched = 0;
+  const tuck = () => {
+    const y = window.scrollY;
+    const end = document.documentElement.scrollHeight - window.innerHeight;
+    const on = wrap.matches(".has-played, .is-finding");
+    if (y > end - 8) wrap.classList.remove("is-tucked");
+    else if (!on || y > last + 8) wrap.classList.add("is-tucked");
+    // The page moves itself back at times, as the quiz does. That isn't you.
+    else if (y < last - 8 && Date.now() - touched < 1000)
+      wrap.classList.remove("is-tucked");
+    if (Math.abs(y - last) > 8) last = y;
+  };
+  const touch = () => (touched = Date.now());
+  window.addEventListener("touchmove", touch, { passive: true });
+  window.addEventListener("wheel", touch, { passive: true });
+  window.addEventListener("scroll", tuck, { passive: true });
+  // A page can grow without a scroll, and the body outlives every page.
+  new ResizeObserver(tuck).observe(document.body);
 
   // A pointer heading for the tab is reason enough to go and fetch the deck.
   find("open").addEventListener(
