@@ -65,6 +65,11 @@ const shot = shots[`/src/assets/shelf/stage-${object}.png`]?.default;
         --_w: min(17rem, 50vw, 30svh);
         top: calc(100svh - var(--_w) * 1.1 - 2.5rem);
         aspect-ratio: 192 / 212;
+        /* No room under the words on a phone, so it stands above them. */
+        @media (width < 48rem) or (height < 30rem) {
+          --_w: min(17rem, 34vw, 20svh);
+          top: calc(var(--nav-height) + 1.25rem);
+        }
         img {
           left: -12.5%;
           top: -9.4%;

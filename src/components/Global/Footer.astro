@@ -106,6 +106,12 @@ const { render = true } = Astro.props;
       padding-inline: var(--site-margin);
       color: var(--text);
       border-top: var(--border-width) solid var(--border);
+      /* Room at the very end for the mixtape's tab. */
+      @media (width < 48rem) or (height < 30rem) {
+        padding-bottom: calc(
+          var(--space-6) + 3.25rem + env(safe-area-inset-bottom, 0px)
+        );
+      }
     }
 
     .footer_inner {
