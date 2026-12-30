@@ -73,23 +73,23 @@ export const GRUDGE_HEROES = [
 export const GRUDGE_CARDS = [
   {
     id: "attic-ghost",
-    alt: "Attic Ghost, a Hoarding shade. Costs 2, 5 Power.",
+    alt: "Attic Ghost, a Hoarding shade. Costs 2, 3 Power.",
   },
   {
     id: "wick",
-    alt: "Wick, a Kindling hero. Once a night, when one of your familiars is boosted, draw 1 card.",
+    alt: "Wick, a Kindling hero. Once a night, when one of your familiars is boosted, draw 2 cards.",
   },
   {
     id: "basement-vampire",
-    alt: "Basement Vampire, a Leeching shade. Costs 3, 8 Power.",
+    alt: "Basement Vampire, a Leeching shade. Costs 3, 7 Power.",
   },
   {
     id: "furnace-hound",
-    alt: "Furnace Hound, a Kindling beast. Costs 3, 7 Power.",
+    alt: "Furnace Hound, a Kindling beast. Costs 3, 5 Power.",
   },
   {
     id: "doorbell-camera",
-    alt: "Doorbell Camera, a Naming ward. Look at your rival's hand and discard a hex from it. 3 Power.",
+    alt: "Doorbell Camera, a Naming ward. Costs 2 from your Grudge, 3 Power. Look at your rival's hand and discard a hex from it.",
   },
 ] as const;
 
