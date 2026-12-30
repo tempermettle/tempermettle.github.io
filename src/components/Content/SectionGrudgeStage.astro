@@ -1,10 +1,14 @@
 ---
+import Button from "@/components/Button.astro";
 import StageProp from "@/components/Item/StageProp.astro";
+import Heading from "@/components/Typography/Heading.astro";
+import Paragraph from "@/components/Typography/Paragraph.astro";
+import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
+import ContentWrapper from "@/components/Wrapper/ContentWrapper.astro";
 
 /**
- * The slate from the shelf, and under it the game, whole. The game sits in a
- * frame so the mixtape can play on around it. It is a table, not a page, so
- * the frame stays one screen tall and the game scrolls inside it.
+ * The slate from the shelf, and under it the way into the game. The game is
+ * published from its own repository, so this page never holds a copy of it.
  */
 interface Props {
   /** Set to `false` to skip rendering this component and its children. */
@@ -12,13 +16,40 @@ interface Props {
 }
 
 const { render = true } = Astro.props;
+const PLAY_URL = "/Grudge/";
 ---
 
 {
   render && (
     <section class="grudge-stage_wrap">
       <StageProp object="grudge" />
-      <iframe src="/grudge/table/index.html" title="Grudge, the card game" />
+      <ContentWrapper centered>
+        <Heading tag="h1" variant="h2" maxWidth={20}>
+          Somebody killed Moss
+        </Heading>
+        <Paragraph variant="large" maxWidth={46}>
+          Nine schools of magic run this city after dark. They all watched the
+          same tape, and each one saw a different face. Pick your schools,
+          summon whoever answers the chalk and settle it in the street.
+        </Paragraph>
+        <Paragraph maxWidth={46}>
+          It's a card game for two. Play a practice rival, or send somebody an
+          invite.
+        </Paragraph>
+        <ButtonWrapper>
+          <Button element="link" href={PLAY_URL} data-astro-reload>
+            Play Grudge
+          </Button>
+          <Button
+            element="link"
+            href={`${PLAY_URL}#how-to-play`}
+            emphasis="secondary"
+            data-astro-reload
+          >
+            How to play
+          </Button>
+        </ButtonWrapper>
+      </ContentWrapper>
     </section>
   )
 }
@@ -26,16 +57,13 @@ const { render = true } = Astro.props;
 <script>
   import { onPage } from "@/scripts/page.ts";
 
-  onPage((leaving) => {
-    const wrap = document.querySelector<HTMLElement>(".grudge-stage_wrap");
-    const frame = wrap?.querySelector("iframe");
-    if (!wrap || !frame) return;
+  onPage(() => {
     // An invite link carries its code after the #. Hand it on to the game.
-    if (location.hash.startsWith("#join-"))
-      frame.src = `/grudge/table/index.html${location.hash}`;
-    const show = () => wrap.classList.add("is-in");
-    if (frame.contentDocument?.readyState === "complete") show();
-    frame.addEventListener("load", show, { signal: leaving });
+    if (
+      document.querySelector(".grudge-stage_wrap") &&
+      location.hash.startsWith("#join-")
+    )
+      location.replace(`/Grudge/${location.hash}`);
   });
 </script>
 
@@ -43,28 +71,11 @@ const { render = true } = Astro.props;
   @layer components {
     .grudge-stage_wrap {
       position: relative;
-      /* The slate stands above the game, as tall as StageProp makes it. */
+      /* The slate stands above the words, as tall as StageProp makes it. */
       padding: calc(
-          var(--nav-height) + 2.5rem + min(15rem, 48vw, 30svh) * 1.235
+          var(--nav-height) + 3.5rem + min(15rem, 48vw, 30svh) * 1.235
         )
         var(--site-margin) 6rem;
-      iframe {
-        display: block;
-        width: 100%;
-        height: max(100svh - 2rem, 47.5rem);
-        border: 0;
-        border-radius: 0.75rem;
-        background: #23262b;
-        box-shadow: 0 1.25rem 2.5rem rgb(30 24 8 / 30%);
-        color-scheme: dark;
-        @media (scripting: enabled) {
-          opacity: 0;
-          transition: opacity 500ms;
-        }
-      }
-      &.is-in iframe {
-        opacity: 1;
-      }
     }
   }
 </style>
