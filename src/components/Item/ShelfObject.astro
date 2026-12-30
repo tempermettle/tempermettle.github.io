@@ -1,6 +1,7 @@
 ---
 import type { ImageMetadata } from "astro";
 import { getImage } from "astro:assets";
+import mark from "@/assets/grudge/mark.webp";
 import { TAPE_TITLE, type ObjectId } from "@/data/projects.ts";
 
 /**
@@ -305,33 +306,13 @@ const top = (index: number) =>
             <text x="150" y="164" class="shelf-object_chalk">
               Grudge
             </text>
-            <path
-              d="M92 178q58-6 118 2"
-              fill="none"
-              stroke="#f1ebdc"
-              stroke-width="2.6"
-              stroke-linecap="round"
-            />
-            <circle
-              cx="150"
-              cy="250"
-              r="50"
-              fill="none"
-              stroke="#f1ebdc"
-              stroke-width="3"
-            />
-            <path
-              d="M150 300l43.3-75h-86.6z"
-              fill="none"
-              stroke="#ff8f6b"
-              stroke-width="2.6"
-              stroke-linejoin="round"
-            />
-            <path
-              d="M126.3 197l-5.7-12.8M150 192v-14M173.7 197l5.7-12.8"
-              stroke="#f1ebdc"
-              stroke-width="3"
-              stroke-linecap="round"
+            <image
+              href={mark.src}
+              x="75"
+              y="168"
+              width="150"
+              height="150"
+              class="shelf-object_mark"
             />
           </g>
           <rect
@@ -374,10 +355,14 @@ const top = (index: number) =>
         text-anchor: middle;
       }
       .shelf-object_chalk {
-        font-family: var(--font-hand);
-        font-size: 60px;
+        font-family: var(--font-chalk);
+        font-weight: 700;
+        font-size: 51px;
         fill: #f1ebdc;
         text-anchor: middle;
+      }
+      .shelf-object_mark {
+        mix-blend-mode: lighten;
       }
       .shelf-object_sheet {
         font-family: var(--display-family);

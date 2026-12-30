@@ -5,7 +5,6 @@ import Paragraph from "@/components/Typography/Paragraph.astro";
 import Button from "@/components/Button.astro";
 import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
 import { heroData } from "@/data/cards.ts";
-import { PRINT_VERSION } from "@/data/classic.ts";
 import { QUIZ_URL } from "@/data/quiz.ts";
 import { ELEMENTS, GAME_URL, printFile, type HEROES } from "@/data/game.ts";
 
@@ -19,7 +18,7 @@ interface Props {
 const { render = true, hero } = Astro.props;
 const { mettle, grasp, wall } = heroData(hero.id);
 const files = import.meta.glob<{ default: ImageMetadata }>(
-  "/src/assets/game/{heroes,elements}/*.svg",
+  "/src/assets/game/{portraits,elements}/*.{svg,webp}",
   { eager: true },
 );
 const stats = [
@@ -35,8 +34,8 @@ const stats = [
   render && (
     <div class="kit-intro_wrap">
       <img
-        class="kit-intro_emblem"
-        src={files[`/src/assets/game/heroes/${hero.id}.svg`].default.src}
+        class="kit-intro_portrait"
+        src={files[`/src/assets/game/portraits/${hero.id}.svg`].default.src}
         alt=""
         width="400"
         height="500"
@@ -47,7 +46,7 @@ const stats = [
           {hero.elements.map((id) => (
             <span class="kit-intro_element">
               <img
-                src={files[`/src/assets/game/elements/${id}.svg`].default.src}
+                src={files[`/src/assets/game/elements/${id}.webp`].default.src}
                 alt=""
                 width="24"
                 height="24"
@@ -87,7 +86,7 @@ const stats = [
             emphasis="secondary"
             class="lg"
           >
-            Print the {PRINT_VERSION} deck
+            Print {hero.name.split(" ")[0]}'s deck
           </Button>
         </ButtonWrapper>
         <p class="kit-intro_quiz">
@@ -109,7 +108,7 @@ const stats = [
         grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
       }
 
-      .kit-intro_emblem {
+      .kit-intro_portrait {
         display: block;
         width: 100%;
         max-width: 26rem;

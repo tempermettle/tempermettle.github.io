@@ -8,8 +8,8 @@ import Button from "@/components/Button.astro";
 import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
 import ContentFormatsMain from "@/components/Content/ContentFormatsMain.astro";
 import ContentFormatsHeroes from "@/components/Content/ContentFormatsHeroes.astro";
-import { PRINT_VERSION } from "@/data/classic.ts";
-import { CLASSIC_URL, GAME_URL, PRINT_URL } from "@/data/game.ts";
+import { CLASSIC_VERSION } from "@/data/classic.ts";
+import { CLASSIC_URL, GAME_URL, CLASSIC_PRINT_URL } from "@/data/game.ts";
 ---
 
 <Layout
@@ -28,7 +28,7 @@ import { CLASSIC_URL, GAME_URL, PRINT_URL } from "@/data/game.ts";
         Memento.
       </Paragraph>
       <Paragraph maxWidth={50}>
-        This page is for the printed edition, {PRINT_VERSION}. The{" "}
+        This page is for an older edition, {CLASSIC_VERSION}. The{" "}
         <a href={GAME_URL} target="_blank" rel="noopener">current game</a>{" "}
         plays one format, Instinct, and everyone in it starts with 24 Mettle.
       </Paragraph>
@@ -50,11 +50,11 @@ import { CLASSIC_URL, GAME_URL, PRINT_URL } from "@/data/game.ts";
     <ContentWrapper data-reveal="single">
       <Heading tag="h2" maxWidth={20}>Start with twenty cards.</Heading>
       <Paragraph maxWidth={50}>
-        Every PDF has all three formats in it. Print the cards once for Memento,
-        twice for Instinct, or three times for Nostalgia.
+        Every {CLASSIC_VERSION} PDF has all three formats in it. Print the cards once
+        for Memento, twice for Instinct, or three times for Nostalgia.
       </Paragraph>
       <ButtonWrapper>
-        <Button element="link" href={PRINT_URL} class="lg">
+        <Button element="link" href={CLASSIC_PRINT_URL} class="lg">
           Print and play
         </Button>
         <Button

@@ -11,7 +11,7 @@ interface Props {
 
 const { render = true } = Astro.props;
 const icons = import.meta.glob<{ default: ImageMetadata }>(
-  "/src/assets/game/elements/*.svg",
+  "/src/assets/game/elements/*.webp",
   { eager: true },
 );
 ---
@@ -31,7 +31,8 @@ const icons = import.meta.glob<{ default: ImageMetadata }>(
           >
             <img
               src={
-                icons[`/src/assets/game/elements/${element.id}.svg`].default.src
+                icons[`/src/assets/game/elements/${element.id}.webp`].default
+                  .src
               }
               alt=""
               width="48"

@@ -26,11 +26,11 @@ interface Props {
 
 const { render = true } = Astro.props;
 const icons = import.meta.glob<{ default: ImageMetadata }>(
-  "/src/assets/game/elements/*.svg",
+  "/src/assets/game/elements/*.webp",
   { eager: true },
 );
 const icon = (id: string) =>
-  icons[`/src/assets/game/elements/${id}.svg`].default.src;
+  icons[`/src/assets/game/elements/${id}.webp`].default.src;
 
 const keysWhere = (part: "element" | "archetype", id: string) =>
   OUTCOMES.filter((outcome) => outcome[part] === id)

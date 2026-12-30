@@ -17,17 +17,23 @@ interface Props {
 
 const { render = true } = Astro.props;
 const emblems = import.meta.glob<{ default: ImageMetadata }>(
-  "/src/assets/game/heroes/*.svg",
+  "/src/assets/game/heroes/*.webp",
   { eager: true },
 );
 const emblem = (id: string) =>
-  emblems[`/src/assets/game/heroes/${id}.svg`].default.src;
+  emblems[`/src/assets/game/heroes/${id}.webp`].default.src;
+const portraits = import.meta.glob<{ default: ImageMetadata }>(
+  "/src/assets/game/portraits/*.svg",
+  { eager: true },
+);
+const portrait = (id: string) =>
+  portraits[`/src/assets/game/portraits/${id}.svg`].default.src;
 const icons = import.meta.glob<{ default: ImageMetadata }>(
-  "/src/assets/game/elements/*.svg",
+  "/src/assets/game/elements/*.webp",
   { eager: true },
 );
 const icon = (id: string) =>
-  icons[`/src/assets/game/elements/${id}.svg`].default.src;
+  icons[`/src/assets/game/elements/${id}.webp`].default.src;
 const elementName = (id: string) =>
   ELEMENTS.find((element) => element.id === id)?.name;
 ---
@@ -56,7 +62,7 @@ const elementName = (id: string) =>
             aria-selected={index === 0 ? "true" : "false"}
             tabindex={index === 0 ? 0 : -1}
           >
-            <img src={emblem(hero.id)} alt="" width="400" height="500" />
+            <img src={portrait(hero.id)} alt="" width="400" height="500" />
             <span class="roster-main_tab-name">{hero.name}</span>
           </button>
         ))}

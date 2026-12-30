@@ -1,0 +1,169 @@
+---
+import { Image } from "astro:assets";
+import Heading from "@/components/Typography/Heading.astro";
+import Paragraph from "@/components/Typography/Paragraph.astro";
+import ContentWrapper from "@/components/Wrapper/ContentWrapper.astro";
+import {
+  GRUDGE_CARDS,
+  GRUDGE_HEROES,
+  grudgeCard,
+  grudgeHero,
+} from "@/data/grudge.ts";
+
+/** What Grudge looks like: a handful of its cards, then its ten heroes. */
+interface Props {
+  /** Set to `false` to skip rendering this component and its children. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+---
+
+{
+  render && (
+    <section class="grudge-cast_wrap">
+      <ul class="grudge-cast_cards" data-reveal="single">
+        {GRUDGE_CARDS.map((card) => (
+          <li>
+            <Image
+              src={grudgeCard(card.id)}
+              alt={card.alt}
+              widths={[250, 500]}
+              sizes="(width >= 64rem) 15rem, 40vw"
+            />
+          </li>
+        ))}
+      </ul>
+      <ContentWrapper centered>
+        <Heading tag="h2">Ten heroes, ten jobs</Heading>
+        <Paragraph maxWidth={46}>
+          Nine of them speak for a school. The tenth sets out the chairs. Cards
+          from your hero's own school go in at full count, and from anywhere
+          else it's one copy fewer.
+        </Paragraph>
+      </ContentWrapper>
+      <ul class="grudge-cast_heroes">
+        {GRUDGE_HEROES.map((hero) => (
+          <li data-reveal="row">
+            <img
+              src={grudgeHero(hero.id).src}
+              alt=""
+              width="400"
+              height="500"
+              loading="lazy"
+            />
+            <h3>{hero.name}</h3>
+            <p class="grudge-cast_school">{hero.school}</p>
+            <p>{hero.job}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="grudge-cast_credit">
+        Card drawings are built from icons at{" "}
+        <a href="https://game-icons.net">game-icons.net</a>, used under CC BY
+        3.0.
+      </p>
+    </section>
+  )
+}
+
+<style is:global>
+  @layer components {
+    .grudge-cast_wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-8);
+      padding: 0 var(--site-margin) 6rem;
+      overflow-x: clip;
+
+      .grudge-cast_cards {
+        display: flex;
+        justify-content: center;
+        --_w: min(15rem, 34vw);
+        li {
+          flex: none;
+          width: var(--_w);
+          margin-inline: calc(var(--_w) * -0.09);
+          /* A held hand: the middle card highest, the rest falling away. */
+          rotate: calc(var(--_k) * 5deg);
+          translate: 0 calc(var(--_k) * var(--_k) * var(--_w) * 0.055);
+          transition: translate var(--dur-base) var(--ease-temper);
+          &:nth-child(1) {
+            --_k: -2;
+          }
+          &:nth-child(2) {
+            --_k: -1;
+          }
+          &:nth-child(3) {
+            --_k: 0;
+          }
+          &:nth-child(4) {
+            --_k: 1;
+          }
+          &:nth-child(5) {
+            --_k: 2;
+          }
+          @media (hover: hover) {
+            &:hover {
+              translate: 0
+                calc(var(--_k) * var(--_k) * var(--_w) * 0.055 - 0.75rem);
+            }
+          }
+        }
+        img {
+          display: block;
+          width: 100%;
+          height: auto;
+          border-radius: 4% / 3%;
+          box-shadow: var(--shadow-lift);
+        }
+      }
+      .grudge-cast_heroes {
+        width: 100%;
+        max-width: 72rem;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-6) var(--site-gutter);
+        @media (width >= 48rem) {
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
+        img {
+          display: block;
+          width: 100%;
+          height: auto;
+          margin-bottom: 0.75rem;
+          border-radius: var(--radius-small);
+          box-shadow: var(--shadow-card);
+        }
+        h3,
+        p {
+          &::before,
+          &::after {
+            content: none;
+          }
+        }
+        h3 {
+          font-family: var(--display-family);
+          font-size: 1.75rem;
+          line-height: 1.1;
+        }
+        p {
+          font-size: var(--text-small);
+          line-height: 1.5;
+        }
+      }
+      .grudge-cast_school {
+        font-weight: 600;
+      }
+      .grudge-cast_credit {
+        font-size: var(--text-small);
+        a {
+          text-decoration: underline;
+          text-underline-offset: 0.3em;
+        }
+      }
+    }
+  }
+</style>

@@ -8,8 +8,8 @@ import Button from "@/components/Button.astro";
 import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
 import ContentArenasMain from "@/components/Content/ContentArenasMain.astro";
 import { FORMATS_URL } from "@/data/formats.ts";
-import { PRINT_VERSION } from "@/data/classic.ts";
-import { PRINT_URL } from "@/data/game.ts";
+import { CLASSIC_VERSION } from "@/data/classic.ts";
+import { CLASSIC_PRINT_URL } from "@/data/game.ts";
 ---
 
 <Layout
@@ -29,7 +29,7 @@ import { PRINT_URL } from "@/data/game.ts";
         new.
       </Paragraph>
       <Paragraph maxWidth={54}>
-        Arenas belong to the printed edition, {PRINT_VERSION}. The browser game
+        Arenas belong to an older edition, {CLASSIC_VERSION}. The browser game
         doesn't use them right now.
       </Paragraph>
     </ContentWrapper>
@@ -50,7 +50,7 @@ import { PRINT_URL } from "@/data/game.ts";
         there when you want them.
       </Paragraph>
       <ButtonWrapper>
-        <Button element="link" href={PRINT_URL} class="lg">
+        <Button element="link" href={CLASSIC_PRINT_URL} class="lg">
           Print and play
         </Button>
         <Button

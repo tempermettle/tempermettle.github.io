@@ -24,7 +24,7 @@ interface Props {
 const { render = true, outcome } = Astro.props;
 const heroes = heroesFor(outcome);
 const files = import.meta.glob<{ default: ImageMetadata }>(
-  "/src/assets/game/{heroes,elements}/*.svg",
+  "/src/assets/game/{heroes,elements}/*.webp",
   { eager: true },
 );
 ---
@@ -36,7 +36,7 @@ const files = import.meta.glob<{ default: ImageMetadata }>(
         <p class="quiz-outcome_kind">
           <img
             src={
-              files[`/src/assets/game/elements/${outcome.element}.svg`].default
+              files[`/src/assets/game/elements/${outcome.element}.webp`].default
                 .src
             }
             alt=""
@@ -88,7 +88,7 @@ const files = import.meta.glob<{ default: ImageMetadata }>(
                 <a class="quiz-outcome_hero" href={heroPage(hero.id)}>
                   <img
                     src={
-                      files[`/src/assets/game/heroes/${hero.id}.svg`].default
+                      files[`/src/assets/game/heroes/${hero.id}.webp`].default
                         .src
                     }
                     alt=""
