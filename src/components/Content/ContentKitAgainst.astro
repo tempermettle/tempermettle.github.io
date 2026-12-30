@@ -5,7 +5,7 @@ import Paragraph from "@/components/Typography/Paragraph.astro";
 import Button from "@/components/Button.astro";
 import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
 import { ARENAS, arenaPage } from "@/data/arenas.ts";
-import { PRINT_VERSION } from "@/data/classic.ts";
+import { CLASSIC_VERSION } from "@/data/classic.ts";
 import { GAME_URL, HEROES, heroPage, PRINT_URL } from "@/data/game.ts";
 import type { Kit } from "@/data/kits.ts";
 
@@ -34,7 +34,7 @@ const emblems = import.meta.glob<{ default: ImageMetadata }>(
         <div class="kit-against_body">
           <Paragraph maxWidth={58}>{kit.against}</Paragraph>
           <Paragraph maxWidth={58}>
-            Playing the printed {PRINT_VERSION} decks instead? {first}'s cards
+            Playing the older {CLASSIC_VERSION} decks instead? {first}'s cards
             are different there, and so are some of the powers. That edition has
             arenas too. {first} brings{" "}
             <a href={arenaPage(one.id)}>{one.name}</a> and{" "}
@@ -50,7 +50,7 @@ const emblems = import.meta.glob<{ default: ImageMetadata }>(
               Practise against {first}
             </Button>
             <Button element="link" href={PRINT_URL} emphasis="secondary">
-              See the printed decks
+              See the decks to print
             </Button>
           </ButtonWrapper>
         </div>

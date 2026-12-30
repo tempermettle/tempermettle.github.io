@@ -1,11 +1,12 @@
 /**
- * Builds the print and play PDFs, one per hero, from the game's own card data.
+ * Builds the older print and play PDFs, one per hero, from the game's own card data.
  *
  *   node scripts/build-print-and-play.mjs ../../muscle-memories-web
  *
  * The argument is a checkout of the Muscle Memories web app: its card data,
  * its pictures, its Inter font and its copy of Playwright are used. Files are written to
- * public/print-and-play. Run it again whenever the cards change.
+ * public/print-and-play/v24-13. This is the older edition, v24.13; the current
+ * decks are the game's own files, cut up by split-print-and-play.py.
  *
  * Poker size, nine to a US Letter page, no gaps between cards. One copy of
  * every card: print once for Memento, twice for Instinct, three times for
@@ -19,7 +20,7 @@ import { fileURLToPath } from "node:url";
 const game = resolve(process.argv[2] ?? "../../muscle-memories-web");
 const out = join(
   dirname(fileURLToPath(import.meta.url)),
-  "../public/print-and-play",
+  "../public/print-and-play/v24-13",
 );
 const { chromium } = createRequire(join(game, "x.js"))("@playwright/test");
 const data = JSON.parse(readFileSync(join(game, "src/cards/mm.json"), "utf8"));

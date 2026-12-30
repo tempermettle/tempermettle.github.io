@@ -1,6 +1,6 @@
 /**
  * The three ways to play, for /formats/. Mettle, hand and wall sizes come from
- * classic.json. This is the printed edition, v24.13: the current game plays
+ * classic.json. This is the older edition, v24.13: the current game plays
  * Instinct only, with its own numbers.
  */
 import type { HEROES } from "@/data/game.ts";

@@ -5,7 +5,6 @@ import Paragraph from "@/components/Typography/Paragraph.astro";
 import Button from "@/components/Button.astro";
 import ButtonWrapper from "@/components/Wrapper/ButtonWrapper.astro";
 import { heroData } from "@/data/cards.ts";
-import { PRINT_VERSION } from "@/data/classic.ts";
 import { QUIZ_URL } from "@/data/quiz.ts";
 import { ELEMENTS, GAME_URL, printFile, type HEROES } from "@/data/game.ts";
 
@@ -87,7 +86,7 @@ const stats = [
             emphasis="secondary"
             class="lg"
           >
-            Print the {PRINT_VERSION} deck
+            Print {hero.name.split(" ")[0]}'s deck
           </Button>
         </ButtonWrapper>
         <p class="kit-intro_quiz">

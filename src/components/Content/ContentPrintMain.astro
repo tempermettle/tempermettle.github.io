@@ -3,7 +3,16 @@ import type { ImageMetadata } from "astro";
 import Img from "@/components/Media/Img.astro";
 import sheets from "@/assets/game/print-sheets.png";
 import Heading from "@/components/Typography/Heading.astro";
-import { HEROES, heroPage, PRINT_STEPS, printFile } from "@/data/game.ts";
+import Paragraph from "@/components/Typography/Paragraph.astro";
+import { CLASSIC_VERSION } from "@/data/classic.ts";
+import { FORMATS_URL } from "@/data/formats.ts";
+import {
+  classicPrintFile,
+  HEROES,
+  heroPage,
+  PRINT_STEPS,
+  printFile,
+} from "@/data/game.ts";
 
 /** The decks themselves, then how to turn a sheet of paper into one. */
 interface Props {
@@ -41,7 +50,6 @@ const emblems = import.meta.glob<{ default: ImageMetadata }>(
               <span class="print-main_note">
                 {hero.style}, difficulty {hero.stars} of 3
               </span>
-              <span class="print-main_note">Closest match: {hero.rival}</span>
               <span class="print-main_get">Open the PDF</span>
             </a>
             <a class="print-main_learn" href={heroPage(hero.id)}>
@@ -67,7 +75,7 @@ const emblems = import.meta.glob<{ default: ImageMetadata }>(
           <div class="print-main_sheets" data-reveal="single">
             <Img
               src={sheets}
-              alt="Printed card sheets for Drew Blood, Arielle Salt and Paul Ariety, nine cards to a page"
+              alt="Printed card sheets for Drew Blood, Arielle Salt and Paul Ariety, with painted cards nine to a page"
               variant="constrained"
               sizes="(width >= 64rem) 36rem, 100vw"
               transparent
@@ -75,6 +83,24 @@ const emblems = import.meta.glob<{ default: ImageMetadata }>(
           </div>
         </div>
       </div>
+
+      <section class="print-main_older" id="v24-13" data-reveal="single">
+        <Heading tag="h2">The older set, {CLASSIC_VERSION}</Heading>
+        <Paragraph maxWidth={58}>
+          This is the last edition with <a href={FORMATS_URL}>three formats</a>{" "}
+          and arenas. Cards cost more here, and going again takes 3 Memory, so
+          don't shuffle it in with the new one. The rules are in each PDF.
+        </Paragraph>
+        <ul>
+          {HEROES.map((hero) => (
+            <li>
+              <a href={classicPrintFile(hero.id)} target="_blank">
+                {hero.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   )
 }
@@ -137,6 +163,23 @@ const emblems = import.meta.glob<{ default: ImageMetadata }>(
         text-decoration: underline;
         text-decoration-color: var(--heading-accent);
         text-underline-offset: 0.4em;
+      }
+
+      .print-main_older {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-5);
+        scroll-margin-top: calc(var(--nav-height) + 2rem);
+        ul {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.75rem 1.5rem;
+        }
+        a {
+          text-decoration: underline;
+          text-decoration-color: var(--heading-accent);
+          text-underline-offset: 0.4em;
+        }
       }
 
       .print-main_how {

@@ -12,12 +12,18 @@ export const GAME_URL = "https://tempermettle.github.io/muscle-memories-web/";
 export const CLASSIC_URL = `${GAME_URL}classic/`;
 
 /**
- * Where the decks are. The PDFs come from scripts/build-print-and-play.mjs and
- * are still the edition in classic.ts.
+ * Where the decks are. The PDFs are the game's own, cut up by
+ * scripts/split-print-and-play.py.
  */
 export const PRINT_URL = "/print-and-play/";
 export const printFile = (id: string) =>
   `${PRINT_URL}muscle-memories-${id}.pdf`;
+/** How those decks name their edition. The same cards as the browser game. */
+export const PRINT_VERSION = "v26-1e";
+/** The set before it, for the formats and arenas in classic.ts. */
+export const CLASSIC_PRINT_URL = `${PRINT_URL}#v24-13`;
+export const classicPrintFile = (id: string) =>
+  `${PRINT_URL}v24-13/muscle-memories-${id}.pdf`;
 
 /** A hero's own page. */
 export const heroPage = (id: string) => `/heroes/${id}/`;
@@ -112,7 +118,7 @@ export type ElementId = (typeof ELEMENTS)[number]["id"];
 /**
  * The roster. `id` is the emblem's file name in assets/game/heroes, and the
  * clip's in public/media/heroes. `clip` says what happens in it. `rival` is the
- * closest match in the printed edition.
+ * closest match in the v24.13 decks.
  */
 export const HEROES = [
   {
@@ -351,7 +357,7 @@ export const ASKED = [
   },
   {
     q: "Are the printed decks the same game?",
-    a: "Not quite. They're an earlier edition, v24.13, where cards cost more and going again takes 3 Memory. It still plays from start to finish on its own. Just make sure you've both brought the same one.",
+    a: "Yes. They're v26-1e: the same seven decks, cards and rules as the browser game. An older set, v24.13, is still there for the three formats and the arenas. The two don't mix, so make sure you've both brought the same one.",
   },
 ] as const;
 
@@ -368,11 +374,11 @@ export const TEACHING = [
 export const PRINT_STEPS = [
   {
     title: "Pick two heroes",
-    text: "One each. Every deck names its closest match, and that makes the best first game. Start with Memento, the 20-card format, and go by the rules page in the PDF.",
+    text: "One each. They're the same decks the browser game starts you with, so you can try a hero there before you spend the ink.",
   },
   {
     title: "Print at 100%",
-    text: "US Letter, single sided. The first two pages are for reading: how your hero plays, then the rules. Print the cards once for Memento, twice for Instinct, or three times for Nostalgia.",
+    text: "US Letter, single sided. The first two pages are the rules. The other five are your hero card and all 40 cards, two of each, so once through the printer is enough.",
   },
   {
     title: "Cut and sleeve",
@@ -380,7 +386,7 @@ export const PRINT_STEPS = [
   },
   {
     title: "Find a few counters",
-    text: "Coins, beads or dice. Page one says what your hero needs. You'll want something to track health with, too.",
+    text: "Coins, beads or dice. Anne needs one for the tether, and Art wants about 8 for the bombs. You'll want something to track Mettle with, too.",
   },
 ] as const;
 
