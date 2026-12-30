@@ -20,7 +20,7 @@ interface Props {
 const { render = true } = Astro.props;
 const door = SCENES[FLOW.start];
 const emblems = import.meta.glob<{ default: ImageMetadata }>(
-  "/src/assets/game/heroes/*.svg",
+  "/src/assets/game/heroes/*.webp",
   { eager: true },
 );
 ---
@@ -58,7 +58,7 @@ const emblems = import.meta.glob<{ default: ImageMetadata }>(
           <div class="quiz-invite_match" data-quiz={hero.id} hidden>
             <img
               src={
-                emblems[`/src/assets/game/heroes/${hero.id}.svg`].default.src
+                emblems[`/src/assets/game/heroes/${hero.id}.webp`].default.src
               }
               alt=""
               width="400"

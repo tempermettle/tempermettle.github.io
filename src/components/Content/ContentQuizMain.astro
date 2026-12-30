@@ -30,7 +30,7 @@ interface Props {
 const { render = true } = Astro.props;
 const door = SCENES[FLOW.start];
 const files = import.meta.glob<{ default: ImageMetadata }>(
-  "/src/assets/game/{heroes,elements}/*.svg",
+  "/src/assets/game/{heroes,elements}/*.webp",
   { eager: true },
 );
 const art = Object.fromEntries(

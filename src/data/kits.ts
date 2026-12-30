@@ -91,7 +91,7 @@ export const KITS: Record<HeroId, Kit> = {
       {
         word: "Follow-up",
         show: "frenzied-slash",
-        text: "Frenzied Slash gets 2 more ATK if you've already attacked this turn, and it Banks for every hit that lands. Shadowstep into it.",
+        text: "If you've already attacked this turn, every hit of Frenzied Slash gets 2 more ATK. It also Banks for each one that lands. Shadowstep into it.",
       },
       {
         word: "Multi-hit",
@@ -780,7 +780,7 @@ export const KITS: Record<HeroId, Kit> = {
       {
         word: "Multi-hit",
         show: "gravity-well",
-        text: "Three hits, and each blocking card only stops one. From the wall, the first is 2 stronger.",
+        text: "Three hits, and each blocking card only stops one. From the wall, every hit is 2 stronger.",
       },
       {
         word: "Reload",

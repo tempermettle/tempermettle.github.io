@@ -13,7 +13,7 @@ import { createRequire } from "node:module";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { dirname, extname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import sharp from "sharp";
 
 const mm = resolve(process.argv[2] ?? "../../muscle-memories-web", "game");
@@ -21,6 +21,8 @@ const grudge = resolve(process.argv[3] ?? "../../grudge", "docs");
 const assets = join(dirname(fileURLToPath(import.meta.url)), "../src/assets");
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT ?? "playwright");
+
+const { S: SYMBOLS } = await import(pathToFileURL(join(mm, "sym.js")).href);
 
 /** Muscle Memories' short ids, and the site's. */
 const HEROES = {
@@ -40,6 +42,8 @@ const ELEMENTS = {
   V: "void",
   P: "plasma",
 };
+/** ATK, block and Recovery, and the disc any card can pay. */
+const MARKS = { a: "atk", s: "block", r: "recovery", n: "any" };
 /** The Grudge cards in the fan on its page, left to right. */
 const GRUDGE_CARDS = [
   "Attic Ghost",
@@ -58,7 +62,7 @@ const TYPES = {
   ".svg": "image/svg+xml",
 };
 const HANDOVER = {
-  "/mm/ui.js": "\n;window.art = { el, back };",
+  "/mm/ui.js": "\n;window.art = { back };",
   "/grudge/ui.js": "\n;window.art = { face };",
 };
 const roots = { mm, grudge, assets };
@@ -109,25 +113,30 @@ const portrait = (person, paint) =>
 
 // ---------- Muscle Memories
 const game = await open("mm");
-const drawn = await game.evaluate(
-  async ({ heroes, elements }) => {
-    const { person, colour } = await import("./cast.js");
-    return {
-      heroes: heroes.map((id) => [id, person(id, "calm"), colour(id)[1]]),
-      elements: elements.map((id) => [id, window.art.el(id, 24)]),
-    };
-  },
-  { heroes: Object.keys(HEROES), elements: Object.keys(ELEMENTS) },
-);
+const drawn = await game.evaluate(async (heroes) => {
+  const { person, colour } = await import("./cast.js");
+  return {
+    heroes: heroes.map((id) => [id, person(id, "calm"), colour(id)[1]]),
+    order: Object.keys((await import("./cards.js")).HEROES),
+  };
+}, Object.keys(HEROES));
 for (const [id, person, paint] of drawn.heroes)
   save("game/portraits", `${HEROES[id]}.svg`, portrait(person, paint));
-for (const [id, symbol] of drawn.elements)
+const symbol = (key) => Buffer.from(SYMBOLS[key].split(",")[1], "base64");
+for (const [key, name] of Object.entries(ELEMENTS))
+  save("game/elements", `${name}.webp`, symbol(key));
+for (const [key, name] of Object.entries(MARKS))
+  save("game/marks", `${name}.webp`, symbol(key));
+save("game", "back.webp", readFileSync(join(mm, "back.webp")));
+// The seven crests share one strip.
+for (const [i, id] of drawn.order.entries())
   save(
-    "game/elements",
-    `${ELEMENTS[id]}.svg`,
-    symbol
-      .replace(/ class="el"| role="img"| aria-label="[^"]*"/g, "")
-      .replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"'),
+    "game/heroes",
+    `${HEROES[id]}.webp`,
+    await sharp(join(mm, "crest.webp"))
+      .extract({ left: i * 240, top: 0, width: 240, height: 300 })
+      .webp({ quality: 90 })
+      .toBuffer(),
   );
 
 const face = (id, css) =>

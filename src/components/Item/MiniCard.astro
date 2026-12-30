@@ -1,6 +1,7 @@
 ---
 import type { ImageMetadata } from "astro";
 import { getImage } from "astro:assets";
+import back from "@/assets/game/back.webp";
 import { card as find, cardFace } from "@/data/cards.ts";
 
 /**
@@ -18,9 +19,17 @@ const { render = true, card: id } = Astro.props;
 const card = find(id);
 const face = await getImage({ src: cardFace(id), width: 320, format: "webp" });
 const icons = import.meta.glob<{ default: ImageMetadata }>(
-  "/src/assets/game/elements/*.svg",
+  "/src/assets/game/{elements,marks}/*.webp",
   { eager: true },
 );
+const mark = (folder: string, name: string) =>
+  `url(${icons[`/src/assets/game/${folder}/${name}.webp`].default.src})`;
+const art = [
+  `--_art: url(${face.src})`,
+  `--_back: url(${back.src})`,
+  `--_atk: ${mark("marks", "atk")}`,
+  `--_block: ${mark("marks", "block")}`,
+].join("; ");
 ---
 
 {
@@ -28,27 +37,34 @@ const icons = import.meta.glob<{ default: ImageMetadata }>(
     <div
       class="mini-card_wrap"
       data-card={id}
-      style={`--_el: var(--element-${card.element}); --_art: url(${face.src})`}
+      style={`--_el: var(--element-${card.element}); ${art}`}
     >
       <span class="mini-card_name">{card.name}</span>
       <span class="mini-card_cost">
         {Array.from({ length: card.recovery }, () => (
-          <span class="mini-card_pip is-recovery" />
+          <span
+            class="mini-card_pip"
+            style={`--_pip: ${mark("marks", "recovery")}`}
+          />
         ))}
         {card.startup.map((element) => (
           <span
             class="mini-card_pip"
-            style={`--_pip: ${element === "any" ? "#9a9384" : `var(--element-${element})`}`}
+            style={`--_pip: ${element === "any" ? mark("marks", "any") : mark("elements", element)}`}
           />
         ))}
       </span>
       <img
-        src={icons[`/src/assets/game/elements/${card.element}.svg`].default.src}
+        src={
+          icons[`/src/assets/game/elements/${card.element}.webp`].default.src
+        }
         alt=""
         width="24"
         height="24"
       />
-      <span class="mini-card_atk">{card.atk}</span>
+      {card.atk !== undefined && card.atk !== null && (
+        <span class="mini-card_atk">{card.atk}</span>
+      )}
       <span class="mini-card_block">{card.block}</span>
     </div>
   )
@@ -105,28 +121,33 @@ const icons = import.meta.glob<{ default: ImageMetadata }>(
         gap: 0.125rem;
       }
       .mini-card_pip {
-        width: 0.5rem;
-        height: 0.5rem;
-        border-radius: 50%;
-        background-color: var(--_pip);
-        box-shadow: 0 0 0 0.0625rem #f3ecdb;
-        &.is-recovery {
-          border-radius: 0.0625rem;
-          background-color: #2b2823;
-        }
+        width: 0.75rem;
+        height: 0.75rem;
+        background: var(--_pip) center / contain no-repeat;
         @media (width >= 48rem) {
-          width: 0.75rem;
-          height: 0.75rem;
+          width: 1rem;
+          height: 1rem;
         }
       }
+      /* White on a red burst and a blue shield, the way the game prints them. */
       .mini-card_atk,
       .mini-card_block {
-        font-size: 1.125rem;
-        font-weight: 700;
+        display: grid;
+        place-items: center;
+        width: 1.75rem;
+        height: 1.75rem;
+        margin: 0 -0.1875rem -0.1875rem;
+        background: var(--_atk) center / contain no-repeat;
+        font-size: 0.875rem;
+        font-weight: 800;
         line-height: 1;
-        text-shadow: 0 0.0625rem 0.125rem #000;
+        text-shadow:
+          0 0 0.1875rem #4a0d06,
+          0 0 0.125rem #4a0d06;
         @media (width >= 48rem) {
-          font-size: 1.375rem;
+          width: 2.125rem;
+          height: 2.125rem;
+          font-size: 1rem;
         }
       }
       .mini-card_atk {
@@ -135,15 +156,16 @@ const icons = import.meta.glob<{ default: ImageMetadata }>(
       .mini-card_block {
         grid-area: 3 / 3;
         justify-self: end;
-        color: #a9cbf2;
+        background-image: var(--_block);
+        text-shadow:
+          0 0 0.1875rem #0d2140,
+          0 0 0.125rem #0d2140;
       }
 
       /* Face down. The name stays, because this round is played in the open. */
       [data-zone="wall"] & {
-        background: var(--card-back);
-        box-shadow:
-          inset 0 0 0 0.125rem #c9a75f,
-          var(--shadow-card);
+        background: var(--_back) center / 104% auto no-repeat #1a0f08;
+        box-shadow: var(--shadow-card);
         > :not(.mini-card_name) {
           visibility: hidden;
         }

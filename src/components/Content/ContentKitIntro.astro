@@ -19,7 +19,7 @@ interface Props {
 const { render = true, hero } = Astro.props;
 const { mettle, grasp, wall } = heroData(hero.id);
 const files = import.meta.glob<{ default: ImageMetadata }>(
-  "/src/assets/game/{portraits,elements}/*.svg",
+  "/src/assets/game/{portraits,elements}/*.{svg,webp}",
   { eager: true },
 );
 const stats = [
@@ -47,7 +47,7 @@ const stats = [
           {hero.elements.map((id) => (
             <span class="kit-intro_element">
               <img
-                src={files[`/src/assets/game/elements/${id}.svg`].default.src}
+                src={files[`/src/assets/game/elements/${id}.webp`].default.src}
                 alt=""
                 width="24"
                 height="24"

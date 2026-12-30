@@ -21,7 +21,7 @@ const { render = true, hero, kit } = Astro.props;
 const first = hero.name.split(" ")[0];
 const [one, two] = ARENAS.filter((arena) => arena.hero.id === hero.id);
 const emblems = import.meta.glob<{ default: ImageMetadata }>(
-  "/src/assets/game/heroes/*.svg",
+  "/src/assets/game/heroes/*.webp",
   { eager: true },
 );
 ---
@@ -65,7 +65,7 @@ const emblems = import.meta.glob<{ default: ImageMetadata }>(
               >
                 <img
                   src={
-                    emblems[`/src/assets/game/heroes/${other.id}.svg`].default
+                    emblems[`/src/assets/game/heroes/${other.id}.webp`].default
                       .src
                   }
                   alt=""

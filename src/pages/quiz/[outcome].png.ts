@@ -69,16 +69,16 @@ export const getStaticPaths = (() =>
 export const GET: APIRoute<{ outcome: Outcome }> = async ({ props }) => {
   const { outcome } = props;
   const icon = await readFile(
-    `src/assets/game/elements/${outcome.element}.svg`,
-    "utf8",
+    `src/assets/game/elements/${outcome.element}.webp`,
   );
+  const mark = (await sharp(icon).png().toBuffer()).toString("base64");
   const kind = `${elementName(outcome.element)} ${archetypeName(outcome.archetype)}`;
   const says = wrap(serif, outcome.line, 56, 960);
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
     <rect width="1200" height="630" fill="${PAPER}"/>
     <rect x="40" y="40" width="1120" height="550" rx="24" fill="${PANEL}" stroke="${RULE}" stroke-width="5"/>
-    ${icon.replace("<svg", '<svg x="88" y="84"').replace('width="24" height="24"', 'width="84" height="84"')}
+    <image x="84" y="80" width="92" height="92" href="data:image/png;base64,${mark}"/>
     ${line(mono, kind, 30, 194, 136, MUTED)}
     ${line(serif, outcome.name, 148, 86, 314, INK)}
     ${says.map((text, i) => line(serif, text, 56, 90, 404 + i * 62, INK)).join("")}

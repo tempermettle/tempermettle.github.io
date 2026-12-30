@@ -1,5 +1,5 @@
 {
-  "version": "v26-1.4",
+  "version": "v26-1.5",
   "heroes": {
     "arielle-salt": {
       "mettle": 24,
@@ -454,7 +454,7 @@
       "words": [
         [
           "Multi-hit 3",
-          "Hits 3 times, each for its ATK. Each blocking card stops one hit. ATK bonuses go on the first hit."
+          "Hits 3 times, each for its ATK. Each card you block with guards one hit, and any extra block on it is lost. Anything that changes its ATK changes every hit."
         ],
         ["Follow-up", "If you already declared an attack this turn."],
         ["Bank 1", "Put your deck's top card into your Memory."]
@@ -976,7 +976,7 @@
         ],
         [
           "Multi-hit 3",
-          "Hits 3 times, each for its ATK. Each blocking card stops one hit. ATK bonuses go on the first hit."
+          "Hits 3 times, each for its ATK. Each card you block with guards one hit, and any extra block on it is lost. Anything that changes its ATK changes every hit."
         ],
         ["On hit", "If it deals damage."]
       ]
@@ -1326,7 +1326,7 @@
       "words": [
         [
           "Multi-hit 3",
-          "Hits 3 times, each for its ATK. Each blocking card stops one hit. ATK bonuses go on the first hit."
+          "Hits 3 times, each for its ATK. Each card you block with guards one hit, and any extra block on it is lost. Anything that changes its ATK changes every hit."
         ]
       ]
     },
@@ -2182,7 +2182,7 @@
       "words": [
         [
           "Multi-hit 3",
-          "Hits 3 times, each for its ATK. Each blocking card stops one hit. ATK bonuses go on the first hit."
+          "Hits 3 times, each for its ATK. Each card you block with guards one hit, and any extra block on it is lost. Anything that changes its ATK changes every hit."
         ],
         ["On connect", "If it hits or is blocked."],
         ["Sprung", "If you played this from your wall."],
