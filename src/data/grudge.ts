@@ -77,7 +77,7 @@ export const GRUDGE_CARDS = [
   },
   {
     id: "wick",
-    alt: "Wick, a Kindling hero. Once a night, when one of your familiars is boosted, draw 2 cards.",
+    alt: "Wick, a Kindling hero. Once a round, when one of your familiars is boosted, draw 2 cards.",
   },
   {
     id: "basement-vampire",
@@ -89,7 +89,7 @@ export const GRUDGE_CARDS = [
   },
   {
     id: "doorbell-camera",
-    alt: "Doorbell Camera, a Naming ward. Costs 2 from your Grudge, 3 Power. Look at your rival's hand and discard a hex from it.",
+    alt: "Doorbell Camera, a Naming ward. Costs 2 from your reserve, 3 Power. Look at your rival's hand and discard a hex from it.",
   },
 ] as const;
 
