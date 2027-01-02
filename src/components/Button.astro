@@ -172,24 +172,22 @@ const named = {
 
 <style is:global>
   @layer components {
-    /* The game's own buttons: a blue pill to act, a paper tile beside it. */
+    /* Grudge's own buttons: blue to act, an outline beside it, cut by hand. */
     .button_wrap {
       display: inline-flex;
       justify-content: center;
       align-items: center;
       gap: 0.5rem;
-      height: 2.5rem;
-      padding: 0 1.5rem;
+      min-height: 2.875rem;
+      padding: 0.4375rem 1.125rem;
       background-color: var(--button-background);
       color: var(--button-text);
       border: var(--border-width) solid var(--button-border);
       border-radius: var(--button-radius);
-      font-family: var(--body-family);
-      font-size: var(--text-small);
+      font-family: var(--display-family);
+      font-size: 1.1875rem;
       font-weight: var(--primary-bold);
-      letter-spacing: 0.02em;
       line-height: 1;
-      box-shadow: var(--shadow-lift);
       white-space: nowrap;
       text-decoration: none;
       text-align: center;
@@ -197,32 +195,33 @@ const named = {
         background-color var(--hover-duration) var(--hover-ease),
         color var(--hover-duration) var(--hover-ease),
         border-color var(--hover-duration) var(--hover-ease),
-        box-shadow var(--hover-duration) var(--hover-ease),
-        transform var(--hover-duration) var(--hover-ease);
+        scale 120ms var(--hover-ease),
+        translate var(--hover-duration) var(--hover-ease);
       @media (hover: hover) {
         &:hover:not(:disabled) {
           background-color: var(--button-background-hover);
           color: var(--button-text-hover);
           border-color: var(--button-border-hover);
+          translate: 0 -0.0625rem;
         }
       }
       &:active:not(:disabled) {
-        transform: translateY(var(--border-width));
-        box-shadow: var(--shadow-inset);
+        scale: 0.95;
+        translate: 0 0.0625rem;
       }
       &:not(.secondary):not(.link):active:not(:disabled) {
         background-color: var(--blue-700);
       }
       /* The hero pair stands taller; the nav's sits inside the bar. */
       &.lg {
-        height: 3rem;
-        padding: 0 1.75rem;
-        font-size: 0.9375rem;
+        min-height: 3.375rem;
+        padding: 0.5625rem 1.25rem;
+        font-size: 1.375rem;
       }
       &.sm {
-        height: 2rem;
-        padding: 0 1rem;
-        font-size: var(--step--2);
+        min-height: 2.25rem;
+        padding: 0.25rem 0.75rem;
+        font-size: 1.0625rem;
       }
       &.secondary {
         --button-background: var(--button-2-background);
@@ -231,11 +230,6 @@ const named = {
         --button-background-hover: var(--button-2-background-hover);
         --button-text-hover: var(--button-2-text-hover);
         --button-border-hover: var(--button-2-border-hover);
-
-        padding-inline: 1.125rem;
-        border-radius: var(--radius-small);
-        box-shadow: none;
-        font-weight: var(--primary-regular);
       }
       &.link {
         --button-background: transparent;
@@ -245,12 +239,11 @@ const named = {
         --button-text-hover: var(--link-text-hover);
         --button-border-hover: var(--link-border);
 
-        height: auto;
+        min-height: 0;
         padding: 0.4em 0;
         border: 0;
         border-bottom: var(--border-width) solid var(--button-border);
         border-radius: 0;
-        box-shadow: none;
         background-image: linear-gradient(
           var(--link-border-hover),
           var(--link-border-hover)

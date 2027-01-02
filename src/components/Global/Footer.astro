@@ -89,7 +89,7 @@ const { render = true } = Astro.props;
       gap: var(--space-2);
     }
     .footer_wordmark {
-      font-family: var(--display-family);
+      font-family: var(--title-family);
       font-size: 2.25rem;
       line-height: 1;
       letter-spacing: var(--letter-spacing-heading);
@@ -105,6 +105,7 @@ const { render = true } = Astro.props;
       padding-block: var(--space-7) var(--space-6);
       padding-inline: var(--site-margin);
       color: var(--text);
+      background-color: var(--background);
       border-top: var(--border-width) solid var(--border);
       /* Room at the very end for the mixtape's tab. */
       @media (width < 48rem) or (height < 30rem) {
@@ -148,8 +149,8 @@ const { render = true } = Astro.props;
       flex-wrap: wrap;
       align-items: center;
       gap: 1.5rem;
-      font-size: var(--text-small);
-      font-weight: var(--primary-regular);
+      font-family: var(--display-family);
+      font-size: 1.125rem;
     }
 
     .footer_link {

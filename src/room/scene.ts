@@ -9,7 +9,7 @@ import chalk from "@/assets/fonts/cabin-sketch-700.woff2?url";
 import plate from "@/assets/fonts/barlow-600.woff2?url";
 import markUrl from "@/assets/grudge/mark.webp?url";
 import type { ObjectId } from "@/data/projects.ts";
-import { PATTERNS, roomFor, SHELF } from "./mixtape/rooms.js";
+import { PATTERNS, roomFor } from "./mixtape/rooms.js";
 import { createWall } from "./mixtape/wall.js";
 import { add, makeThings, type Thing } from "./objects.ts";
 import {
@@ -32,6 +32,9 @@ import { paint, picture } from "./shapes.ts";
  * exactly on the models. The wall, the light and the corner come from the
  * mixtape, so the two shelves share a room, and `look` can turn from one to
  * the other. A `bare` room is only the walls, for pages with no shelf.
+ *
+ * At rest this side has no walls at all: the things stand on a rooftop, with
+ * the page's city behind it. The walls come up round you as you turn.
  */
 export type Room = Awaited<ReturnType<typeof createRoom>>;
 
@@ -142,19 +145,6 @@ export async function createRoom(
     ...(!bare && { normalMap: grainN, roughnessMap: grainR }),
     specularIntensity: 0.3,
   };
-  const shelf = new T.MeshPhysicalMaterial({
-    ...timber,
-    color: SHELF,
-    roughness: 0.9,
-    envMapIntensity: 0.6,
-  });
-  // The shelf takes its grain from the photo and its colour from the room.
-  shelf.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace(
-      "#include <map_fragment>",
-      "#include <map_fragment>\ndiffuseColor.rgb = diffuse * (.25 + 6.5 * dot(sampledDiffuseColor.rgb, vec3(.4, .4, .2)));",
-    );
-  };
   const iron = new T.MeshStandardMaterial({
     color: "#3a2f27",
     roughness: 0.6,
@@ -224,6 +214,46 @@ export async function createRoom(
     : makeThings(materials, options.fonts, cards, options.title, mark);
 
   const wall = createWall(wallN);
+  if (!bare) wall.material.transparent = wall.far.transparent = true;
+  /** How much of the walls there is, 0 to 1. */
+  const enclose = (amount: number) => {
+    if (bare) return;
+    world.visible = cornerWall.visible = amount > 0;
+    wall.material.opacity = wall.far.opacity = amount;
+  };
+
+  // The building under the things, in the same colours as the ones behind it.
+  const slab = new T.MeshStandardMaterial({
+    color: "#434b5a",
+    roughness: 0.95,
+    normalMap: wallN,
+    normalScale: new T.Vector2(0.5, 0.5),
+    envMapIntensity: 0.5,
+  });
+  const PANES = [912, 1000] as const;
+  const front = new T.CanvasTexture(
+    paint(...PANES, (c) => {
+      c.fillStyle = "#181a2b";
+      c.fillRect(0, 0, ...PANES);
+      let seed = 11;
+      const roll = () =>
+        ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+      for (let x = 24; x < PANES[0]; x += 76)
+        for (let y = 30; y < PANES[1]; y += 100) {
+          const lit = roll() < 0.34;
+          c.globalAlpha = lit ? 0.4 + roll() * 0.5 : 1;
+          c.fillStyle = lit ? "#e8b95a" : "#11121e";
+          c.fillRect(x, y, 32, 48);
+        }
+    }),
+  );
+  front.wrapS = front.wrapT = T.RepeatWrapping;
+  front.colorSpace = T.SRGBColorSpace;
+  const facade = new T.MeshBasicMaterial({ map: front, toneMapped: false });
+  const gable = new T.MeshBasicMaterial({
+    color: "#0f101a",
+    toneMapped: false,
+  });
   const lamp = new T.SpotLight("#ffd9a6", 5, 0, 0.72, 0.9, 0);
   lamp.castShadow = true;
   lamp.shadow.mapSize.set(2048, 2048);
@@ -602,19 +632,51 @@ export async function createRoom(
     );
 
     const deep = LIP - BACK;
+    // The building starts just left of the first thing, and never ends.
+    // On a phone it fills the width, so its edge is out of sight.
+    const left = l.small
+      ? -700
+      : l.spots.length
+        ? Math.min(...l.spots.map((s) => s.x - s.w * 0.62))
+        : 0;
+    const LONG = 5200;
+    const TALL = 3000;
+    /** A face of it, hung from `top`, with `mat` on. */
+    const face = (top: number, z: number) => {
+      const geo = new T.PlaneGeometry(LONG, TALL);
+      const { uv } = geo.attributes;
+      for (let i = 0; i < uv.count; i++)
+        uv.setXY(
+          i,
+          (uv.getX(i) * LONG) / PANES[0],
+          1 + ((uv.getY(i) - 1) * TALL) / PANES[1],
+        );
+      add(
+        board,
+        geo,
+        facade,
+        [left + LONG / 2, -top - TALL / 2, z],
+        false,
+      ).receiveShadow = false;
+      add(
+        board,
+        new T.PlaneGeometry(z - BACK + 400, TALL).rotateY(-Math.PI / 2),
+        gable,
+        [left, -top - TALL / 2, (z + BACK - 400) / 2],
+        false,
+      ).receiveShadow = false;
+    };
+    const roof = Math.min(...floors);
+    // On a phone the upper floors are balconies, so their wall is set back.
+    if (floors.length > 1) face(roof - 30, BACK);
+    if (floors.length) face(low + 22, LIP - 10);
     for (const floor of floors) {
-      add(board, plankOf(5200, deep, floor), shelf, [
-        l.w / 2,
+      add(board, plankOf(LONG, deep, floor), slab, [
+        left + LONG / 2 - 14,
         -floor - 12,
         BACK + deep / 2,
       ]);
-      add(
-        board,
-        new T.PlaneGeometry(deep + 150, 170).rotateY(Math.PI / 2),
-        shade,
-        [l.corner + 0.6, -floor - 26, (LIP + BACK) / 2],
-        false,
-      ).receiveShadow = false;
+      if (floor === low) continue;
 
       const row = l.spots.filter((s) => s.floor === floor);
       const first = row[0].x;
@@ -691,6 +753,7 @@ export async function createRoom(
     cam.far = far * 2.8;
     fill.position.set(cx + 900, cy + 300, 900);
     fill.target.position.set(cx, cy, 0);
+    enclose(0);
     dirty = shadows = true;
   }
 
@@ -745,7 +808,6 @@ export async function createRoom(
     };
   }
 
-  const pixel = new Uint8Array(4);
   return {
     things: things as Record<ObjectId, Thing>,
     build,
@@ -756,6 +818,7 @@ export async function createRoom(
     /** Turns to the right, with the eye's height `horizon` down the picture. */
     look(yaw: number, horizon: number) {
       across.visible = yaw > 0;
+      enclose(Math.min(1, yaw / 0.6));
       camera.rotation.y = -yaw;
       carried?.(yaw);
       aim(horizon);
@@ -763,7 +826,7 @@ export async function createRoom(
     },
     /** Hides all but one thing, or all but the wall, to take its picture. */
     alone(id: ObjectId | null) {
-      world.visible = !id;
+      enclose(id ? 0 : 1);
       for (const group of [board, cornerWall, across]) group.visible = false;
       for (const [other, thing] of Object.entries(things!))
         thing.group.visible = other === id;
@@ -783,20 +846,6 @@ export async function createRoom(
       dirty = shadows = false;
       renderer.render(scene, camera);
       return true;
-    },
-    /** The wall's colour along the bottom edge, for the page to carry on with. */
-    wallColour() {
-      const gl = renderer.getContext();
-      gl.readPixels(
-        Math.round(canvas.width * 0.6),
-        2,
-        1,
-        1,
-        gl.RGBA,
-        gl.UNSIGNED_BYTE,
-        pixel,
-      );
-      return `rgb(${pixel[0]} ${pixel[1]} ${pixel[2]})`;
     },
     dispose() {
       renderer.dispose();

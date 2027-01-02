@@ -1,5 +1,7 @@
 ---
 import Button from "@/components/Button.astro";
+import wick from "@/assets/grudge/people/wick.svg?url";
+import vesper from "@/assets/grudge/people/vesper.svg?url";
 import StageProp from "@/components/Item/StageProp.astro";
 import Heading from "@/components/Typography/Heading.astro";
 import Paragraph from "@/components/Typography/Paragraph.astro";
@@ -23,8 +25,13 @@ const PLAY_URL = "/Grudge/";
   render && (
     <section class="grudge-stage_wrap">
       <StageProp object="grudge" />
-      <ContentWrapper centered>
-        <Heading tag="h1" variant="h2" maxWidth={20}>
+      {/* One of them did it, if you ask the other one. */}
+      <div class="grudge-stage_folk" aria-hidden="true">
+        <img src={wick} alt="" width="260" height="400" />
+        <img src={vesper} alt="" width="260" height="400" />
+      </div>
+      <ContentWrapper class="grudge-stage_words">
+        <Heading tag="h1" variant="display" maxWidth={10}>
           Somebody killed Moss
         </Heading>
         <Paragraph variant="large" maxWidth={46}>
@@ -32,9 +39,9 @@ const PLAY_URL = "/Grudge/";
           somebody killed Moss. You think your rival did it. They think you did.
         </Paragraph>
         <Paragraph maxWidth={46}>
-          It's a card game for two. Send your familiars into the arena and
-          fight over why: Revenge, Love, Money, Jealousy or Fear. Win enough
-          fights and the city believes you. Lose too many and you're finished.
+          It's a card game for two. Send your familiars into the arena and fight
+          over why: Revenge, Love, Money, Jealousy or Fear. Win enough fights
+          and the city believes you. Lose too many and you're finished.
         </Paragraph>
         <Paragraph maxWidth={46}>
           New here? Learn the basics in one short game. After that there are ten
@@ -43,13 +50,19 @@ const PLAY_URL = "/Grudge/";
           new, so the numbers may still move.
         </Paragraph>
         <ButtonWrapper>
-          <Button element="link" href={`${PLAY_URL}#basics`} data-astro-reload>
+          <Button
+            element="link"
+            href={`${PLAY_URL}#basics`}
+            class="lg"
+            data-astro-reload
+          >
             Learn the basics
           </Button>
           <Button
             element="link"
             href={PLAY_URL}
             emphasis="secondary"
+            class="lg"
             data-astro-reload
           >
             Play Grudge
@@ -58,6 +71,7 @@ const PLAY_URL = "/Grudge/";
             element="link"
             href={`${PLAY_URL}#how-to-play`}
             emphasis="secondary"
+            class="lg"
             data-astro-reload
           >
             How to play
@@ -83,13 +97,81 @@ const PLAY_URL = "/Grudge/";
 
 <style is:global>
   @layer components {
+    /* The slate hangs between two people who each blame the other. On a wide
+       screen all of that is beside the words, and above them on a phone. */
     .grudge-stage_wrap {
+      --_slate: min(15rem, 44vw, 30svh);
+      --_high: calc(var(--_slate) * 1.3);
       position: relative;
-      /* The slate stands above the words, as tall as StageProp makes it. */
-      padding: calc(
-          var(--nav-height) + 3.5rem + min(15rem, 48vw, 30svh) * 1.235
-        )
-        var(--site-margin) 6rem;
+      padding: calc(var(--nav-height) + 2.5rem + var(--_slate) * 1.235)
+        var(--site-margin) 5rem;
+      overflow-x: clip;
+
+      .grudge-stage_folk {
+        position: absolute;
+        top: calc(
+          var(--nav-height) + 1.5rem + var(--_slate) * 1.235 - var(--_high)
+        );
+        left: 50%;
+        display: flex;
+        justify-content: space-between;
+        width: calc(var(--_slate) * 2.55);
+        height: var(--_high);
+        translate: -50% 0;
+        pointer-events: none;
+        img {
+          width: auto;
+          height: 100%;
+          max-width: none;
+          overflow: visible;
+          animation: grudge-walk 450ms 250ms var(--ease-temper) backwards;
+          &:first-child {
+            --_from: -4rem;
+          }
+          &:last-child {
+            --_from: 4rem;
+            animation-delay: 400ms;
+          }
+          @media (prefers-reduced-motion: reduce) {
+            animation: none;
+          }
+        }
+      }
+      .grudge-stage_words {
+        position: relative;
+        margin-top: var(--space-6);
+      }
+
+      @media (width >= 64rem) and (orientation: landscape) {
+        --_slate: min(19rem, 20vw, 42svh);
+        --_high: min(34rem, 62svh, 42vw);
+        display: flex;
+        align-items: center;
+        min-height: 100svh;
+        padding-top: calc(var(--nav-height) + 1rem);
+        padding-bottom: 2rem;
+        padding-left: max(
+          var(--site-margin),
+          (100% - var(--max-width-main)) / 2
+        );
+        .grudge-stage_folk {
+          top: auto;
+          bottom: 0;
+          left: 74%;
+          width: min(46vw, 48rem);
+        }
+        .grudge-stage_words {
+          width: 40vw;
+          margin: 0;
+        }
+      }
+    }
+
+    @keyframes grudge-walk {
+      from {
+        opacity: 0;
+        transform: translateX(var(--_from));
+      }
     }
   }
 </style>

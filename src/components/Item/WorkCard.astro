@@ -80,9 +80,9 @@ const {
       height: 100%;
       padding: 0.875rem;
       border: 0.125rem solid var(--_el);
-      border-radius: 0.875rem;
-      background-color: #fff;
-      color: #1d1d1d;
+      border-radius: var(--radius-main);
+      background-color: var(--background-2);
+      color: var(--text);
       font-family: var(--card-family);
       box-shadow: var(--shadow-card);
       transition:
@@ -101,7 +101,7 @@ const {
         gap: 0.5rem;
         margin-bottom: 0.75rem;
         padding-bottom: 0.75rem;
-        border-bottom: var(--border-width) solid #ddd;
+        border-bottom: var(--border-width) solid var(--border);
         img {
           flex: none;
           width: 1.5rem;
@@ -109,9 +109,9 @@ const {
         }
       }
       .work-card_client {
-        font-weight: 700;
-        font-size: 1.0625rem;
-        line-height: 1.15;
+        font-family: var(--display-family);
+        font-size: 1.375rem;
+        line-height: 1.1;
       }
       .work-card_cover {
         display: block;
@@ -136,11 +136,11 @@ const {
       }
       .work-card_foot {
         padding-top: 0.625rem;
-        border-top: var(--border-width) solid #ddd;
-        font-size: 0.75rem;
-        font-weight: 600;
+        border-top: var(--border-width) solid var(--border);
+        font-family: var(--display-family);
+        font-size: 1.0625rem;
         text-align: center;
-        color: #555;
+        color: var(--text-2);
       }
     }
   }

@@ -120,8 +120,7 @@ const { render = true } = Astro.props;
       .about-main_key {
         font-family: var(--body-family);
         font-size: var(--text-small);
-        letter-spacing: var(--letter-spacing-label);
-        text-transform: uppercase;
+        font-family: var(--display-family);
         color: var(--text-2);
       }
 
@@ -177,7 +176,7 @@ const { render = true } = Astro.props;
       .about-main_peek {
         position: absolute;
         height: 1.5rem;
-        border-radius: 0 0 0.6875rem var(--radius-main);
+        border-radius: var(--radius-main);
         transition:
           opacity var(--dur-base, 320ms) var(--ease-temper, ease),
           translate var(--dur-base, 320ms) var(--ease-temper, ease);

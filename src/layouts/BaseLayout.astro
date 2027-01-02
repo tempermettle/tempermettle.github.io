@@ -13,7 +13,7 @@ import type { SeoProps } from "@/types.ts";
 
 type Props = SeoProps & {
   /**
-   * Theme for the whole page. Defaults to `room`, the wall every page shares.
+   * Theme for the whole page. Defaults to `room`, the city table every page shares.
    * `inherit` leaves the root defaults in place.
    */
   theme?: "inherit" | "light" | "dark" | "brand" | "room";
@@ -69,8 +69,9 @@ const {
 
   onPage(() => {
     /**
-     * Anything marked `data-reveal` starts displaced and settles as it comes
-     * into view. `row` members stagger along their row; everything else rises.
+     * Anything marked `data-reveal` arrives as it comes into view, the way
+     * things do in Grudge. `row` members are dealt from above, one after the
+     * other, and land a little hard; everything else rises.
      * Under reduced motion the elements still fade, they just don't travel.
      */
     const targets = [
@@ -83,11 +84,15 @@ const {
       const index = row
         ? [...(el.parentElement?.children || [])].indexOf(el)
         : 0;
-      const delay = index * 90;
+      const delay = index * 70;
       el.style.opacity = "0";
       if (!still)
-        el.style.transform = row ? "translateX(72px)" : "translateY(44px)";
-      el.style.transition = `opacity .85s cubic-bezier(.22, 1, .36, 1) ${delay}ms, transform .85s cubic-bezier(.22, 1, .36, 1) ${delay}ms`;
+        el.style.transform = row
+          ? "translateY(-40px) scale(.6)"
+          : "translateY(18px)";
+      el.style.transition = row
+        ? `opacity .25s ${delay}ms, transform .5s var(--ease-deal) ${delay}ms`
+        : `opacity .4s, transform .4s var(--ease-temper)`;
     }
 
     if (targets.length) {
@@ -99,6 +104,14 @@ const {
             el.style.opacity = "1";
             el.style.transform = "none";
             observer.unobserve(el);
+            // Hand the element back to its own stylesheet once it has landed.
+            setTimeout(
+              () => {
+                el.style.removeProperty("transition");
+                el.style.removeProperty("transform");
+              },
+              600 + 70 * [...(el.parentElement?.children || [])].indexOf(el),
+            );
           }
         },
         { threshold: 0.12, rootMargin: "0px 0px -10% 0px" },

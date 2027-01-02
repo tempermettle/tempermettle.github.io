@@ -1,11 +1,9 @@
 ---
-import { getImage } from "astro:assets";
-import type { ImageMetadata } from "astro";
-
 /**
- * The painted wall behind every page: the one from the room, square on, with
- * nothing on it. The picture is only the light and the plaster. The colour is
- * whatever the room last left in `--wall`.
+ * The city Grudge is set in, behind every page: dusk, two rows of buildings
+ * and somebody still up in most of them. It sinks into the slate as you read
+ * down, and the two rows drift apart a little as the pointer moves. Drawn the
+ * way the game draws it, in docs/cast.js.
  */
 interface Props {
   /** Set to `false` to skip rendering this component and its children. */
@@ -13,43 +11,181 @@ interface Props {
 }
 
 const { render = true } = Astro.props;
-const shots = import.meta.glob<{ default: ImageMetadata }>(
-  "/src/assets/shelf/wall-{wide,tall}.png",
-  { eager: true },
-);
-const [wide, tall] = await Promise.all(
-  ["wide", "tall"].map(async (name) => {
-    const src = shots[`/src/assets/shelf/wall-${name}.png`]?.default;
-    return src
-      ? `url(${(await getImage({ src, format: "webp", quality: 60 })).src})`
-      : "none";
-  }),
-);
+
+const WIDTH = 1200;
+/** The same street every time. */
+const dice = (seed: number) => () =>
+  ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+function skyline(
+  base: number,
+  seed: number,
+  [low, high]: [number, number],
+  awake: number,
+) {
+  const roll = dice(seed);
+  let roofs = "";
+  let masts = "";
+  const lit: [string, string, string] = ["", "", ""];
+  const blinking: string[] = [];
+  for (let x = -40; x < WIDTH + 40;) {
+    const w = 60 + roll() * 80;
+    const h = low + roll() * (high - low);
+    const top = base - h;
+    roofs += `M${x.toFixed()} 900V${top.toFixed()}h${w.toFixed()}V900z`;
+    for (let a = x + 9; a < x + w - 12; a += 19)
+      for (let b = top + 12; b < base - 10; b += 25) {
+        if (roll() > 0.32) continue;
+        const pane = `M${a.toFixed()} ${b.toFixed()}h9v13h-9z`;
+        if (blinking.length < awake && roll() < 0.12) blinking.push(pane);
+        else lit[Math.floor(roll() * 3)] += pane;
+      }
+    if (roll() < 0.4) masts += `M${(x + w / 2).toFixed()} ${top.toFixed()}v-34`;
+    x += w + 3;
+  }
+  return { roofs, masts, lit, blinking };
+}
+
+const rows = [
+  { name: "far", fill: "#1d2036", ...skyline(640, 5, [90, 260], 7) },
+  { name: "near", fill: "#12131f", ...skyline(760, 9, [60, 190], 7) },
+];
 ---
 
 {
   render && (
-    <div
-      class="wall"
-      data-keep="wall"
-      aria-hidden="true"
-      style={`--_wide: ${wide}; --_tall: ${tall}`}
-    />
+    <div class="wall" data-keep="wall" aria-hidden="true">
+      {rows.map((row) => (
+        <svg
+          class:list={["wall_row", `is-${row.name}`]}
+          viewBox={`0 0 ${WIDTH} 800`}
+          preserveAspectRatio="xMidYMax slice"
+        >
+          <path d={row.roofs} fill={row.fill} />
+          <path d={row.masts} stroke={row.fill} stroke-width="4" />
+          {row.lit.map((panes, i) => (
+            <path d={panes} fill="#e8b95a" opacity={0.4 + i * 0.25} />
+          ))}
+          {row.blinking.map((pane, i) => (
+            <path
+              class="wall_awake"
+              d={pane}
+              fill="#e8b95a"
+              style={`--_i: ${i}`}
+            />
+          ))}
+        </svg>
+      ))}
+    </div>
   )
 }
+
+<script>
+  import { clamp, finePointer, reduced } from "@/scripts/motion.ts";
+
+  const wall = document.querySelector<HTMLElement>(".wall");
+  if (wall) {
+    let frame = 0;
+    let across = 0;
+    const show = () => {
+      frame = 0;
+      const sunk = clamp(scrollY / (innerHeight * 0.7));
+      wall.style.setProperty("--sunk", sunk.toFixed(3));
+      wall.style.setProperty("--across", across.toFixed(3));
+    };
+    const ask = () => {
+      frame ||= requestAnimationFrame(show);
+    };
+    addEventListener("scroll", ask, { passive: true });
+    document.addEventListener("astro:after-swap", ask);
+    if (finePointer() && !reduced())
+      addEventListener(
+        "pointermove",
+        (event) => {
+          across = event.clientX / innerWidth - 0.5;
+          ask();
+        },
+        { passive: true },
+      );
+    show();
+  }
+</script>
 
 <style is:global>
   @layer components {
     .wall {
+      --sunk: 0;
+      --across: 0;
+      /* The pages with a picture over the city get all of it. The rest have
+         reading to do, so it starts out dimmer. */
+      --dim: 0.5;
+      html:has(.shelf-main_wrap, .grudge-stage_wrap, .hero-game_wrap) & {
+        --dim: 0;
+      }
       position: fixed;
       inset: 0 0 auto;
       z-index: -2;
       height: 100lvh;
-      background: var(--_wide) center / cover var(--background);
-      background-blend-mode: hard-light;
+      overflow: hidden;
+      background: linear-gradient(#141833, #6b3a5c);
       pointer-events: none;
-      @media (orientation: portrait) {
-        background-image: var(--_tall);
+      .wall_row {
+        position: absolute;
+        inset: 0 -2%;
+        width: 104%;
+        max-width: none;
+        height: 100%;
+        transition: translate 600ms var(--ease-temper);
+        &.is-far {
+          translate: calc(var(--across) * -0.5rem) calc(var(--sunk) * 1.5rem);
+        }
+        &.is-near {
+          translate: calc(var(--across) * -1.5rem) calc(var(--sunk) * 5rem);
+        }
+      }
+      /* Darker where the words go, and slate by the time there are many. */
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(
+            rgb(34 38 45 / calc(max(var(--sunk), var(--dim)) * 96%)),
+            rgb(34 38 45 / calc(max(var(--sunk), var(--dim)) * 96%))
+          ),
+          linear-gradient(90deg, #14151fe8, #14151f99 55%, #14151f33);
+        @media (width < 64rem) {
+          background:
+            linear-gradient(
+              rgb(34 38 45 / calc(max(var(--sunk), var(--dim)) * 96%)),
+              rgb(34 38 45 / calc(max(var(--sunk), var(--dim)) * 96%))
+            ),
+            linear-gradient(#14151fe0 65%, #14151f88);
+        }
+      }
+      .wall_awake {
+        animation: wall-awake 9s calc(var(--_i) * -2.3s) steps(1) infinite;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .wall_awake {
+          animation: none;
+        }
+        .wall_row {
+          transition: none;
+        }
+      }
+      @media print {
+        display: none;
+      }
+    }
+
+    @keyframes wall-awake {
+      0%,
+      100% {
+        opacity: 0.8;
+      }
+      55% {
+        opacity: 0.08;
       }
     }
   }

@@ -100,9 +100,8 @@ const { render = true } = Astro.props;
         padding-bottom: 0.5rem;
         border-bottom: var(--border-width) solid var(--rule-100);
         font-size: var(--step--2);
-        letter-spacing: var(--letter-spacing-label);
         line-height: 1.5;
-        text-transform: uppercase;
+        font-family: var(--display-family);
         &::before,
         &::after {
           content: none;
@@ -153,7 +152,7 @@ const { render = true } = Astro.props;
           border-radius: 0.1875rem;
           font-size: var(--step--2);
           letter-spacing: 0.06em;
-          text-transform: uppercase;
+          font-family: var(--display-family);
           color: var(--warn-500);
         }
         s {

@@ -15,16 +15,17 @@ import {
   type Outcome,
 } from "@/data/quiz.ts";
 
-const PAPER = "#f4f1ea";
-const PANEL = "#fffdf8";
-const RULE = "#8a7a55";
-const INK = "#1d1b16";
-const MUTED = "#6a6354";
+const SLATE = "#22262d";
+const PANEL = "#2b3038";
+const RULE = "#e3b02b";
+const CHALK = "#f5f1e8";
+const MUTED = "#b4bac4";
 
 const font = async (file: string) =>
   create(await readFile(`src/assets/fonts/${file}.woff2`)) as Font;
-const serif = await font("instrument-serif-latin-400-normal");
-const mono = await font("ibm-plex-mono-latin-400-normal");
+const chalk = await font("cabin-sketch-700");
+const sign = await font("barlow-condensed-700");
+const sans = await font("barlow-body-400");
 
 const widthOf = (face: Font, text: string, size: number) =>
   face
@@ -73,16 +74,16 @@ export const GET: APIRoute<{ outcome: Outcome }> = async ({ props }) => {
   );
   const mark = (await sharp(icon).png().toBuffer()).toString("base64");
   const kind = `${elementName(outcome.element)} ${archetypeName(outcome.archetype)}`;
-  const says = wrap(serif, outcome.line, 56, 960);
+  const says = wrap(sign, outcome.line, 52, 960);
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-    <rect width="1200" height="630" fill="${PAPER}"/>
+    <rect width="1200" height="630" fill="${SLATE}"/>
     <rect x="40" y="40" width="1120" height="550" rx="24" fill="${PANEL}" stroke="${RULE}" stroke-width="5"/>
     <image x="84" y="80" width="92" height="92" href="data:image/png;base64,${mark}"/>
-    ${line(mono, kind, 30, 194, 136, MUTED)}
-    ${line(serif, outcome.name, 148, 86, 314, INK)}
-    ${says.map((text, i) => line(serif, text, 56, 90, 404 + i * 62, INK)).join("")}
-    ${line(mono, "Muscle Memories. Which fighter are you?", 26, 90, 542, MUTED)}
+    ${line(sans, kind, 30, 194, 136, MUTED)}
+    ${line(chalk, outcome.name, Math.min(132, (132 * 1020) / widthOf(chalk, outcome.name, 132)), 86, 308, CHALK)}
+    ${says.map((text, i) => line(sign, text, 52, 90, 396 + i * 60, CHALK)).join("")}
+    ${line(sans, "Muscle Memories. Which fighter are you?", 26, 90, 542, MUTED)}
   </svg>`;
 
   const image = await sharp(Buffer.from(svg)).png({ palette: true }).toBuffer();

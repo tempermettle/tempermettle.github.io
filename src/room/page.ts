@@ -2,7 +2,6 @@ import { navigate } from "astro:transitions/client";
 import { PROJECTS, type ObjectId } from "@/data/projects.ts";
 import { rafLoop, reduced } from "@/scripts/motion.ts";
 import {
-  BACK,
   LENS,
   LIP,
   toPage,
@@ -61,7 +60,7 @@ async function fetchAhead(href: string) {
   }
 }
 
-/** Puts the page's title and links in the room, then draws the room. */
+/** Puts the page's links in the room, then draws the room. */
 export async function openRoom(
   wrap: HTMLElement,
   leaving: AbortSignal,
@@ -69,7 +68,6 @@ export async function openRoom(
   const find = <T extends HTMLElement>(name: string) =>
     wrap.querySelector<T>(`.shelf-main_${name}`)!;
   const canvas = find<HTMLCanvasElement>("room");
-  const title = find("title");
   const list = find("list");
   const items = [...wrap.querySelectorAll<HTMLElement>("[data-object]")];
   const rows = [...wrap.querySelectorAll<HTMLElement>("[data-for]")];
@@ -99,19 +97,12 @@ export async function openRoom(
   };
 
   function place(): Layout {
-    for (const node of [title, list]) node.removeAttribute("style");
-    wrap.style.removeProperty("--start");
-    wrap.style.removeProperty("--drop");
+    list.removeAttribute("style");
     const view = viewFor(wrap.clientWidth, wrap.offsetHeight);
 
-    // Nothing stands left of the corner: that's inside the other wall.
-    const edge = view.small
-      ? -Infinity
-      : toPage(view, view.corner + 24, 0, BACK / 2).x;
     // Stretch the shelf so that, turned, it still fills the same width.
     const flat = spot(list);
-    const from = Math.max(flat.x, edge);
-    const left = toRoom(view, from, LIP);
+    const left = toRoom(view, flat.x, LIP);
     const right = toRoom(view, flat.x + flat.w, LIP);
     list.style.marginLeft = `${left - flat.x}px`;
     list.style.width = `${right - left}px`;
@@ -120,40 +111,6 @@ export async function openRoom(
     const last = Math.max(...floors);
     view.eyeY = view.small ? (first + last) / 2 - 120 : last - 300;
 
-    // The title goes as large as the wall allows.
-    const sign = spot(title);
-    // Its size changes below, and that mustn't push the shelf about.
-    title.style.height = `${sign.h}px`;
-    const start = Math.max(
-      toRoom(view, sign.x, BACK),
-      view.small ? -Infinity : view.corner + 24,
-    );
-    const begin = toPage(view, start, 0, BACK).x;
-    wrap.style.setProperty("--start", `${begin - sign.x}px`);
-    const room = view.w - (view.small ? 16 : 40);
-    let size = parseFloat(getComputedStyle(title).fontSize);
-    const inFlow = getComputedStyle(title).position === "relative";
-    const { scale } = toPage(view, start, 0, BACK);
-    let most = view.small ? Infinity : view.eyeY * 0.37;
-    if (inFlow) most = Math.min(most, (size * 1.1) / scale);
-    for (let i = 0; i < 4; i++) {
-      const end = toPage(view, start + title.offsetWidth, 0, BACK);
-      size *= Math.min(1.25, (room - begin) / (end.x - begin));
-      size = Math.min(size, most);
-      title.style.fontSize = `${size}px`;
-    }
-    // Its offsets, undone, so that it lands where the page put it.
-    // It climbs to the right, so keep that end clear of the menu too.
-    const far = toPage(view, start + title.offsetWidth, 0, BACK).scale;
-    const top =
-      view.eyeY +
-      Math.max((sign.y - view.eyeY) / scale, (72 - view.eyeY) / far);
-    const drop = view.eyeY + (top - view.eyeY) * scale - sign.y;
-    wrap.style.setProperty("--drop", `${Math.round(drop)}px`);
-    wrap.dataset.eye = String(view.eyeY);
-    title.style.left = `${start - (inFlow ? sign.x : 0)}px`;
-    title.style.top = `${top - (inFlow ? sign.y : 0)}px`;
-    lean(title, view, BACK + 1);
     lean(list, view, 0);
 
     return {
@@ -199,13 +156,13 @@ export async function openRoom(
       title: wrap.dataset.title!,
       cards: wrap.dataset.cards!.split(" "),
       fonts: {
-        display: style.getPropertyValue("--display-family"),
-        card: style.getPropertyValue("--card-family"),
+        display: style.getPropertyValue("--font-instrument-serif"),
+        card: style.getPropertyValue("--font-inter"),
       },
     });
   } catch (error) {
     console.warn("The room can't be drawn here.", error);
-    for (const node of [title, list]) node.removeAttribute("style");
+    list.removeAttribute("style");
     wrap.classList.add("is-flat");
     wrap.classList.remove("is-taking");
     for (const node of spots.values()) node.classList.remove("is-shown");
@@ -251,16 +208,11 @@ export async function openRoom(
 
   // The light is whatever the tape's current song calls for.
   const tape = document.querySelector<HTMLElement>(".mixtape_wrap");
-  const now = wrap.querySelector<HTMLElement>("[data-now]");
   let song = tape?.dataset.song ?? "mess-u-made";
   let light = lightFor(song);
   let shade = 1;
   light(1);
   const hear = () => {
-    if (now && tape?.dataset.name) {
-      now.querySelector("b")!.textContent = tape.dataset.name;
-      now.querySelector("span")!.textContent = tape.dataset.by ?? "";
-    }
     if (!tape?.dataset.song || tape.dataset.song === song) return;
     song = tape.dataset.song;
     light = lightFor(song);
@@ -383,10 +335,6 @@ export async function openRoom(
     resize.disconnect();
   });
 
-  const settle = () => {
-    if (render() && !act)
-      document.documentElement.style.setProperty("--wall", room!.wallColour());
-  };
   if (back && spots.has(back)) {
     act = { id: back, move: room.stage(back, mark(back)), at: 1, want: 0 };
     act.done = () => {
@@ -395,7 +343,7 @@ export async function openRoom(
     Object.assign(holds.get(back)!, { at: 1, want: 1 });
     act.move(1);
   }
-  settle();
+  render();
   wrap.classList.add("is-ready");
   if (back)
     setTimeout(() => {
@@ -462,6 +410,6 @@ export async function openRoom(
       light(0.5 - Math.cos(shade * Math.PI) / 2);
     }
     if (!still && tape?.classList.contains("is-playing")) drift(seconds);
-    settle();
+    render();
   }, leaving);
 }
