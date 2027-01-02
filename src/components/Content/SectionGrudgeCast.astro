@@ -22,9 +22,9 @@ const { render = true } = Astro.props;
 {
   render && (
     <section class="grudge-cast_wrap">
-      <ul class="grudge-cast_cards" data-reveal="single">
+      <ul class="grudge-cast_cards">
         {GRUDGE_CARDS.map((card) => (
-          <li>
+          <li data-reveal="row">
             <Image
               src={grudgeCard(card.id)}
               alt={card.alt}
@@ -34,7 +34,7 @@ const { render = true } = Astro.props;
           </li>
         ))}
       </ul>
-      <ContentWrapper centered>
+      <ContentWrapper>
         <Heading tag="h2">Ten heroes, ten jobs</Heading>
         <Paragraph maxWidth={46}>
           Nine of them speak for a school. The tenth sets out the chairs. Cards
@@ -75,10 +75,13 @@ const { render = true } = Astro.props;
       flex-direction: column;
       align-items: center;
       gap: var(--space-8);
-      padding: 0 var(--site-margin) 6rem;
+      padding: 4rem max(var(--site-margin), (100% - var(--max-width-main)) / 2)
+        6rem;
       overflow-x: clip;
 
       .grudge-cast_cards {
+        /* Room for the outside cards, which hang lowest. */
+        margin-bottom: calc(var(--_w) * 0.2);
         display: flex;
         justify-content: center;
         --_w: min(15rem, 34vw);
@@ -122,20 +125,36 @@ const { render = true } = Astro.props;
       }
       .grudge-cast_heroes {
         width: 100%;
-        max-width: 72rem;
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: var(--space-6) var(--site-gutter);
+        gap: var(--site-gutter);
         @media (width >= 48rem) {
           grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
+        li {
+          padding: 0.625rem 0.625rem 0.875rem;
+          background-color: var(--background-2);
+          border: var(--border-width) solid var(--border);
+          border-radius: var(--radius-main);
+          transition:
+            border-color var(--hover-duration) var(--hover-ease),
+            translate var(--hover-duration) var(--hover-ease);
+          @media (hover: hover) {
+            &:hover {
+              border-color: var(--warn-500);
+              translate: 0 -0.25rem;
+            }
+          }
         }
         img {
           display: block;
           width: 100%;
           height: auto;
-          margin-bottom: 0.75rem;
+          aspect-ratio: 1;
+          object-fit: cover;
+          object-position: 50% 12%;
+          margin-bottom: 0.625rem;
           border-radius: var(--radius-small);
-          box-shadow: var(--shadow-card);
         }
         h3,
         p {
@@ -146,7 +165,7 @@ const { render = true } = Astro.props;
         }
         h3 {
           font-family: var(--display-family);
-          font-size: 1.75rem;
+          font-size: 1.625rem;
           line-height: 1.1;
         }
         p {
@@ -155,7 +174,8 @@ const { render = true } = Astro.props;
         }
       }
       .grudge-cast_school {
-        font-weight: 600;
+        font-weight: 700;
+        color: var(--heading-accent);
       }
       .grudge-cast_credit {
         font-size: var(--text-small);

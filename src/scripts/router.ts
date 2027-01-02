@@ -15,9 +15,6 @@ document.addEventListener("astro:before-swap", (event) => {
   event.swap = () => {
     const next = event.newDocument;
     swapFunctions.deselectScripts(next);
-    // The wall keeps its paint from one page to the next.
-    const wall = document.documentElement.style.getPropertyValue("--wall");
-    if (wall) next.documentElement.style.setProperty("--wall", wall);
     swapFunctions.swapRootAttributes(next);
     swapFunctions.swapHeadElements(next);
     const restoreFocus = swapFunctions.saveFocus();

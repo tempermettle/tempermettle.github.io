@@ -45,7 +45,7 @@ const board = await getImage({ src: clipboard, width: 1042, format: "webp" });
 {
   render && (
     <div
-      class="quiz-main_wrap"
+      class="quiz-main_wrap theme-paper"
       data-art={JSON.stringify(art)}
       data-board={board.src}
       style={`--_board: url(${board.src})`}
@@ -258,7 +258,8 @@ const board = await getImage({ src: clipboard, width: 1042, format: "webp" });
 
       .quiz-main_title {
         margin: 0;
-        font-family: var(--display-family);
+        /* The same lettering as on the clipboard that came off the roof. */
+        font-family: var(--font-instrument-serif);
         font-size: calc(var(--_w) * 0.1505);
         font-weight: 400;
         line-height: 0.964;

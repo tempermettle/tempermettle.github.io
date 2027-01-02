@@ -347,24 +347,26 @@ const waiting = all.filter(
         min-height: 2.75rem;
         padding: 0.625rem 1.125rem;
         border: var(--border-width) solid var(--blue-500);
-        border-radius: var(--radius-round);
+        border-radius: var(--button-radius);
         background-color: var(--blue-500);
         color: var(--paper-100);
-        line-height: 1.4;
+        font: 700 1.1875rem/1.1 var(--display-family);
         text-decoration: none;
         cursor: pointer;
         transition: background-color var(--hover-duration) var(--hover-ease);
         &.is-quiet {
-          border-radius: var(--radius-small);
+          border-color: var(--button-2-border);
           background-color: transparent;
           color: var(--text);
         }
         @media (hover: hover) {
           &:hover {
+            border-color: var(--blue-600);
             background-color: var(--blue-600);
           }
           &.is-quiet:hover {
-            background-color: var(--blue-tint);
+            border-color: var(--text);
+            background-color: transparent;
           }
         }
       }

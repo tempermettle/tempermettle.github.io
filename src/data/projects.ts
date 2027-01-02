@@ -17,7 +17,7 @@ export const SHELF_LINKS = [
 ];
 
 export const GAME_LINKS = [
-  { label: "The shelf", href: "/" },
+  { label: "Home", href: "/" },
   { label: "How it plays", href: `${MM_URL}#game` },
   { label: "Heroes", href: `${MM_URL}#heroes` },
   { label: "Formats", href: FORMATS_URL },

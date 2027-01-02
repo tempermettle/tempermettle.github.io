@@ -131,8 +131,8 @@ const middle = (HAND.length - 1) / 2;
 
       /* One line that fills the measure, two on a phone. */
       .hero-game_name {
-        font-family: var(--display-family);
-        font-size: clamp(4.5rem, 24vw, 8rem);
+        font-family: var(--title-family);
+        font-size: clamp(3.75rem, 19.5vw, 7rem);
         font-weight: 400;
         line-height: 0.88;
         letter-spacing: -0.02em;
@@ -141,9 +141,9 @@ const middle = (HAND.length - 1) / 2;
           content: none;
         }
         @media (width >= 48rem) {
-          font-size: min(16.4vw, 13.9rem);
+          font-size: min(11.4vw, 10.1rem);
           white-space: nowrap;
-          margin-left: -0.03em;
+          margin-left: 0;
         }
       }
 
@@ -208,7 +208,7 @@ const middle = (HAND.length - 1) / 2;
         display: block;
         width: 100%;
         height: auto;
-        filter: drop-shadow(0 0.75rem 1.25rem rgb(40 30 10 / 16%));
+        filter: drop-shadow(0 0.75rem 1.25rem rgb(0 0 0 / 40%));
         transition:
           translate var(--dur-base) var(--ease-temper),
           rotate var(--dur-base) var(--ease-temper),

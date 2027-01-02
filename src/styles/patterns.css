@@ -162,6 +162,28 @@
   inset: 0%;
 }
 
+/* A page's name lands on the table, like the end of a game. */
+@media (prefers-reduced-motion: no-preference) {
+  h1.heading {
+    animation: slam 550ms var(--ease-slam) backwards;
+  }
+}
+@keyframes slam {
+  from {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+h1.heading {
+  transform-origin: 0 50%;
+}
+
+/* Chalk and narrow bold have no italic, so gold does the leaning. */
+.heading em {
+  font-style: normal;
+  color: var(--heading-accent);
+}
+
 .heading-accent strong {
   color: var(--heading-accent);
   font-weight: inherit;
@@ -197,8 +219,8 @@
   padding: var(--field-pad-block) var(--field-pad-inline);
   background-color: var(--background-2);
   color: inherit;
-  border: var(--border-width) solid transparent;
-  border-radius: var(--radius-small);
+  border: var(--border-width) solid var(--button-2-border);
+  border-radius: var(--radius-main);
   transition:
     background-color var(--hover-duration) var(--hover-ease),
     border-color var(--hover-duration) var(--hover-ease);

@@ -254,6 +254,20 @@ const cast = await other.evaluate(async () => {
 });
 for (const [id, person, paint] of cast)
   save("grudge/heroes", `${id}.svg`, portrait(person, paint));
+// The two at the top of its page, each sure the other one did it.
+const pair = await other.evaluate(async () => {
+  const { person } = await import("./cast.js");
+  return [
+    ["wick", person("wick", "cross")],
+    ["vesper", person("vesper", "calm")],
+  ];
+});
+for (const [id, person] of pair)
+  save(
+    "grudge/people",
+    `${id}.svg`,
+    person.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"'),
+  );
 // The vampire in its chalk ring, without the empty slate round it.
 await sharp(join(grudge, "icon.png"))
   .extract({ left: 106, top: 114, width: 300, height: 300 })

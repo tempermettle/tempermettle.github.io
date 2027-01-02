@@ -151,7 +151,7 @@ const { render = true } = Astro.props;
 
         &[aria-pressed="true"] {
           background-color: var(--blue-tint);
-          border-color: var(--blue-500);
+          border-color: var(--warn-500);
         }
       }
       .jobs-main_name {
@@ -197,7 +197,7 @@ const { render = true } = Astro.props;
         transform: translate(var(--x, 0), var(--y, 0)) rotate(var(--r, 0deg))
           scale(var(--s, 1));
         opacity: var(--o, 1);
-        filter: drop-shadow(0 0.625rem 1rem rgb(40 30 10 / 14%));
+        filter: drop-shadow(0 0.625rem 1rem rgb(0 0 0 / 40%));
         transition:
           transform var(--dur-slow) var(--ease-temper),
           opacity var(--dur-base) var(--ease-temper);

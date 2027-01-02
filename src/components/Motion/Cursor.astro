@@ -55,7 +55,7 @@ const GLYPHS = {
       width: 0.75rem;
       height: 0.75rem;
       border-radius: var(--radius-round);
-      background-color: var(--paper-100);
+      background-color: #f5f1e8;
       /* Difference keeps the dot legible on paper and on ink alike. */
       mix-blend-mode: difference;
       pointer-events: none;
@@ -90,9 +90,8 @@ const GLYPHS = {
         scale var(--dur-quick, 180ms) var(--ease-temper, ease);
 
       .cursor_follower_label {
-        font-size: 0.5rem;
-        letter-spacing: var(--letter-spacing-label);
-        text-transform: uppercase;
+        font-size: 0.8125rem;
+        font-family: var(--display-family);
         line-height: 1.1;
         max-width: 90%;
       }
@@ -226,7 +225,7 @@ const GLYPHS = {
       dot.style.transform = `translate(${x - size / 2}px, ${y - size / 2}px)`;
       // Over a control the dot opens into a ring rather than covering it.
       dot.style.backgroundColor = hollow && !down ? "transparent" : "";
-      dot.style.border = hollow && !down ? "1px solid var(--paper-100)" : "0";
+      dot.style.border = hollow && !down ? "2px solid #f5f1e8" : "0";
       // The badge says what the dot would otherwise be sitting on top of.
       dot.style.opacity = detail ? "0" : "1";
 

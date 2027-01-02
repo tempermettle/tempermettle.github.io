@@ -59,7 +59,7 @@ const shot = shots[`/src/assets/shelf/stage-${object}.png`]?.default;
         position: absolute;
         max-width: none;
         height: auto;
-        filter: drop-shadow(0 1.25rem 1.5rem rgb(30 24 8 / 34%));
+        filter: drop-shadow(0 1.25rem 1.5rem rgb(0 0 0 / 45%));
       }
       &.is-game {
         --_w: min(17rem, 50vw, 30svh);
@@ -97,13 +97,19 @@ const shot = shots[`/src/assets/shelf/stage-${object}.png`]?.default;
         }
       }
       &.is-grudge {
-        --_w: min(15rem, 48vw, 30svh);
+        --_w: min(15rem, 44vw, 30svh);
         top: calc(var(--nav-height) + 1.5rem);
         aspect-ratio: 204 / 252;
         img {
           left: -3.54%;
           top: -3.37%;
           width: 107.08%;
+        }
+        /* Beside the words, with somebody on either side of it. */
+        @media (width >= 64rem) and (orientation: landscape) {
+          --_w: min(19rem, 20vw, 42svh);
+          left: calc(74% - var(--_w) / 2);
+          top: calc(var(--nav-height) + 6svh);
         }
       }
       &.is-marker {

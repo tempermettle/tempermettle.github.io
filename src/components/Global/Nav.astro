@@ -149,13 +149,13 @@ const links = game ? GAME_LINKS : SHELF_LINKS;
     }
 
     .nav_wordmark {
-      font-family: var(--display-family);
-      font-size: 1.75rem;
+      font-family: var(--title-family);
+      font-size: 1.625rem;
       line-height: 1;
       letter-spacing: var(--letter-spacing-heading);
     }
 
-    /* The game's own bar: paper to the edges, one line beneath it. */
+    /* One line beneath it, the way Grudge rules off its table. */
     .nav_wrap {
       position: fixed;
       top: 0;
@@ -273,8 +273,8 @@ const links = game ? GAME_LINKS : SHELF_LINKS;
       display: flex;
       flex-direction: column;
       padding: var(--space-2) var(--site-margin) var(--space-4);
-      font-size: var(--text-main);
-      font-weight: var(--primary-medium);
+      font-family: var(--display-family);
+      font-size: 1.5rem;
       & > li + li {
         border-top: var(--border-width) solid var(--border);
       }
@@ -337,30 +337,35 @@ const links = game ? GAME_LINKS : SHELF_LINKS;
         align-items: center;
         gap: 0.25rem;
         padding: 0;
-        font-size: var(--text-small);
+        font-size: 1.1875rem;
         & > li + li {
           border-top: 0;
         }
       }
 
-      /* The page you're on is a chip, as it is in the app. */
+      /* The page you're on is pressed in, as Grudge's buttons are. */
       .nav_link {
-        padding: 0.5rem 0.75rem;
-        border-radius: var(--radius-small);
-        line-height: 1.2;
-        transition: background-color var(--hover-duration) var(--hover-ease);
+        padding: 0.4375rem 0.75rem;
+        border: var(--border-width) solid transparent;
+        border-radius: var(--radius-main);
+        line-height: 1.1;
+        transition:
+          border-color var(--hover-duration) var(--hover-ease),
+          translate var(--hover-duration) var(--hover-ease);
         &[aria-current="page"] {
-          background-color: var(--blue-tint);
+          background-color: var(--text);
+          color: var(--background);
         }
         @media (hover: hover) {
-          &:hover {
-            background-color: var(--blue-tint);
+          &:hover:not([aria-current="page"]) {
+            border-color: var(--text);
+            translate: 0 -0.0625rem;
           }
         }
       }
     }
 
-    /* In the room it's painted on the wall until something passes under it. */
+    /* Clear sky until something passes under it. */
     .theme-room {
       .nav_wrap {
         background-color: transparent;
@@ -372,12 +377,6 @@ const links = game ? GAME_LINKS : SHELF_LINKS;
         &.open {
           background-color: var(--background);
           border-bottom-color: var(--border);
-        }
-      }
-      .nav_links {
-        font-weight: 600;
-        @media (width >= 64rem) {
-          font-size: 1rem;
         }
       }
     }

@@ -5,8 +5,9 @@ import { SITE_URL } from "./src/consts.ts";
 import { isNoindexRoute } from "./src/utils/seo.ts";
 
 /**
- * The same three faces the game is set in: Instrument Serif for names and
- * numbers, IBM Plex Mono for text, and Inter for whatever is printed on a card.
+ * The site is set in Grudge's faces: Cabin Sketch for names, Barlow Condensed
+ * for headings and buttons, and Barlow to read. Instrument Serif and Inter stay
+ * for what's printed on the older things, such as Muscle Memories' box.
  */
 
 /**
@@ -41,15 +42,23 @@ export default defineConfig({
       },
     },
     {
-      name: "IBM Plex Mono",
-      cssVariable: "--font-plex-mono",
+      name: "Barlow",
+      cssVariable: "--font-barlow",
       provider: fontProviders.local(),
       options: {
         variants: [
-          face("ibm-plex-mono-latin-400-normal", 400),
-          face("ibm-plex-mono-latin-600-normal", 600),
+          face("barlow-body-400", 400),
+          face("barlow-body-400-italic", 400, "italic"),
+          face("barlow-body-700", 700),
         ],
       },
+    },
+    {
+      // Headings and buttons. It only comes in bold, whatever weight is asked.
+      name: "Barlow Condensed Bold",
+      cssVariable: "--font-sign",
+      provider: fontProviders.local(),
+      options: { variants: [face("barlow-condensed-700", "100 900")] },
     },
     {
       name: "Inter",
@@ -65,11 +74,11 @@ export default defineConfig({
       options: { variants: [face("covered-by-your-grace", 400)] },
     },
     {
-      // Grudge's own lettering, chalked on its slate.
+      // Grudge's own lettering, and every page's title.
       name: "Cabin Sketch",
       cssVariable: "--font-chalk",
       provider: fontProviders.local(),
-      options: { variants: [face("cabin-sketch-700", 700)] },
+      options: { variants: [face("cabin-sketch-700", "100 900")] },
     },
     {
       // Stamped on the mixtape's machine, and used all through its room.
